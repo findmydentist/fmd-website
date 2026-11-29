@@ -3,6 +3,7 @@
  * the real backend by changing this module only. Appointments are generated for whatever date is asked, so the demo
  * never looks stale; approvals and ticks live in memory and reset on reload.
  */
+import { clinics } from "../lib/fmd.ts";
 import { FMD_SOURCES, hash, pick, visitorsFor, type Source } from "./people.ts";
 
 import { SPECIALTIES, visitsAtClinic } from "./consults.ts";
@@ -445,6 +446,12 @@ const withDone = (f: FollowUp): FollowUp => ({ ...f, done: followUpDone.get(f.id
 /* ---------------- API ---------------- */
 
 export async function getClinic(clinicId: string): Promise<Clinic | null> {
+  // the FastAPI backend (GET /clinics/{id}, members only: anyone else gets a 404); one branch until it has branches
+  if (process.env.NEXT_PUBLIC_FMD_DEMO === "0")
+    return clinics.get(clinicId).then(
+      ({ clinic: c }) => ({ id: c.id, name: c.name, city: c.city, branches: [{ id: "main", name: "Main", area: c.city }] }),
+      () => null,
+    );
   return clinicId === CLINIC.id ? CLINIC : null;
 }
 

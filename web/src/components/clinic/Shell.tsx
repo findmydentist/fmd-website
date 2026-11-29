@@ -17,6 +17,7 @@ import { clinicPerson } from "@/lib/workspaces";
 import { useDemoUser } from "@/lib/useDemoUser";
 import { cleanBranch, cleanDate, getClinic, getClinicHome, type Clinic } from "@/sample/clinic";
 import { ClinicAi } from "./ClinicAi";
+import { DEMO_MODE } from "@/toggle";
 import { useDismiss } from "./dismiss";
 import { Notifications } from "./Notifications";
 
@@ -258,7 +259,7 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
         }))}
       />
       <ThemeToggle />
-      <Notifications clinicId={clinic.id} base={base} />
+      {DEMO_MODE && <Notifications clinicId={clinic.id} base={base} />}
     </header>
   );
 }
@@ -339,7 +340,7 @@ export function ClinicShell({ children }: { children: ReactNode }) {
   const allowed = Boolean(user);
   const branchId = clinic ? cleanBranch(params.get("branch"), clinic) : "main";
   useEffect(() => {
-    if (!clinic || !allowed) return;
+    if (!clinic || !allowed || !DEMO_MODE) return; // the backend has no schedule or tasks to count yet
     getClinicHome(clinic.id, { date: todayIst(), branchId }).then((h) =>
       setCounts({
         calendar: h.counts.total,
@@ -349,10 +350,20 @@ export function ClinicShell({ children }: { children: ReactNode }) {
     );
   }, [clinic, allowed, branchId, path]);
 
+  // the backend only shows a clinic to its signed-in members, so a signed-out visitor logs in first
+  if (!DEMO_MODE && me === null)
+    return <Centered title="Log in to open FMD Clinic" text="Use the same FMD account you use everywhere." action={<ButtonLink href={`/login?next=${encodeURIComponent(path)}`}>Log in</ButtonLink>} />;
   if (user === undefined || clinic === undefined) return <div className="min-h-dvh" aria-busy />;
   if (clinic === null)
     return <Centered title="Clinic not found" text="This link doesn't match a clinic you can open." action={<ButtonLink href="/clinic" variant="secondary">Back to your clinics</ButtonLink>} />;
-  if (!user || !allowed) return <ChooseDemo next={path} />;
+  if (!user || !allowed)
+    return DEMO_MODE ? (
+      <ChooseDemo next={path} />
+    ) : me ? (
+      <Centered title="You're not on this clinic's team" text="Ask the clinic's owner to invite you. Their invitation link adds you to the team." action={<ButtonLink href="/clinic" variant="secondary">Your clinics</ButtonLink>} />
+    ) : (
+      <Centered title="Log in to open FMD Clinic" text="Use the same FMD account you use everywhere." action={<ButtonLink href={`/login?next=${encodeURIComponent(path)}`}>Log in</ButtonLink>} />
+    );
 
   const base = `/clinic/${clinic.id}`;
   const section = path.slice(base.length + 1).split("/")[0] ?? "";
@@ -371,8 +382,8 @@ export function ClinicShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-      {/* FMD AI, on every page of the clinic */}
-      <ClinicAi />
+      {/* FMD AI, on every page of the clinic (demo: it reads the demo clinic's data) */}
+      {DEMO_MODE && <ClinicAi />}
       {menu && (
         <div className="lg:hidden">
           <div className="fixed inset-0 z-40 bg-black/60" aria-hidden />
