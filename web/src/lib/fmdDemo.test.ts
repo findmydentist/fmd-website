@@ -32,13 +32,17 @@ test("the new dentist: registration goes for checking, the demo approves it, and
   assert.equal(call("/auth/login/password", { login: "90000 00004", password: DEMO_PASSWORD }).status, 200);
   assert.equal((await call("/auth/me").json()).dentist_profile, null);
   assert.equal(call("/demo/verify", undefined, "POST").status, 409);
-  const saved = await call("/me/dentist-profile", { council: "Kerala State Dental Council", registration_no: "KSDC-9" }, "PUT").json();
+  // the backend's shape: a council code from /reference/dental-councils and the registration year
+  assert.equal(call("/me/dentist-profile", { council: "Kerala State Dental Council", registration_no: "KSDC-9", registration_year: 2015 }, "PUT").status, 422);
+  assert.equal(call("/me/dentist-profile", { council: "KL", registration_no: "KSDC-9" }, "PUT").status, 422);
+  assert.ok((await call("/reference/dental-councils", undefined, "GET").json()).some((c: { code: string }) => c.code === "KL"));
+  const saved = await call("/me/dentist-profile", { council: "KL", registration_no: "KSDC-9", registration_year: 2015 }, "PUT").json();
   assert.equal(saved.verification_status, "pending");
   assert.equal(call("/demo/verify", undefined, "POST").status, 204);
   assert.equal((await call("/auth/me").json()).dentist_profile.verification_status, "verified");
   // other edits keep the status; a new number goes back for checking
-  assert.equal((await call("/me/dentist-profile", { council: "Kerala State Dental Council", registration_no: "KSDC-9", specialisation: "Endodontist" }, "PUT").json()).verification_status, "verified");
-  assert.equal((await call("/me/dentist-profile", { council: "Kerala State Dental Council", registration_no: "KSDC-10" }, "PUT").json()).verification_status, "pending");
+  assert.equal((await call("/me/dentist-profile", { council: "KL", registration_no: "KSDC-9", registration_year: 2016 }, "PUT").json()).verification_status, "verified");
+  assert.equal((await call("/me/dentist-profile", { council: "KL", registration_no: "KSDC-10", registration_year: 2016 }, "PUT").json()).verification_status, "pending");
   assert.equal(call("/demo/reset-dentist", undefined, "POST").status, 204);
   assert.equal((await call("/auth/me").json()).dentist_profile, null);
 });

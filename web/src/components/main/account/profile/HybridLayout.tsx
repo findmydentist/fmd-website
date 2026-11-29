@@ -45,7 +45,7 @@ export function HybridLayout({ v }: { v: AccountView }) {
         photo={<span className="grid size-[112px] place-items-center rounded-full bg-[var(--surface-elevated)] text-[36px] font-semibold text-ink sm:size-[144px] sm:text-[44px]">{initials(me.full_name)}</span>}
         title={<h2 className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">{me.full_name}</h2>}
         role={<RoleTags me={me} accountType={accountType} />}
-        headline={[me.dentist_profile?.specialisation, clinic?.clinic_name, me.city].filter(Boolean).join(", ") || headline} // the role is in its pill above
+        headline={[me.dentist_profile?.specialties[0], clinic?.clinic_name, me.city].filter(Boolean).join(", ") || headline} // the role is in its pill above
         actions={
           <>
             {/* one primary action: share something if you can post, otherwise finish your profile */}

@@ -8,7 +8,7 @@ import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { OtpStep, PasswordInput, PasswordRules, useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
 import { account, deviceName, fmtPhone, initials, passwordRules, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
-import { authChanged, logout, useRequireMe } from "@/lib/me";
+import { authChanged, logout, useCouncils, useRequireMe } from "@/lib/me";
 import { ACCOUNT_TYPES, getAccountType, type AccountType } from "@/sample/onboarding";
 import { Ring } from "../explore/Explore";
 import { STATUS } from "./Dentist";
@@ -84,6 +84,7 @@ function ExpandRow({ open, onToggle, children, ...body }: { open: boolean; onTog
 
 /** /account/settings: account type, dentist profile, email, two-step verification, devices, membership, personalisation and privacy (FastAPI /me/*). */
 export function AccountSettings() {
+  const { name: councilName } = useCouncils();
   const me = useRequireMe();
   const [open, setOpen] = useState<Open>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -160,7 +161,7 @@ export function AccountSettings() {
           href="/account/dentist"
           icon={Stethoscope}
           label={dp ? "Edit dentist profile" : "Set up dentist profile"}
-          sub={dp ? `${dp.council} · Registration no. ${dp.registration_no}` : "Are you a dentist? Add your registration so patients can find you on FMD."}
+          sub={dp ? `${councilName(dp.council)} · Registration no. ${dp.registration_no}` : "Are you a dentist? Add your registration so patients can find you on FMD."}
           tag={dp ? <Tag tone={STATUS[dp.verification_status].tone}>{STATUS[dp.verification_status].tag}</Tag> : type === "dentist" ? <Tag tone="bad">Not verified</Tag> : undefined}
         />
       </Group>

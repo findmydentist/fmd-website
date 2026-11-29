@@ -195,6 +195,7 @@ FMD Main's account, booking and records calls go to the **FastAPI backend** (`/a
 |---|---|
 | `FMD_API_URL` | Where `/api/v1/*` is forwarded (default `http://localhost:8000`) |
 | `NEXT_PUBLIC_FMD_DEMO` | `0` uses the real backend instead of the in-browser demo (read at build time) |
+| `PROXY_SECRET` | Same value as the backend's; lets the API rate-limit by each visitor's IP (Vercel only) |
 | `DATABASE_URL` | PostgreSQL connection for the homepage waitlist |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Waitlist and FMD Edge notification emails |
 | `FMD_DB`, `FMD_SEED_DEMO` | The local server's SQLite file and demo seeding (optional) |

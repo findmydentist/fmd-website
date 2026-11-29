@@ -355,7 +355,8 @@ export function OtpStep({
     return () => clearTimeout(t);
   }, [wait]);
   useEffect(() => {
-    if (!demoCode && (process.env.NODE_ENV !== "production" || DEMO_MODE)) auth.devOtp().then(setDev);
+    // the demo shows its fixed code; the real backend prints codes in its own terminal (SMS_PROVIDER=log)
+    if (!demoCode && DEMO_MODE) auth.devOtp().then(setDev);
   }, [sent, demoCode]);
 
   const resend = () =>

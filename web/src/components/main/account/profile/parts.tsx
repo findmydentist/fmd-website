@@ -4,6 +4,7 @@ import { BadgeCheck, Bookmark, Briefcase, Building2, Check, ChevronRight, Gradua
 import Link from "next/link";
 import { Tag } from "@/components/app/kit";
 import { fmtPhone, initials, type Me } from "@/lib/fmd";
+import { useCouncils } from "@/lib/me";
 import type { AccountType } from "@/sample/onboarding";
 import type { FeedItem } from "@/sample/content";
 import type { Story } from "../../explore/Stories";
@@ -119,10 +120,11 @@ export function SavedPanel({ posts }: { posts: FeedItem[] | null }) {
 
 export function Intro({ v }: { v: AccountView }) {
   const { me, clinic, accountType } = v;
+  const { name: councilName } = useCouncils();
   return (
     <section aria-label="Intro" className={`grid gap-3 ${fbCard}`}>
       <h2 className="text-[20px] font-bold text-ink">Intro</h2>
-      {me.dentist_profile?.specialisation && <p className="text-center text-[15px] text-ink">{me.dentist_profile.specialisation}</p>}
+      {!!me.dentist_profile?.specialties.length && <p className="text-center text-[15px] text-ink">{me.dentist_profile.specialties.join(", ")}</p>}
       <ul className="grid gap-3 text-[15px] text-ink-2">
         {clinic && (
           <li className="flex items-center gap-3">
@@ -131,7 +133,7 @@ export function Intro({ v }: { v: AccountView }) {
         )}
         {me.dentist_profile && (
           <li className="flex items-center gap-3">
-            <BadgeCheck className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Registered with <b className="font-semibold text-ink">{me.dentist_profile.council}</b></span>
+            <BadgeCheck className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Registered with <b className="font-semibold text-ink">{councilName(me.dentist_profile.council)}</b></span>
           </li>
         )}
         {me.city && (

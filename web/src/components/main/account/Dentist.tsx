@@ -8,10 +8,9 @@ import { Chips, IconButton, Panel, Tag, type Tone } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
-import { LANGUAGES, SERVICES, SPECIALTIES } from "@/lib/catalog";
-import { DISTRICTS } from "@/lib/districts";
+import { LANGUAGES, SERVICES } from "@/lib/catalog";
 import { account, fmd, initials, type DentistProfile, type Me } from "@/lib/fmd";
-import { authChanged, useRequireMe } from "@/lib/me";
+import { authChanged, useCouncils, useRequireMe } from "@/lib/me";
 import {
   DEGREES,
   drName,
@@ -52,8 +51,6 @@ const MDS_SUBJECTS = [
   "Oral and Maxillofacial Pathology",
   "Public Health Dentistry",
 ];
-
-const COUNCILS = ["Dental Council of India", ...Object.keys(DISTRICTS).map((s) => `${s} State Dental Council`)];
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const kb = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
@@ -150,20 +147,23 @@ export function VerifyStatus({ status, className = "" }: { status: Status | null
 function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDoc | null; onDoc: (d: VerificationDoc) => void; api: FormApi }) {
   const reg = me.dentist_profile;
   const { busy, err, setErr, run } = useRun();
-  const [sent, setSent] = useState(false);
+  /** what the last save left the registration as: pending = sent for checking, unverified = saved only */
+  const [sent, setSent] = useState<Status | null>(null);
+  const councils = useCouncils();
   const [f, setF] = useState({
     council: reg?.council ?? "",
     registration_no: reg?.registration_no ?? "",
-    specialisation: reg?.specialisation ?? "",
+    registration_year: reg?.registration_year ? String(reg.registration_year) : "",
   });
   const inputId = useId();
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => (setSent(false), setF((x) => ({ ...x, [k]: e.target.value })));
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => (setSent(null), setF((x) => ({ ...x, [k]: e.target.value })));
   const status = reg?.verification_status ?? null;
-  const resets = reg && reg.verification_status !== "unverified" && (f.council.trim() !== reg.council || f.registration_no.trim() !== reg.registration_no);
+  const resets = reg && reg.verification_status !== "unverified" && (f.council !== reg.council || f.registration_no.trim() !== reg.registration_no);
   const edu = api.p.education;
   const eduOk = edu.length > 0 && edu.every((e) => e.degree.trim() && e.college.trim() && e.year);
-  const regOk = f.council.trim().length >= 2 && !!f.registration_no.trim();
-  const qualifications = edu.map((e) => (e.specialisation ? `${e.degree} (${e.specialisation})` : e.degree)).join(", ");
+  const year = Number(f.registration_year);
+  const thisYear = new Date().getFullYear();
+  const regOk = !!f.council && !!f.registration_no.trim() && Number.isInteger(year) && year >= 1900 && year <= thisYear;
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
@@ -175,24 +175,19 @@ function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDo
     }
   };
   const submitForm = () => {
-    if (!regOk) return setErr("Add your dental council and registration number.");
+    if (!regOk) return setErr("Add your dental council, registration number and the year on your registration certificate.");
     if (!eduOk) return setErr("Add your education: at least your BDS, with the college and the year you passed.");
     if (!doc) return setErr("Upload your registration certificate.");
     run(async () => {
       await api.persist(api.p); // education is part of what FMD checks
-      await account.saveDentistProfile({
-        council: f.council.trim(),
-        registration_no: f.registration_no.trim(),
-        qualifications: qualifications || null,
-        specialisation: f.specialisation.trim() || null,
-      });
+      const saved = await account.saveDentistProfile({ council: f.council, registration_no: f.registration_no.trim(), registration_year: year });
       authChanged();
-      setSent(true);
+      setSent(saved.verification_status);
     });
   };
   const demo = (path: string) =>
     fmd<void>(path, { method: "POST" }).then(
-      () => (setSent(false), authChanged()),
+      () => (setSent(null), authChanged()),
       (e: Error) => setErr(e.message),
     );
 
@@ -208,33 +203,33 @@ function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDo
         </div>
         <VerifyStatus status={status} className="text-[14.5px]" />
       </div>
-      <p className="-mt-2 text-[13.5px] text-ink-2">{reg ? STATUS[reg.verification_status].text(reg.council) : "Add your dental council registration so FMD can verify you."}</p>
+      <p className="-mt-2 text-[13.5px] text-ink-2">{reg ? STATUS[reg.verification_status].text(councils.name(reg.council)) : "Add your dental council registration so FMD can verify you."}</p>
 
       {err && <Notice kind="error">{err}</Notice>}
-      {sent && <Notice kind="success">Sent for verification. FMD will check your details with {f.council.trim()}.</Notice>}
+      {sent === "pending" && <Notice kind="success">Sent for verification. FMD will check your details with {councils.name(f.council)}.</Notice>}
+      {sent && sent !== "pending" && <Notice kind="success">Registration saved. FMD verifies it once your certificates and an ID check are in.</Notice>}
 
       <Step n={1} title="Dental registration" done={regOk}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Dental council">
-            <input className={`${fieldCls} h-11`} list="fmd-councils" value={f.council} onChange={set("council")} minLength={2} maxLength={100} placeholder="e.g. Kerala State Dental Council" />
-          </Field>
+        <Field label="Dental council">
+          <select className={`${fieldCls} h-11`} value={f.council} onChange={set("council")}>
+            <option value="" disabled>
+              {councils.list.length ? "Choose the council you're registered with" : "Loading councils…"}
+            </option>
+            {councils.list.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
           <Field label="Registration number">
-            <input className={`${fieldCls} h-11`} value={f.registration_no} onChange={set("registration_no")} maxLength={50} autoComplete="off" />
+            <input className={`${fieldCls} h-11`} value={f.registration_no} onChange={set("registration_no")} maxLength={50} autoComplete="off" placeholder="As printed on your certificate" />
+          </Field>
+          <Field label="Year of registration">
+            <input className={`${fieldCls} h-11`} value={f.registration_year} onChange={set("registration_year")} inputMode="numeric" pattern="[0-9]{4}" maxLength={4} placeholder={`e.g. ${thisYear - 5}`} />
           </Field>
         </div>
-        <Field label="Specialisation (optional)">
-          <input className={`${fieldCls} h-11`} list="fmd-specialties" value={f.specialisation} onChange={set("specialisation")} maxLength={100} placeholder="e.g. General Dentist, Orthodontist" />
-        </Field>
-        <datalist id="fmd-councils">
-          {COUNCILS.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
-        <datalist id="fmd-specialties">
-          {SPECIALTIES.map((c) => (
-            <option key={c} value={c} />
-          ))}
-        </datalist>
         {resets && <Notice kind="info">Changing the council or registration number sends your registration back for checking.</Notice>}
       </Step>
 
@@ -427,7 +422,7 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
         </Ring>
         <div className="min-w-0 flex-1">
           <p className="truncate text-[16px] font-semibold text-ink">{drName(me.full_name)}</p>
-          <p className="truncate text-[13.5px] text-ink-3">{me.dentist_profile?.specialisation || "Dentist"}</p>
+          <p className="truncate text-[13.5px] text-ink-3">{me.dentist_profile?.specialties[0] || "Dentist"}</p>
           {p.photo && (
             <button type="button" onClick={() => edit({ photo: null })} className="mt-0.5 text-[13px] font-medium text-[var(--tone-bad)] hover:underline">
               Remove photo
@@ -623,10 +618,11 @@ function Avatar({ name, photo, size }: { name: string; photo: string | null; siz
 /** The profile as a patient sees it. Verified only when FMD checked it, and it says what was checked (PDR §4.4, §4.8). */
 function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
   const reg = me.dentist_profile;
+  const councils = useCouncils();
   const verified = reg?.verification_status === "verified";
-  const sub = [reg?.specialisation, p.years_experience !== null ? `${p.years_experience} years of experience` : null].filter(Boolean).join(" · ");
+  const sub = [reg?.specialties[0], p.years_experience !== null ? `${p.years_experience} years of experience` : null].filter(Boolean).join(" · ");
   const rows: [string, ReactNode][] = [
-    ["Qualifications", reg?.qualifications],
+    ["Qualifications", p.education.map((e) => (e.specialisation ? `${e.degree} (${e.specialisation})` : e.degree)).join(", ")],
     ["Languages", p.languages.join(", ")],
     ["Consultation fee", p.fee_min !== null && p.fee_max !== null ? (p.fee_min === p.fee_max ? rupees(p.fee_min) : `${rupees(p.fee_min)} – ${rupees(p.fee_max)}`) : null],
     [
@@ -651,7 +647,7 @@ function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
           {sub && <p className="text-[14px] text-ink-3">{sub}</p>}
           <p className={`mt-1 flex items-center gap-1.5 text-[13.5px] ${verified ? "text-[var(--tone-ok)]" : "text-ink-3"}`}>
             {verified ? <BadgeCheck className="size-4 shrink-0" strokeWidth={1.75} /> : <CircleAlert className="size-4 shrink-0" strokeWidth={1.75} />}
-            {verified ? `Registration checked by FMD with ${reg!.council}` : "Registration not yet verified by FMD"}
+            {verified ? `Registration checked by FMD with ${councils.name(reg!.council)}` : "Registration not yet verified by FMD"}
           </p>
         </div>
       </div>

@@ -25,14 +25,24 @@ export type User = {
   created_at: string;
 };
 
-/** DentistProfileRead. Verification is set by FMD staff; changing council or registration number resets it to unverified. */
+/**
+ * DentistProfileRead in server/app/schemas/dentist_profile.py (the fields this site reads). `council` is a code from
+ * GET /reference/dental-councils (useCouncils in lib/me.ts has the names). Verification is set by FMD staff; changing
+ * council or registration number resets it to unverified. `specialties` are verified MDS specialties only.
+ */
 export type DentistProfile = {
-  council: string;
-  registration_no: string;
-  qualifications: string | null;
-  specialisation: string | null;
+  council: string | null;
+  registration_no: string | null;
+  registration_year: number | null;
   verification_status: "unverified" | "pending" | "verified" | "rejected";
+  specialties: string[];
 };
+
+/** DentistProfileWrite: the registration as the dentist claims it. */
+export type DentistRegistration = { council: string; registration_no: string; registration_year: number };
+
+/** DentalCouncil: GET /reference/dental-councils */
+export type Council = { code: string; name: string };
 
 /** MeRead: GET /auth/me */
 export type Me = User & {
@@ -103,7 +113,7 @@ export type OtpPurpose = "signup" | "login" | "reset_password";
 
 export const auth = {
   sendOtp: (identifier: string, purpose: OtpPurpose) => fmd<void>("/auth/otp", { body: { identifier, purpose } }),
-  /** Non-production backends hand back the last OTP so the demo works without SMS. */
+  /** Frontend demo only (fmdDemo.ts): the last OTP, so the demo works without SMS. The FastAPI backend has no such route. */
   devOtp: () => fmd<{ code: string | null }>("/auth/otp/dev").then((r) => r.code, () => null),
   register: (b: { full_name: string; phone: string; password: string; otp: string; marketing_opt_in: boolean }) =>
     fmd<User>("/auth/register", { body: { ...b, accept_terms: true, age_confirmed: true } }),
@@ -162,9 +172,14 @@ export const account = {
   sessions: () => fmd<Session[]>("/me/sessions"),
   revokeSession: (id: string) => fmd<void>(`/me/sessions/${id}`, { method: "DELETE" }),
   /** 409 when the registration number belongs to another FMD account */
-  saveDentistProfile: (p: Omit<DentistProfile, "verification_status">) => fmd<DentistProfile>("/me/dentist-profile", { method: "PUT", body: p }),
+  saveDentistProfile: (r: DentistRegistration) => fmd<DentistProfile>("/me/dentist-profile", { method: "PUT", body: r }),
   /** 404 when there's none yet (GET /auth/me carries it too) */
   dentistProfile: () => fmd<DentistProfile>("/me/dentist-profile"),
+};
+
+/** /reference/*: fixed lists, public */
+export const reference = {
+  councils: () => fmd<Council[]>("/reference/dental-councils"),
 };
 
 /* ---------------- clinics and invitations: server/app/schemas/clinic.py ---------------- */

@@ -3,7 +3,7 @@
  * password, OTP always 123456; the "session" is the account id in localStorage. Nothing leaves the browser. A dentist's
  * registration is kept per account in localStorage too, so the new dentist can be taken from sign-up to verified.
  */
-import type { DentistProfile, Me } from "./fmd";
+import type { Council, DentistProfile, Me } from "./fmd";
 
 export const DEMO_PASSWORD = "Demo@1234";
 export const DEMO_OTP = "123456";
@@ -12,9 +12,24 @@ const base = {
   email_verified: true, mfa_enabled: false, mfa_method: null, mfa_methods: [], year_of_birth: null, gender: null,
   city: "Bengaluru", created_at: "2026-01-15T10:00:00Z", dentist_profile: null, workspaces: [],
 };
-const verified = (registration_no: string, specialisation: string): DentistProfile => ({
-  council: "Karnataka State Dental Council", registration_no, qualifications: "BDS, MDS", specialisation, verification_status: "verified",
+const verified = (registration_no: string, specialty: string): DentistProfile => ({
+  council: "KA", registration_no, registration_year: 2012, verification_status: "verified", specialties: [specialty],
 });
+
+/** the backend's list (server/app/core/dental_councils.py), so the demo's council picker matches production */
+const COUNCILS: Council[] = ([
+  ["AP", "Andhra Pradesh State Dental Council"], ["AR", "Arunachal Pradesh State Dental Council"], ["AS", "Assam Dental Council"],
+  ["BR", "Bihar State Dental Council"], ["CH", "Dental Council of Chandigarh"], ["CG", "Chhattisgarh State Dental Council"],
+  ["DL", "Delhi Dental Council"], ["GA", "Goa Dental Council"], ["GJ", "Gujarat State Dental Council"], ["HR", "Haryana State Dental Council"],
+  ["HP", "Himachal Pradesh State Dental Council"], ["JK", "Jammu & Kashmir Dental Council"], ["JH", "Jharkhand State Dental Council"],
+  ["KA", "Karnataka State Dental Council"], ["KL", "Kerala Dental Council"], ["MP", "Madhya Pradesh State Dental Council"],
+  ["MH", "Maharashtra State Dental Council"], ["MN", "Manipur Dental Council"], ["ML", "Meghalaya Dental Council"],
+  ["MZ", "Mizoram State Registration Tribunal (Dentists)"], ["NL", "Nagaland State Dental Council"], ["OD", "Odisha State Dental Council"],
+  ["PB", "Punjab Dental Council"], ["PY", "Puducherry State Dental Council"], ["RJ", "Rajasthan State Dental Council"],
+  ["SK", "Sikkim Dental Registration Tribunal"], ["TN", "Tamil Nadu Dental Council"], ["TS", "Telangana Dental Council"],
+  ["TR", "Tripura Dental Council"], ["UP", "Uttar Pradesh State Dental Council"], ["UK", "Uttarakhand Dentists Registration Tribunal"],
+  ["WB", "West Bengal Dental Council"],
+] as const).map(([code, name]) => ({ code, name }));
 
 export const DEMO_ACCOUNTS: Me[] = [
   { ...base, id: "demo-patient", full_name: "Priya Sharma", phone: "+919000000001", email: "patient@demo.fmd.test" },
@@ -142,6 +157,8 @@ export function demoFetch(path: string, init: { method?: string; body?: unknown 
     }
     case "POST /me/password":
       return err(403, `Passwords can't be changed in the demo. It is ${DEMO_PASSWORD}.`);
+    case "GET /reference/dental-councils":
+      return res(200, COUNCILS);
     case "GET /me/dentist-profile":
       if (!me) return err(401, "Signed out (demo)");
       return me.dentist_profile ? res(200, me.dentist_profile) : err(404, "No dentist profile yet");
@@ -150,18 +167,22 @@ export function demoFetch(path: string, init: { method?: string; body?: unknown 
       return res(200, [{ id: "demo", created_at: me.created_at, last_seen_at: new Date().toISOString(), auth_method: "password", ip: null, user_agent: globalThis.navigator?.userAgent ?? null, current: true }]);
     case "PUT /me/dentist-profile": {
       if (!me) return err(401, "Signed out (demo)");
-      const council = String(b.council ?? "").trim();
+      const council = String(b.council ?? "").trim().toUpperCase();
       const registration_no = String(b.registration_no ?? "").trim();
-      if (council.length < 2 || !registration_no) return err(422, "Add your dental council and registration number.");
+      const registration_year = Number(b.registration_year);
+      if (!COUNCILS.some((c) => c.code === council)) return err(422, "Choose your State Dental Council from the list");
+      if (!registration_no) return err(422, "Add your registration number.");
+      if (!(Number.isInteger(registration_year) && registration_year >= 1900)) return err(422, "Enter the year on your registration certificate.");
+      if (registration_year > new Date().getFullYear()) return err(422, "Registration year can't be in the future");
       const was = me.dentist_profile;
       // the backend's rule: a new or changed council/number goes back for checking; other edits keep the status
       const same = was && was.council === council && was.registration_no === registration_no;
       const p: DentistProfile = {
         council,
         registration_no,
-        qualifications: (b.qualifications as string | null) || null,
-        specialisation: (b.specialisation as string | null) || null,
+        registration_year,
         verification_status: same ? was.verification_status : "pending",
+        specialties: was?.specialties ?? [],
       };
       keepProfile(me.id, p);
       return res(200, p);
