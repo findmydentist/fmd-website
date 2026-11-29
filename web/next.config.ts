@@ -15,7 +15,13 @@ const nextConfig: NextConfig = {
   },
   // chats moved to /messages (one inbox for Explore and Jobs); old links land there
   async redirects() {
-    return [{ source: "/explore/messages", destination: "/messages", permanent: true }];
+    return [
+      { source: "/explore/messages", destination: "/messages", permanent: true },
+      // the backend's links (verification emails, the identity check's return: main-websie MAIN_URL + these paths);
+      // the query (?kyc=done) is kept
+      { source: "/dentist-profile", destination: "/account/dentist", permanent: false },
+      { source: "/dentist-profile/verify", destination: "/account/dentist?verify=1", permanent: false },
+    ];
   },
   async headers() {
     const forever = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];

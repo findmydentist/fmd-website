@@ -2,6 +2,7 @@
 
 // CalendarDays and FolderLock come back with the Appointments and Records tabs
 import { Briefcase, Compass, House, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { VerifyBanner } from "./VerifyBanner";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -187,6 +188,7 @@ export function MainShell({ children }: { children: ReactNode }) {
 
       {/* FMD AI uses the full width of the screen on desktop, like other chat apps; every other page stays in the 1280px column */}
       <main className={`mx-auto w-full px-3 py-6 sm:px-5 sm:py-8 ${path === "/assistant" ? "lg:max-w-none" : "max-w-[1280px]"}`}>
+          <VerifyBanner />
           {children}
       </main>
       {/* No footer on FMD Main pages for now (no extra scrolling). To bring it back: <MainFooter /> here. */}

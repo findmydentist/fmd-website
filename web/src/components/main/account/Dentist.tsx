@@ -28,6 +28,8 @@ import {
 } from "@/sample/dentist";
 import { Ring } from "../explore/Explore";
 import { DEMO_MODE } from "@/toggle";
+import { referenceList } from "@/lib/dentistApi";
+import { LiveVerification } from "./LiveVerification";
 
 type Status = DentistProfile["verification_status"];
 
@@ -79,7 +81,11 @@ export function DentistProfilePage() {
       {!profile || doc === undefined ? (
         <div className="app-panel h-64 animate-pulse" aria-busy />
       ) : (
-        <PublicSection me={me} initial={profile} verification={(api) => <VerificationForm me={me} doc={doc} onDoc={setDoc} api={api} />} />
+        <PublicSection
+          me={me}
+          initial={profile}
+          verification={(api) => (DEMO_MODE ? <VerificationForm me={me} doc={doc} onDoc={setDoc} api={api} /> : <LiveVerification me={me} onChange={() => getPublicProfile(me.id).then(api.reload)} />)}
+        />
       )}
     </div>
   );
@@ -370,10 +376,25 @@ const str = (n: number | null) => (n === null ? "" : String(n));
 
 /* ---------------- the public profile (demo, saved in this browser) ---------------- */
 
-type FormApi = { p: PublicProfile; edit: (patch: Partial<PublicProfile>) => void; persist: (p: PublicProfile) => Promise<PublicProfile> };
+type FormApi = { p: PublicProfile; edit: (patch: Partial<PublicProfile>) => void; persist: (p: PublicProfile) => Promise<PublicProfile>; reload: (p: PublicProfile) => void };
+
+const NO_OPTIONS: readonly string[] = [];
+/** The backend's names for a fixed list, for the pickers; the demo's own catalogue until they load (or in the demo). */
+function useOptions(path: "treatments" | "practice-areas" | "languages", fallback: readonly string[]) {
+  const [names, setNames] = useState<readonly string[]>(DEMO_MODE ? fallback : []);
+  useEffect(() => {
+    if (!DEMO_MODE) referenceList(path).then((l) => setNames(l.map((o) => o.name)), () => setNames(fallback));
+  }, [path, fallback]);
+  return names;
+}
 
 function PublicSection({ me, initial, verification }: { me: Me; initial: PublicProfile; verification: (api: FormApi) => ReactNode }) {
   const [p, setP] = useState(initial);
+  // what was last loaded or saved: the backend gets only what changed (photo, memberships)
+  const [base, setBase] = useState(initial);
+  const languageOptions = useOptions("languages", LANGUAGES);
+  const treatmentOptions = useOptions("treatments", SERVICES);
+  const areaOptions = useOptions("practice-areas", NO_OPTIONS);
   const [err, setErr] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -396,10 +417,17 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
   };
   /** saves the whole profile (education included); the verification form uses it too */
   const persist = async (next: PublicProfile) => {
-    const out = await savePublicProfile(me.id, next);
+    const out = await savePublicProfile(me.id, next, base);
     setP(out);
+    setBase(out);
     setDirty(false);
+    if (!DEMO_MODE) authChanged(); // the photo shows across the site
     return out;
+  };
+  const reload = (fresh: PublicProfile) => {
+    // the verification steps changed the degrees: take them, keep the rest of the unsaved edits
+    setP((x) => ({ ...x, education: fresh.education, years_experience: fresh.years_experience }));
+    setBase((x) => ({ ...x, education: fresh.education, years_experience: fresh.years_experience }));
   };
   const save = async () => {
     setErr(null);
@@ -435,11 +463,11 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
         <input id={photoId} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (pickPhoto(e.target.files?.[0]), (e.target.value = ""))} />
       </div>
 
-      {verification({ p, edit, persist })}
+      {verification({ p, edit, persist, reload })}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[18px] font-semibold text-ink">Public profile</h2>
-        {demoTag}
+        {DEMO_MODE && demoTag}
       </div>
       <p className="-mt-4 text-[13.5px] text-ink-3">What patients see when they find you on FMD. Keep it factual; no guarantees or claims you can&apos;t back up.</p>
 
@@ -459,6 +487,15 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
         </span>
       </label>
 
+      {!DEMO_MODE ? (
+        <Row label="Experience" note="Counted by FMD">
+          <p className="text-[14.5px] text-ink-2">
+            {p.years_experience !== null
+              ? `${p.years_experience} ${p.years_experience === 1 ? "year" : "years"} of experience, counted from the registration and degrees FMD has verified.`
+              : "FMD counts your years of experience from the registration and degrees it verifies."}
+          </p>
+        </Row>
+      ) : (
       <Row label="Experience and fees">
         <div className="grid gap-3 sm:grid-cols-3">
           <label className="grid gap-1">
@@ -475,14 +512,22 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
           </label>
         </div>
       </Row>
+      )}
 
       <Row label="Languages" note={`${p.languages.length} chosen`}>
-        <Chips label="Languages you consult in" options={LANGUAGES} value={p.languages} onChange={(languages) => edit({ languages })} />
+        <Chips label="Languages you consult in" options={languageOptions} value={p.languages} onChange={(languages) => edit({ languages })} />
       </Row>
       <Row label="Treatments" note={`${p.services.length} chosen`}>
-        <Chips label="Treatments you offer" options={SERVICES} value={p.services} onChange={(services) => edit({ services })} />
+        <Chips label="Treatments you offer" options={treatmentOptions} value={p.services} onChange={(services) => edit({ services })} />
       </Row>
+      {!DEMO_MODE && (
+        <Row label="Areas of practice" note={`${(p.areas ?? []).length} chosen`}>
+          <p className="-mt-1 text-[13px] text-ink-3">The kinds of dentistry you do. Only a verified MDS makes you a specialist on FMD.</p>
+          <Chips label="Areas of practice" options={areaOptions} value={p.areas ?? []} onChange={(areas) => edit({ areas })} />
+        </Row>
+      )}
 
+      {DEMO_MODE && (
       <Row label="Clinics where you practise" note={`${p.clinics.length} of ${LIMITS.clinics}`}>
         <div className="grid gap-2">
           {p.clinics.map((c, i) => (
@@ -511,6 +556,7 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
           </button>
         </div>
       </Row>
+      )}
 
       <Row label="Work experience" note={p.experience.length ? `${p.experience.length} of ${LIMITS.experience}` : "Optional"}>
         <p className="-mt-1 text-[13px] text-ink-3">Clinics and hospitals you&apos;ve worked at, including internships. Leave it empty if you&apos;re just starting out.</p>
@@ -578,7 +624,7 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
       </label>
 
       {err && <Notice kind="error">{err}</Notice>}
-      {saved && <Notice kind="success">Public profile saved in this browser.</Notice>}
+      {saved && <Notice kind="success">{DEMO_MODE ? "Public profile saved in this browser." : "Public profile saved."}</Notice>}
 
       {/* save bar: stays in reach at the bottom of the screen (above the phone's tab bar) */}
       <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex items-center gap-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur lg:bottom-4">
