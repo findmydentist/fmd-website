@@ -28,17 +28,15 @@ export function LiveTeam() {
   const [inviting, setInviting] = useState(false);
   const [sent, setSent] = useState<{ email: string; url: string } | null>(null);
   const [err, setErr] = useState("");
-  const load = useCallback(async () => {
-    try {
-      setTeam(await clinics.members(clinic.id));
-      if (isOwner) setInvites(await clinics.invitations(clinic.id));
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  }, [clinic.id, isOwner]);
+  // the team, and (for owners) the invitations still open; again after every change
+  const fetchAll = useCallback(() => Promise.all([clinics.members(clinic.id), isOwner ? clinics.invitations(clinic.id) : Promise.resolve([] as Invite[])]), [clinic.id, isOwner]);
+  const show = useCallback(([m, i]: [Member[], Invite[]]) => (setTeam(m), setInvites(i)), []);
+  const load = useCallback(() => fetchAll().then(show, (e: Error) => setErr(e.message)), [fetchAll, show]);
   useEffect(() => {
-    void load();
-  }, [load]);
+    let live = true;
+    fetchAll().then((r) => live && show(r), (e: Error) => live && setErr(e.message));
+    return () => void (live = false);
+  }, [fetchAll, show]);
 
   const update = async (m: Member, patch: { role?: Role; status?: Member["status"] }) => {
     setErr("");

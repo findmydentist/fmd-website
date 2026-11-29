@@ -11,7 +11,7 @@ import { Notice } from "@/components/Page";
 import { admin, type DentistDetail, type DentistSummary, type Moderation } from "@/lib/adminApi";
 import type { Item } from "@/lib/dentistApi";
 import { STATUS } from "./Case";
-import { when } from "./Queue";
+import { eventLabel, when } from "./Queue";
 
 const VERIFIED: Record<string, [string, Tone]> = { verified: ["Verified", "ok"], pending: ["In review", "accent"], unverified: ["Not verified", "muted"], rejected: ["Not approved", "bad"] };
 const state = (d: DentistSummary): [string, Tone] => (!d.active ? ["Deactivated", "bad"] : d.suspended ? ["Suspended", "warn"] : VERIFIED[d.verification_status] ?? [d.verification_status, "muted"]);
@@ -238,7 +238,7 @@ export function DentistAdmin() {
               <h2 className="text-[16px] font-medium text-ink">Moderation history</h2>
               {d.moderation.map((m, i) => (
                 <p key={i} className="text-ink-2">
-                  <span className="text-ink-3">{when(m.at)}</span> · {m.event}
+                  <span className="text-ink-3">{when(m.at)}</span> · {eventLabel(m.event)}
                   {m.by ? ` by ${m.by}` : ""}
                   {m.note ? `: ${m.note}` : ""}
                 </p>

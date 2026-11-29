@@ -14,6 +14,11 @@ const TABS: [QueueTab, string, keyof Counts][] = [
   ["approved", "Approved", "approved"],
   ["rejected", "Not approved", "rejected"],
 ];
+/** "verification.document_added" → "Document added": the backend's event names, in words */
+export const eventLabel = (e: string) => {
+  const w = (e.split(".").pop() ?? e).replace(/_/g, " ");
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
 export const when = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }) : "–";
 

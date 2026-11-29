@@ -50,6 +50,12 @@ export async function loadPublicLive(): Promise<PublicProfile> {
 export async function savePublicLive(prev: PublicProfile, next: PublicProfile): Promise<PublicProfile> {
   const [own, treatments, areas, languages] = await Promise.all([dentistProfile.get(), referenceList("treatments"), referenceList("practice-areas"), referenceList("languages")]);
   if (!own) throw new Error("Save your dental registration first: it creates your dentist profile.");
+  // check what the backend would refuse before saving anything, so a save is never half done
+  const jobs = next.experience.filter((x) => x.role.trim() || x.place.trim());
+  const noStart = jobs.findIndex((x) => x.from === null);
+  if (noStart >= 0) throw new Error(`Work experience, entry ${noStart + 1}: add the year you started.`);
+  const backwards = jobs.findIndex((x) => !x.current && x.to !== null && x.from !== null && x.to < x.from);
+  if (backwards >= 0) throw new Error(`Work experience, entry ${backwards + 1}: the end year is before the start year.`);
 
   const codes = next.languages.map((n) => byName(languages, n)?.code).filter((c): c is string => !!c);
   await dentistProfile.details(next.about.trim() || null, codes);
@@ -63,9 +69,7 @@ export async function savePublicLive(prev: PublicProfile, next: PublicProfile): 
   await dentistProfile.items("practice_area", picked(next.areas ?? [], areas, own.practice_areas));
   await dentistProfile.items(
     "experience",
-    next.experience
-      .filter((x) => x.role.trim() || x.place.trim())
-      .map((x, i) => ({
+    jobs.map((x, i) => ({
         id: keep(own.experience, i),
         title: x.role.trim() || null,
         organisation: x.place.trim() || null,

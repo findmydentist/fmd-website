@@ -4,7 +4,7 @@ import { ArrowRight, BadgeCheck, CalendarDays, CreditCard, Settings, UsersRound 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Panel, Tag } from "@/components/app/kit";
-import { clinics, type Clinic, type Invite, type Member } from "@/lib/fmd";
+import { clinics, fmtPhone, type Clinic, type Invite, type Member } from "@/lib/fmd";
 import { useClinic } from "../Shell";
 import { ROLE_LABEL } from "../team/LiveTeam";
 
@@ -34,7 +34,7 @@ export function LiveHome() {
     );
   const active = data.members.filter((m) => m.status === "active");
   const byRole = (Object.keys(ROLE_LABEL) as (keyof typeof ROLE_LABEL)[]).map((r) => [r, active.filter((m) => m.role === r).length] as const).filter(([, n]) => n > 0);
-  const details = [data.clinic.phone, data.clinic.email, data.clinic.gstin && `GSTIN ${data.clinic.gstin}`].filter(Boolean);
+  const details = [fmtPhone(data.clinic.phone), data.clinic.email, data.clinic.gstin && `GSTIN ${data.clinic.gstin}`].filter(Boolean);
   return (
     <div className="grid gap-4">
       <Panel as="section" className="grid gap-2 p-5 sm:p-6">

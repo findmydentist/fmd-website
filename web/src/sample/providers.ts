@@ -390,7 +390,8 @@ const bioOf = (r: Row) =>
 export const mapUrl = (c: Clinic) => `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`;
 
 export async function getProvider(id: string, now = Date.now(), from?: { sid: string; pos: number }): Promise<ProviderProfile | null> {
-  if (!demo()) return providerLive(id, from);
+  // the backend's dentists have FMD Dentist IDs; the demo-only features (bookings, journeys, chats) still name demo ones
+  if (!demo() && /^FMD-D-\d+$/.test(id)) return providerLive(id, from);
   const r = rowOf(id);
   if (!r) return null;
   const c = clinicOf(r.c);

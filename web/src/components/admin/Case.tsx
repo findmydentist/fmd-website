@@ -9,7 +9,7 @@ import { Field, fieldCls } from "@/components/app/Sheet";
 import { useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
 import { admin, type CaseDetail, type CaseStatus, type Checklist, type Decision, type Evidence } from "@/lib/adminApi";
-import { when } from "./Queue";
+import { eventLabel, when } from "./Queue";
 
 export const STATUS: Record<CaseStatus, [string, Tone]> = {
   draft: ["Draft", "muted"],
@@ -168,7 +168,7 @@ export function Case() {
                 <li key={i} className="grid grid-cols-[130px_1fr] gap-3 text-[13.5px]">
                   <span className="text-ink-3">{when(x.at)}</span>
                   <span className="text-ink-2">
-                    <b className="font-medium text-ink">{x.event}</b>
+                    <b className="font-medium text-ink">{eventLabel(x.event)}</b>
                     {x.by ? ` · ${x.by}` : ""}
                     {x.note && <span className="block text-ink-3">{x.note}</span>}
                   </span>
