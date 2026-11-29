@@ -23,6 +23,20 @@ export type User = {
   gender: string | null;
   city: string | null;
   created_at: string;
+  // personal details the backend keeps (absent in the frontend demo)
+  date_of_birth?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  landmark?: string | null;
+  /** a code from GET /reference/indian-states; state_name is its name */
+  state?: string | null;
+  state_name?: string | null;
+  postal_code?: string | null;
+  country?: string;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
+  /** /api/v1/me/photo?v=…, or null */
+  photo_url?: string | null;
 };
 
 /**
@@ -143,12 +157,28 @@ export type Session = {
 };
 
 /** ProfileUpdateRequest: PATCH /me */
+/**
+ * ProfileUpdateRequest: the whole set of personal details, every time (fields left out are cleared). An address is
+ * all or nothing: flat/house, city, state and PIN code together.
+ */
 export type ProfileUpdate = {
   full_name: string;
   year_of_birth: number | null;
   gender: "female" | "male" | "other" | "undisclosed" | null;
   city: string | null;
+  date_of_birth?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  landmark?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
 };
+
+/** PincodeInfo: GET /me/address/pincode/{pin} */
+export type Pincode = { postal_code: string; city: string; state: string | null; localities: string[] };
 
 /**
  * /me/*: account settings. Changing a verified email and removing an email are confirmed with a code texted to the
@@ -156,6 +186,11 @@ export type ProfileUpdate = {
  */
 export const account = {
   updateProfile: (p: ProfileUpdate) => fmd<Me>("/me", { method: "PATCH", body: p }),
+  /** a JPEG, PNG or WebP photo; the backend re-encodes it (drops location data) */
+  setPhoto: (file: File) => upload<Me>("/me/photo", "PUT", { file }),
+  removePhoto: () => fmd<Me>("/me/photo", { method: "DELETE" }),
+  /** the city and state for an Indian PIN code */
+  pincode: (pin: string) => fmd<Pincode>(`/me/address/pincode/${encodeURIComponent(pin)}`),
   /** the backend signs every device out afterwards, this one included */
   changePassword: (current_password: string, new_password: string) => fmd<void>("/me/password", { body: { current_password, new_password } }),
   /** a new email, or (with the code from startEmailChange) one replacing a verified email; then a code goes to it */
@@ -180,7 +215,29 @@ export const account = {
 /** /reference/*: fixed lists, public */
 export const reference = {
   councils: () => fmd<Council[]>("/reference/dental-councils"),
+  states: () => fmd<{ code: string; name: string }[]>("/reference/indian-states"),
 };
+
+/**
+ * A multipart upload (photos, verification documents) to the FastAPI backend. Not in the frontend demo. An expired
+ * session is renewed once, like fmd().
+ */
+export async function upload<T>(path: string, method: "POST" | "PUT", fields: Record<string, string | Blob>, retry = true): Promise<T> {
+  if (isDemo()) throw new ApiError("Uploads need the FMD backend; the frontend demo can't store files.", 501, "demo");
+  const body = new FormData();
+  for (const [k, v] of Object.entries(fields)) body.append(k, v);
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, { method, body });
+  } catch {
+    throw new ApiError("Can't reach FMD right now. Check your connection and try again.", 0, "network");
+  }
+  const data = await res.json().catch(() => null);
+  const expired = res.status === 401 && (data as { error?: { message?: string } } | null)?.error?.message === EXPIRED;
+  if (expired && retry && (await refresh())) return upload<T>(path, method, fields, false);
+  if (!res.ok) throw new ApiError(errorMessage(res.status, data), res.status, (data as { error?: { code?: string } } | null)?.error?.code ?? "error");
+  return data as T;
+}
 
 /* ---------------- clinics and invitations: server/app/schemas/clinic.py ---------------- */
 

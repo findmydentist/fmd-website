@@ -2,12 +2,13 @@
 
 import { ArrowLeft, ChevronDown, ChevronRight, CreditCard, KeyRound, Pencil, Lock, LogOut, Mail, Monitor, ShieldCheck, SlidersHorizontal, Smartphone, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { OtpStep, PasswordInput, PasswordRules, useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
-import { account, deviceName, fmtPhone, initials, passwordRules, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
+import { account, deviceName, fmtPhone, initials, passwordRules, reference, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
+import { DEMO_MODE } from "@/toggle";
 import { authChanged, logout, useCouncils, useRequireMe } from "@/lib/me";
 import { ACCOUNT_TYPES, getAccountType, type AccountType } from "@/sample/onboarding";
 import { Ring } from "../explore/Explore";
@@ -124,7 +125,7 @@ export function AccountSettings() {
       {/* who's signed in */}
       <Link href="/account" className="flex items-center gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 transition-colors hover:bg-white/[0.04]">
         <Ring>
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[17px] font-semibold text-ink">{initials(me.full_name)}</span>
+          <Avatar me={me} size={56} />
         </Ring>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] font-semibold text-ink">{me.full_name}</span>
@@ -446,22 +447,79 @@ const GENDERS: [NonNullable<ProfileUpdate["gender"]>, string][] = [
   ["undisclosed", "Prefer not to say"],
 ];
 
-/** Name, year of birth, gender and city (PATCH /me). */
+/**
+ * Personal details (PATCH /me). The backend replaces the whole set on every save, so the form always sends all of it:
+ * a field left out would be cleared. With the backend: date of birth, photo, a full address (the PIN code fills in
+ * city and state) and an emergency contact; the frontend demo keeps only name, year of birth, gender and city.
+ */
 function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onClose: () => void }) {
   const { busy, err, setErr, run } = useRun();
-  const [f, setF] = useState({ name: me.full_name, year: me.year_of_birth ? String(me.year_of_birth) : "", gender: me.gender ?? "", city: me.city ?? "" });
+  const [f, setF] = useState({
+    name: me.full_name,
+    year: me.year_of_birth ? String(me.year_of_birth) : "",
+    dob: me.date_of_birth ?? "",
+    gender: me.gender ?? "",
+    line1: me.address_line1 ?? "",
+    line2: me.address_line2 ?? "",
+    landmark: me.landmark ?? "",
+    city: me.city ?? "",
+    state: me.state ?? "",
+    pin: me.postal_code ?? "",
+    ecName: me.emergency_contact_name ?? "",
+    ecPhone: me.emergency_contact_phone ?? "",
+  });
   const set = <K extends keyof typeof f>(k: K, v: string) => setF((p) => ({ ...p, [k]: v }));
+  const [states, setStates] = useState<{ code: string; name: string }[]>([]);
+  const [lookup, setLookup] = useState<{ pin: string; note: string } | null>(null);
+  useEffect(() => {
+    if (!DEMO_MODE) reference.states().then(setStates, () => setStates([]));
+  }, []);
+  // a full PIN code looks up its city and state (the user can still change them)
+  const pin = f.pin;
+  useEffect(() => {
+    if (DEMO_MODE || !/^[1-9]\d{5}$/.test(pin)) return;
+    let live = true;
+    account.pincode(pin).then(
+      (r) => {
+        if (!live) return;
+        setF((p) => ({ ...p, city: p.city || r.city, state: p.state || (r.state ?? "") }));
+        setLookup({ pin, note: `${r.city}${r.state ? `, ${states.find((x) => x.code === r.state)?.name ?? r.state}` : ""}` });
+      },
+      () => undefined, // no match: the user types city and state themselves
+    );
+    return () => void (live = false);
+  }, [pin, states]);
+  const pinNote = lookup?.pin === pin ? lookup.note : null;
   const thisYear = new Date().getFullYear();
+  const today = new Date().toISOString().slice(0, 10);
   const save = () => {
     const year = f.year.trim() ? Number(f.year) : null;
-    if (year !== null && !(Number.isInteger(year) && year >= 1900 && year <= thisYear)) return setErr(`Enter a year between 1900 and ${thisYear}.`);
+    if (DEMO_MODE && year !== null && !(Number.isInteger(year) && year >= 1900 && year <= thisYear)) return setErr(`Enter a year between 1900 and ${thisYear}.`);
+    const address = [f.line1, f.line2, f.landmark, f.city, f.state, f.pin].some((v) => v.trim());
+    if (!DEMO_MODE && address && !(f.line1.trim() && f.city.trim() && f.state && f.pin.trim()))
+      return setErr("Add the flat or house, city, state and PIN code to complete your address, or clear it.");
+    if (!DEMO_MODE && !!f.ecName.trim() !== !!f.ecPhone.trim()) return setErr("Give both a name and a mobile number for your emergency contact, or neither.");
     run(async () => {
-      await account.updateProfile({
-        full_name: f.name.trim(),
-        year_of_birth: year,
-        gender: (f.gender || null) as ProfileUpdate["gender"],
-        city: f.city.trim() || null,
-      });
+      const t = (v: string) => v.trim() || null;
+      await account.updateProfile(
+        DEMO_MODE
+          ? { full_name: f.name.trim(), year_of_birth: year, gender: (f.gender || null) as ProfileUpdate["gender"], city: t(f.city) }
+          : {
+              full_name: f.name.trim(),
+              date_of_birth: f.dob || null,
+              year_of_birth: f.dob ? Number(f.dob.slice(0, 4)) : me.year_of_birth,
+              gender: (f.gender || null) as ProfileUpdate["gender"],
+              address_line1: t(f.line1),
+              address_line2: t(f.line2),
+              landmark: t(f.landmark),
+              city: t(f.city),
+              state: f.state || null,
+              postal_code: t(f.pin),
+              country: me.country ?? "IN",
+              emergency_contact_name: t(f.ecName),
+              emergency_contact_phone: f.ecPhone.trim() ? `+91${f.ecPhone.replace(/\D/g, "").slice(-10)}` : null,
+            },
+      );
       onDone();
     });
   };
@@ -469,13 +527,20 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
     <Sheet title="Profile details" onClose={onClose}>
       <form onSubmit={submit(save)} className="grid gap-4">
         {err && <Notice kind="error">{err}</Notice>}
+        {!DEMO_MODE && <PhotoField me={me} />}
         <Field label="Full name">
           <input className={fieldCls} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" maxLength={200} required />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Year of birth" hint="Optional">
-            <input className={fieldCls} value={f.year} onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="bday-year" placeholder="1990" />
-          </Field>
+          {DEMO_MODE ? (
+            <Field label="Year of birth" hint="Optional">
+              <input className={fieldCls} value={f.year} onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="bday-year" placeholder="1990" />
+            </Field>
+          ) : (
+            <Field label="Date of birth" hint="Optional">
+              <input className={fieldCls} type="date" value={f.dob} min="1900-01-01" max={today} onChange={(e) => set("dob", e.target.value)} autoComplete="bday" />
+            </Field>
+          )}
           <Field label="Gender" hint="Optional">
             <select className={fieldCls} value={f.gender} onChange={(e) => set("gender", e.target.value)}>
               <option value="">Not set</option>
@@ -487,9 +552,66 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
             </select>
           </Field>
         </div>
-        <Field label="City" hint="Optional">
-          <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
-        </Field>
+        {DEMO_MODE ? (
+          <Field label="City" hint="Optional">
+            <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
+          </Field>
+        ) : (
+          <>
+            <fieldset className="grid gap-3 border-t border-line pt-4">
+              <legend className="mb-1 text-[15px] font-semibold text-ink">
+                Address <span className="text-[13px] font-normal text-ink-3">optional · for clinics and records</span>
+              </legend>
+              <Field label="Flat, house or building">
+                <input className={fieldCls} value={f.line1} onChange={(e) => set("line1", e.target.value)} autoComplete="address-line1" maxLength={200} />
+              </Field>
+              <Field label="Street and area" hint="Optional">
+                <input className={fieldCls} value={f.line2} onChange={(e) => set("line2", e.target.value)} autoComplete="address-line2" maxLength={200} />
+              </Field>
+              <Field label="Landmark" hint="Optional">
+                <input className={fieldCls} value={f.landmark} onChange={(e) => set("landmark", e.target.value)} maxLength={100} placeholder="Near the metro station" />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
+                <Field label="PIN code" hint={pinNote ?? undefined}>
+                  <input className={fieldCls} value={f.pin} onChange={(e) => set("pin", e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="postal-code" placeholder="560034" />
+                </Field>
+                <Field label="City">
+                  <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
+                </Field>
+              </div>
+              <Field label="State">
+                <select className={fieldCls} value={f.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1">
+                  <option value="">Choose a state</option>
+                  {states.map((x) => (
+                    <option key={x.code} value={x.code}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </fieldset>
+            <fieldset className="grid gap-3 border-t border-line pt-4">
+              <legend className="mb-1 text-[15px] font-semibold text-ink">
+                Emergency contact <span className="text-[13px] font-normal text-ink-3">optional · a clinic may call them</span>
+              </legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Their name">
+                  <input className={fieldCls} value={f.ecName} onChange={(e) => set("ecName", e.target.value)} maxLength={200} autoComplete="off" />
+                </Field>
+                <Field label="Their mobile number">
+                  <input
+                    className={fieldCls}
+                    value={f.ecPhone.replace(/^\+91/, "")}
+                    onChange={(e) => set("ecPhone", e.target.value.replace(/[^\d ]/g, "").slice(0, 11))}
+                    inputMode="tel"
+                    autoComplete="off"
+                    placeholder="98765 43210"
+                  />
+                </Field>
+              </div>
+            </fieldset>
+          </>
+        )}
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             Cancel
@@ -500,6 +622,64 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
         </div>
       </form>
     </Sheet>
+  );
+}
+
+/** PUT /me/photo, DELETE /me/photo: saved at once, apart from the rest of the form. */
+function PhotoField({ me }: { me: Me }) {
+  const { busy, err, run } = useRun();
+  const id = useId();
+  const pick = (file: File | undefined) =>
+    file &&
+    run(async () => {
+      await account.setPhoto(file);
+      authChanged();
+    });
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Avatar me={me} size={64} />
+      <div className="grid gap-1.5">
+        <div className="flex flex-wrap gap-2">
+          <label htmlFor={id} className="inline-flex h-9 cursor-pointer items-center rounded-full border border-line bg-[var(--button-secondary)] px-4 text-[13.5px] font-semibold text-ink hover:border-line-strong focus-within:border-[var(--accent)]">
+            {busy ? "Uploading…" : me.photo_url ? "Change photo" : "Add a photo"}
+          </label>
+          <input id={id} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} />
+          {me.photo_url && (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await account.removePhoto();
+                  authChanged();
+                })
+              }
+            >
+              Remove
+            </Button>
+          )}
+        </div>
+        <span className="text-[12.5px] text-ink-3">JPG, PNG or WebP, up to 10 MB. Location data in the photo is removed.</span>
+        {err && (
+          <span role="alert" className="text-[13px] text-[var(--tone-bad)]">
+            {err}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Your photo, or your initials. */
+export function Avatar({ me, size }: { me: Me; size: number }) {
+  return me.photo_url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- the backend serves it resized and versioned; the optimizer would refetch it as one visitor
+    <img src={me.photo_url} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+  ) : (
+    <span className="grid shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] font-semibold text-ink" style={{ width: size, height: size, fontSize: size * 0.3 }}>
+      {initials(me.full_name)}
+    </span>
   );
 }
 
