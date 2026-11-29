@@ -41,7 +41,7 @@ export function Avatar({
   return (
     <div className={`relative shrink-0 overflow-hidden rounded-[16px] border border-line ${className}`}>
       {p.photo ? (
-        <Image src={p.photo} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="160px" className="object-cover object-[center_20%]" />
+        <Image src={p.photo} unoptimized={p.photo.startsWith("/api/")} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="160px" className="object-cover object-[center_20%]" />
       ) : (
         <div aria-hidden className="grid size-full place-items-center bg-[var(--surface-elevated)] text-[22px] font-light text-ink-3">
           {initials}

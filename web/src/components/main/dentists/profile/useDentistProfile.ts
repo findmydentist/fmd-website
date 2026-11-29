@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { useMe } from "@/lib/me";
@@ -16,6 +16,10 @@ import type { ProfileTab } from "./parts";
  */
 export function useDentistProfile() {
   const { id } = useParams<{ id: string }>();
+  // which search result this was (?sid=&pos= from Find a dentist), for the backend's anonymous search logs
+  const query = useSearchParams();
+  const sid = query.get("sid");
+  const pos = Number(query.get("pos"));
   const me = useMe();
   const router = useRouter();
   const [p, setP] = useState<ProviderProfile | null | undefined>(undefined);
@@ -28,9 +32,11 @@ export function useDentistProfile() {
   const [reviewCount, setReviewCount] = useState<number | null>(null);
   const [picked, setPicked] = useState<ProfileTab | null>(null);
   useEffect(() => {
-    getProvider(id).then(setP);
+    getProvider(id, undefined, sid && pos > 0 ? { sid, pos } : undefined).then(setP);
     track("profile_viewed", { dentist_id: id });
     getAvailability(id).then(setAvail);
+    // on arrival only: the search logs count opening a result once, not every re-render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   const userId = me === undefined ? undefined : (me?.id ?? null);
   useEffect(() => {
@@ -52,10 +58,15 @@ export function useDentistProfile() {
     [reviewCount ?? "–", reviewCount === 1 ? "review" : "reviews"],
     ...(p.experienceYears ? [[p.experienceYears, "yrs exp."] as [number, string]] : []),
   ];
+  // booking needs a clinic, which the backend doesn't list yet: no Book buttons, times or Book & fees tab until then
+  const bookable = p.clinicDetails !== null;
   return {
     me: me ?? null,
     p,
     avail,
+    bookable,
+    /** the tabs this profile has */
+    tabs: (["posts", "about", "reviews", "book", "clinic"] as const).filter((t) => bookable || (t !== "book" && t !== "clinic")),
     /** the dentist's clinic */
     c: p.clinicDetails,
     posts,
@@ -64,7 +75,7 @@ export function useDentistProfile() {
     /** posts · reviews · years of experience */
     stats,
     /** the open tab: Posts when they've posted, else Book & fees */
-    tab: picked ?? (posts.length ? "posts" : "book"),
+    tab: picked ?? (posts.length ? "posts" : bookable ? "book" : "about"),
     pickTab: setPicked,
     saved,
     save: async () => (me ? setSaved(await toggleSaved(me.id, "dentist", id)) : signIn()),

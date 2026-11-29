@@ -88,21 +88,25 @@ export function Intro({ v, bio = true }: { v: DentistView; bio?: boolean }) {
       <h2 className="text-[20px] font-bold text-ink">Intro</h2>
       {bio && <p className="text-center text-[15px] text-ink">{p.bio}</p>}
       <ul className="grid gap-3 text-[15px] text-ink-2">
-        <li className="flex items-center gap-3">
-          <Building2 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
-          <span>
-            Works at{" "}
-            <Link href={`/clinics/${c.id}`} className="font-semibold text-ink hover:underline">
-              {c.name}
-            </Link>
-          </span>
-        </li>
+        {c && (
+          <li className="flex items-center gap-3">
+            <Building2 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
+            <span>
+              Works at{" "}
+              <Link href={`/clinics/${c.id}`} className="font-semibold text-ink hover:underline">
+                {c.name}
+              </Link>
+            </span>
+          </li>
+        )}
         <li className="flex items-center gap-3">
           <GraduationCap className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Studied <b className="font-semibold text-ink">{p.qualifications.join(", ")}</b></span>
         </li>
-        <li className="flex items-center gap-3">
-          <MapPin className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Practises in <b className="font-semibold text-ink">{c.city}</b></span>
-        </li>
+        {c && (
+          <li className="flex items-center gap-3">
+            <MapPin className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Practises in <b className="font-semibold text-ink">{c.city}</b></span>
+          </li>
+        )}
         <li className="flex items-center gap-3">
           <Languages className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> Speaks {p.languages.join(", ")}
         </li>

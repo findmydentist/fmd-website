@@ -74,6 +74,7 @@ async function base(dentistId: string) {
   const p = await getProvider(dentistId);
   if (!p) throw new BookingError("That dentist isn't on FMD.", "not_found");
   const c = p.clinicDetails;
+  if (!c) throw new BookingError("This dentist can't be booked on FMD yet.", "not_found");
   return {
     dentist: { id: p.id, name: p.name, specialty: p.specialty, photo: p.photo },
     clinic: { id: c.id, name: c.name, area: c.area, city: c.city, address: c.address, mapUrl: c.mapUrl },

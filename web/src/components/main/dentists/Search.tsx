@@ -16,6 +16,7 @@ import { useMe } from "@/lib/me";
 import { DentistCardsSkeleton } from "../Skeletons";
 import { getProvider, PLACES, searchProviders, type Filters, type ProviderCard, type ProviderProfile, type SearchResult } from "@/sample/providers";
 import { track } from "@/lib/analytics";
+import { DEMO_MODE } from "@/toggle";
 import { coverOf } from "../explore/Explore";
 
 
@@ -143,7 +144,9 @@ export function DentistSearch() {
       (r) => {
         if (!live) return;
         setRes({ key, r, items: r.items });
-        for (const d of [...r.items, ...r.sponsored]) if (!profiles.current.has(d.id)) getProvider(d.id).then((x) => x && profiles.current.set(d.id, x));
+        // the demo loads every mini profile up front; the backend's are fetched when one is opened (its per-visitor
+        // limit is 120 profiles a minute, and 20 results a page would use that up in a few searches)
+        if (DEMO_MODE) for (const d of [...r.items, ...r.sponsored]) if (!profiles.current.has(d.id)) getProvider(d.id).then((x) => x && profiles.current.set(d.id, x));
         setErr(null);
         // counts only: never the search words or the concern
         track("dentist_search", { filters: [...q.keys()].filter((k) => k !== "lat" && k !== "lng").length, near_me: q.has("lat"), results: r.total });
@@ -199,7 +202,8 @@ export function DentistSearch() {
   const more = async () => {
     if (!res) return;
     const r = await searchProviders({ ...f, page: res.r.page + 1 });
-    setRes({ ...res, r: { ...r, sponsored: res.r.sponsored }, items: [...res.items, ...r.items] });
+    // positions count from the first page's search, which is the one the backend logs
+    setRes({ ...res, r: { ...r, sponsored: res.r.sponsored, searchId: res.r.searchId }, items: [...res.items, ...r.items] });
   };
 
   const loading = !res || res.key !== key;
@@ -479,8 +483,14 @@ export function DentistSearch() {
                   </section>
                 )}
                 <section aria-label="Results" className="grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
-                  {res.items.map((p) => (
-                    <DentistCard key={p.id} p={p} selected={preview === p.id} onSelect={toggle} />
+                  {res.items.map((p, i) => (
+                    <DentistCard
+                      key={p.id}
+                      p={p}
+                      selected={preview === p.id}
+                      onSelect={toggle}
+                      href={res.r.searchId ? `/dentists/${p.id}?sid=${res.r.searchId}&pos=${i + 1}` : undefined}
+                    />
                   ))}
                 </section>
                 <div className="flex flex-wrap items-center justify-center gap-3 text-[13.5px] text-ink-3">
@@ -497,10 +507,19 @@ export function DentistSearch() {
             )
           )}
 
-          <p className="text-[12.5px] text-ink-3">
-            Sponsored results are paid placements and are always labelled. Other results are ordered by how well they match your search and whether FMD has verified the
-            dentist. All profiles here are demo profiles, not real practitioners.
-          </p>
+          {DEMO_MODE ? (
+            <p className="text-[12.5px] text-ink-3">
+              Sponsored results are paid placements and are always labelled. Other results are ordered by how well they match your search and whether FMD has verified the
+              dentist. All profiles here are demo profiles, not real practitioners.
+            </p>
+          ) : (
+            <p className="text-[12.5px] text-ink-3">
+              No dentist can pay to appear higher.{" "}
+              <Link href="/dentists/how-results-work" className="font-medium text-[var(--accent)] underline-offset-4 hover:underline">
+                How FMD orders results
+              </Link>
+            </p>
+          )}
         </div>
       </div>
 
@@ -533,7 +552,7 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
     <>
     <div className={`relative ${photo} shrink-0 bg-[var(--surface-elevated)]`}>
       {d.photo ? (
-        <Image key={d.id} src={d.photo} alt={`${d.name}${d.demo ? " (demo profile)" : ""}`} fill sizes="340px" className="object-cover object-[center_22%]" />
+        <Image key={d.id} src={d.photo} unoptimized={d.photo.startsWith("/api/")} alt={`${d.name}${d.demo ? " (demo profile)" : ""}`} fill sizes="340px" className="object-cover object-[center_22%]" />
       ) : (
         <span className="grid size-full place-items-center text-[44px] font-light text-ink-3">{d.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
       )}
@@ -562,25 +581,29 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
       <div className="flex flex-wrap gap-1.5">
         <VerifiedBadge v={d.verification} />
         {d.sponsored && <SponsoredBadge />}
-        <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[12px] text-ink-3">Demo</span>
+        {d.demo && <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[12px] text-ink-3">Demo</span>}
       </div>
       <dl className="grid gap-2.5 text-[13.5px]">
-        <div className="flex items-start gap-2.5">
-          <MapPin className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
-          <dd className="text-ink-2">
-            <span className="font-medium text-ink">{c.name}</span>
-            <br />
-            {c.address}, {c.city}
-          </dd>
-        </div>
-        <div className="flex items-start gap-2.5">
-          <CalendarClock className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
-          <dd className="text-ink-2">{d.nextAvailable ? `Next: ${when(d.nextAvailable)}` : "Clinic will confirm a time"}</dd>
-        </div>
-        <div className="flex items-start gap-2.5">
-          <Clock3 className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
-          <dd className="text-ink-2">{c.hours}</dd>
-        </div>
+        {c && (
+          <>
+            <div className="flex items-start gap-2.5">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
+              <dd className="text-ink-2">
+                <span className="font-medium text-ink">{c.name}</span>
+                <br />
+                {c.address}, {c.city}
+              </dd>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <CalendarClock className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
+              <dd className="text-ink-2">{d.nextAvailable ? `Next: ${when(d.nextAvailable)}` : "Clinic will confirm a time"}</dd>
+            </div>
+            <div className="flex items-start gap-2.5">
+              <Clock3 className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
+              <dd className="text-ink-2">{c.hours}</dd>
+            </div>
+          </>
+        )}
         <div className="flex items-start gap-2.5">
           <Languages className="mt-0.5 size-4 shrink-0 text-ink-3" strokeWidth={1.75} />
           <dd className="text-ink-2">{d.languages.join(", ")}</dd>
@@ -605,13 +628,15 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
       <p className="text-[12.5px] text-ink-3">{d.qualifications.join(", ")}</p>
     </div>
 
-    <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-3">
+    <div className={`grid shrink-0 gap-2 border-t border-line p-3 ${c ? "grid-cols-2" : "grid-cols-1"}`}>
       <Link href={`/dentists/${d.id}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-white/[0.08] text-[13.5px] font-semibold text-ink hover:bg-white/[0.12]">
         Full profile
       </Link>
+      {c && (
       <Link href={`/book/${d.id}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[13.5px] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]">
         Book
       </Link>
+      )}
     </div>
     </>
   );
@@ -772,7 +797,18 @@ const WIDE = "(min-width: 115rem)";
 const PHONE = "(max-width: 767px)";
 
 /** memo: tapping one card re-renders only the cards whose selection changed, not the whole list */
-export const DentistCard = memo(function DentistCard({ p, selected = false, onSelect }: { p: ProviderCard; selected?: boolean; onSelect?: (id: string) => void }) {
+export const DentistCard = memo(function DentistCard({
+  p,
+  selected = false,
+  onSelect,
+  href = `/dentists/${p.id}`,
+}: {
+  p: ProviderCard;
+  selected?: boolean;
+  onSelect?: (id: string) => void;
+  /** the profile link; from a backend search it carries ?sid=&pos= so the opening is counted */
+  href?: string;
+}) {
   const extra = p.services.filter((s) => s !== "Consultation");
   const router = useRouter();
   // on very wide screens one click opens a preview beside the results (another closes it), on phones a sheet from the
@@ -791,7 +827,7 @@ export const DentistCard = memo(function DentistCard({ p, selected = false, onSe
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--surface-elevated)]">
         {p.photo ? (
-          <Image src={p.photo} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" className="object-cover object-[center_22%] transition-transform duration-500 group-hover:scale-105" />
+          <Image src={p.photo} unoptimized={p.photo.startsWith("/api/")} alt={`${p.name}${p.demo ? " (demo profile)" : ""}`} fill sizes="(min-width: 1280px) 340px, (min-width: 640px) 45vw, 92vw" className="object-cover object-[center_22%] transition-transform duration-500 group-hover:scale-105" />
         ) : (
           <span className={`grid size-full place-items-center bg-gradient-to-br ${coverOf(p.specialty)} to-transparent text-[48px] font-light text-ink-2`}>{p.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>
         )}
@@ -802,9 +838,10 @@ export const DentistCard = memo(function DentistCard({ p, selected = false, onSe
               <SponsoredBadge />
             </span>
           )}
-          <span className="rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur">Demo</span>
+          {p.demo && <span className="rounded-md bg-black/55 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur">Demo</span>}
         </div>
         {/* the offer-style banner: when they can see you */}
+        {p.clinic && (
         <span className="absolute bottom-3 left-0 flex items-center gap-1.5 rounded-r-md bg-[color-mix(in_srgb,var(--accent)_78%,black)] py-1 pl-2.5 pr-3 text-[12.5px] font-semibold text-white">
           {p.nextAvailable ? (
             <>
@@ -816,6 +853,7 @@ export const DentistCard = memo(function DentistCard({ p, selected = false, onSe
             </>
           )}
         </span>
+        )}
         {(p.distanceKm !== null || p.experienceYears) && (
           <span className="absolute bottom-3 right-3 rounded-md bg-white px-2 py-0.5 text-[12px] font-semibold text-black">
             {p.distanceKm !== null ? `${p.distanceKm} km` : `${p.experienceYears} yrs`}
@@ -827,7 +865,7 @@ export const DentistCard = memo(function DentistCard({ p, selected = false, onSe
         <div className="flex items-center justify-between gap-3">
           <h2 className="min-w-0 truncate text-[17px] font-semibold text-ink">
             {/* the whole card opens the profile */}
-            <Link href={`/dentists/${p.id}`} onClick={open} onDoubleClick={() => onSelect && router.push(`/dentists/${p.id}`)} aria-label={`View profile: ${p.name}`} aria-pressed={onSelect ? selected : undefined} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+            <Link href={href} onClick={open} onDoubleClick={() => onSelect && router.push(href)} aria-label={`View profile: ${p.name}`} aria-pressed={onSelect ? selected : undefined} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
               {p.name}
             </Link>
           </h2>
@@ -838,15 +876,22 @@ export const DentistCard = memo(function DentistCard({ p, selected = false, onSe
             {p.specialty}
             {p.experienceYears ? ` · ${p.experienceYears} yrs experience` : ""}
           </span>
-          <span className="shrink-0 text-ink-2">{p.fee ? `${feeRange(p.fee)} consultation` : "Fee confirmed by the clinic"}</span>
+          {(p.fee || p.clinic) && <span className="shrink-0 text-ink-2">{p.fee ? `${feeRange(p.fee)} consultation` : "Fee confirmed by the clinic"}</span>}
         </div>
         <div className="flex items-center justify-between gap-3 text-[13.5px] text-ink-3">
-          <span className="flex min-w-0 items-center gap-1">
-            <MapPin className="size-3.5 shrink-0" strokeWidth={1.75} />
-            <span className="truncate">
-              {p.clinic.name} · {p.clinic.area}, {p.clinic.city}
+          {p.clinic ? (
+            <span className="flex min-w-0 items-center gap-1">
+              <MapPin className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">
+                {p.clinic.name} · {p.clinic.area}, {p.clinic.city}
+              </span>
             </span>
-          </span>
+          ) : (
+            <span className="flex min-w-0 items-center gap-1">
+              <BadgeCheck className="size-3.5 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{p.verification.checks}</span>
+            </span>
+          )}
           {p.distanceKm !== null && <span className="shrink-0">{p.distanceKm} km away</span>}
         </div>
         <p className="flex items-center gap-1 text-[13px] text-ink-3">

@@ -72,7 +72,7 @@ export function TopicPage() {
                       <Link href={`/dentists/${d.id}`} className="flex items-center gap-3">
                         {d.photo ? (
                           <span className="relative size-12 shrink-0 overflow-hidden rounded-[16px] bg-[var(--background-secondary)]">
-                            <Image src={d.photo} alt="" fill sizes="48px" className="object-cover" />
+                            <Image src={d.photo} unoptimized={d.photo.startsWith("/api/")} alt="" fill sizes="48px" className="object-cover" />
                           </span>
                         ) : (
                           <Monogram name={d.name} size={48} />
@@ -83,7 +83,7 @@ export function TopicPage() {
                             {d.verification.status === "verified" && <Verified size={13} />}
                           </span>
                           <span className="block truncate text-[12.5px] text-ink-3">
-                            {d.clinic.name} · {d.clinic.area}
+                            {d.clinic ? `${d.clinic.name} · ${d.clinic.area}` : d.specialty}
                           </span>
                         </span>
                       </Link>

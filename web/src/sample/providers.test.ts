@@ -7,8 +7,8 @@ const NOW = Date.parse("2026-11-10T11:00:00+05:30");
 const names = (r: ReturnType<typeof search>) => r.items.map((p) => p.name);
 
 test("filters: city, specialty, treatment, language, gender, fee", () => {
-  assert.ok(search({ loc: "Mumbai" }, NOW).items.every((p) => p.clinic.city === "Mumbai"));
-  assert.ok(search({ loc: "indiranagar" }, NOW).items.every((p) => p.clinic.area === "Indiranagar"));
+  assert.ok(search({ loc: "Mumbai" }, NOW).items.every((p) => p.clinic?.city === "Mumbai"));
+  assert.ok(search({ loc: "indiranagar" }, NOW).items.every((p) => p.clinic?.area === "Indiranagar"));
   assert.ok(search({ specialty: "Orthodontist" }, NOW).items.every((p) => p.specialty === "Orthodontist"));
   assert.ok(search({ service: "Braces", language: "Marathi" }, NOW).items.every((p) => p.services.includes("Braces") && p.languages.includes("Marathi")));
   assert.ok(search({ gender: "female" }, NOW).items.every((p) => p.gender === "female"));
@@ -54,7 +54,7 @@ test("slots fall inside opening hours", () => {
 
 test("distance: near me sorts nearest first and limits by km", () => {
   const near = search({ lat: 12.97, lng: 77.64, sort: "distance" }, NOW).items; // Indiranagar
-  assert.equal(near[0].clinic.area, "Indiranagar");
+  assert.equal(near[0].clinic?.area, "Indiranagar");
   assert.ok(near.every((p, i) => i === 0 || near[i - 1].distanceKm! <= p.distanceKm!));
   // same clinic, same distance: the verified dentist comes first
   assert.deepEqual(near.slice(0, 2).map((p) => p.verification.status), ["verified", "unverified"]);

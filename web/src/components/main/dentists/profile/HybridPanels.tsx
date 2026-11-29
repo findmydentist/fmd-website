@@ -113,12 +113,14 @@ function About({ v }: { v: DentistView }) {
               tile={<Building2 aria-hidden className="size-6" strokeWidth={1.6} />}
               title={p.specialty}
               lines={[
-                <Link key="c" href={`/clinics/${c.id}`} className={`rounded hover:underline ${hy.focus}`}>
-                  {c.name}
-                </Link>,
+                c ? (
+                  <Link key="c" href={`/clinics/${c.id}`} className={`rounded hover:underline ${hy.focus}`}>
+                    {c.name}
+                  </Link>
+                ) : null,
                 since ? `${since} – present · ${p.experienceYears} years` : "Present",
-                `${c.area}, ${c.city}`,
-              ]}
+                c ? `${c.area}, ${c.city}` : null,
+              ].filter(Boolean)}
             />
           </ul>
         </LiSection>
@@ -209,13 +211,15 @@ function About({ v }: { v: DentistView }) {
               <dt className="sr-only">Languages</dt>
               <dd className="text-ink">{p.languages.join(", ")}</dd>
             </div>
-            <div className="flex items-center gap-2.5">
-              <MapPin aria-hidden className="size-[18px] text-ink-3" strokeWidth={1.75} />
-              <dt className="sr-only">Where</dt>
-              <dd className="text-ink">
-                {c.area}, {c.city}
-              </dd>
-            </div>
+            {c && (
+              <div className="flex items-center gap-2.5">
+                <MapPin aria-hidden className="size-[18px] text-ink-3" strokeWidth={1.75} />
+                <dt className="sr-only">Where</dt>
+                <dd className="text-ink">
+                  {c.area}, {c.city}
+                </dd>
+              </div>
+            )}
           </dl>
           <p className="text-[13px] text-ink-3">Verified means FMD checked the registration with the dental council. It isn&apos;t a rating of the care.</p>
           <p className="border-t border-line pt-3 text-[12.5px] text-ink-3">FMD AI made this from the details on this profile. Check anything important with the clinic.</p>
@@ -512,6 +516,7 @@ function Book({ v }: { v: DentistView }) {
 
 function Clinic({ v }: { v: DentistView }) {
   const { p, c, avail } = v;
+  if (!c) return null; // the tab isn't offered without a clinic
   return (
     <section aria-labelledby="clinic-h" className={`grid gap-4 ${hy.card}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">

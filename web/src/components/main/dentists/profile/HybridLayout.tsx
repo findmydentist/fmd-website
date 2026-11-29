@@ -22,7 +22,8 @@ const TABS = PROFILE_TABS.map(([t, label, Icon]) => [t, label, t === "posts" ? L
  * open times (book straight from them) and Intro beside the posts.
  */
 export function HybridLayout({ v }: { v: DentistView }) {
-  const { me, p, avail, c, posts, reload, stats, tab, pickTab, saved, save, followed, follow, bookLabel } = v;
+  const { me, p, avail, c, bookable, tabs, posts, reload, stats, tab, pickTab, saved, save, followed, follow, bookLabel } = v;
+  const shownTabs = TABS.filter(([t]) => (tabs as readonly string[]).includes(t));
   const [view, setView] = useState<PostView>("grid");
   const [kind, setKind] = useState<"posts" | "reels">("posts");
   const trust: Trust = p.verification.status === "verified" ? "verified" : null;
@@ -39,15 +40,17 @@ export function HybridLayout({ v }: { v: DentistView }) {
         cover={p.cover}
         photo={<Avatar p={p} className="size-[112px] !rounded-full !border-0 sm:size-[144px]" />}
         title={<h1 className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">{p.name}</h1>}
-        badges={<Tag tone="muted">Demo</Tag>}
+        badges={p.demo ? <Tag tone="muted">Demo</Tag> : undefined}
         role={<RolePill icon={Stethoscope} label="Dentist" detail={p.specialty} />}
-        headline={`${c.name}, ${c.city}`} // the specialty is beside the role pill above
+        headline={c ? `${c.name}, ${c.city}` : p.verification.checks} // the specialty is beside the role pill above
         actions={
           <>
-            <Link href={`/book/${p.id}`} className={`${hy.primary} flex-1 sm:flex-none`}>
-              <CalendarClock aria-hidden className="size-[18px]" strokeWidth={2} /> <span className="sm:hidden">{avail.mode === "live" ? "Book" : "Request"}</span>
-              <span className="hidden sm:inline">{bookLabel}</span>
-            </Link>
+            {bookable && (
+              <Link href={`/book/${p.id}`} className={`${hy.primary} flex-1 sm:flex-none`}>
+                <CalendarClock aria-hidden className="size-[18px]" strokeWidth={2} /> <span className="sm:hidden">{avail.mode === "live" ? "Book" : "Request"}</span>
+                <span className="hidden sm:inline">{bookLabel}</span>
+              </Link>
+            )}
             <button type="button" onClick={follow} aria-pressed={followed} className={`${hy.secondary} flex-1 sm:flex-none`}>
               {followed ? (
                 "Following"
@@ -72,9 +75,11 @@ export function HybridLayout({ v }: { v: DentistView }) {
               <span className="inline-flex items-center gap-1.5">
                 <Languages aria-hidden className="size-4" strokeWidth={1.75} /> {p.languages.join(", ")}
               </span>
-              <Link href={`/clinics/${c.id}`} className={`inline-flex items-center gap-1.5 rounded font-medium text-[var(--accent)] hover:underline ${hy.focus}`}>
-                <Building2 aria-hidden className="size-4" strokeWidth={1.75} /> {c.name}
-              </Link>
+              {c && (
+                <Link href={`/clinics/${c.id}`} className={`inline-flex items-center gap-1.5 rounded font-medium text-[var(--accent)] hover:underline ${hy.focus}`}>
+                  <Building2 aria-hidden className="size-4" strokeWidth={1.75} /> {c.name}
+                </Link>
+              )}
             </p>
           </>
         }
@@ -91,7 +96,7 @@ export function HybridLayout({ v }: { v: DentistView }) {
             />
           )
         }
-        tabs={<HybridTabs tabs={TABS} value={tab} onChange={pickTab} right={tab === "posts" && posts.length > 0 ? <ViewToggle value={view} onChange={setView} /> : undefined} />}
+        tabs={<HybridTabs tabs={shownTabs} value={tab} onChange={pickTab} right={tab === "posts" && posts.length > 0 ? <ViewToggle value={view} onChange={setView} /> : undefined} />}
       />
       <ClaimNote v={v} />
 
@@ -99,11 +104,13 @@ export function HybridLayout({ v }: { v: DentistView }) {
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           {/* the side column, on wide screens: the next open times first, they're what people come for */}
           <div className="hidden gap-4 lg:sticky lg:top-[152px] lg:grid">
-            <section aria-label="Next open times" className={`grid gap-3 ${hy.card}`}>
-              <h2 className="text-[17px] font-semibold text-ink">{avail.mode === "live" ? "Next open times" : "Appointments"}</h2>
-              {/* just the next day with times here; "See all times" has the rest */}
-              <Times p={p} avail={nextDay} />
-            </section>
+            {bookable && (
+              <section aria-label="Next open times" className={`grid gap-3 ${hy.card}`}>
+                <h2 className="text-[17px] font-semibold text-ink">{avail.mode === "live" ? "Next open times" : "Appointments"}</h2>
+                {/* just the next day with times here; "See all times" has the rest */}
+                <Times p={p} avail={nextDay} />
+              </section>
+            )}
             <Intro v={v} bio={false} />
           </div>
           <div className="grid min-w-0 gap-3">

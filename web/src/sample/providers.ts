@@ -16,6 +16,10 @@
 import { CITIES, LANGUAGES, SERVICES, SPECIALTIES } from "../lib/catalog.ts";
 import { checkDocument } from "./dentist.ts";
 import { read, write } from "./store.ts";
+import { providerLive, searchLive } from "../lib/providersApi.ts";
+
+/** the frontend demo (toggle.ts DEMO_MODE); off, Find a dentist reads the FastAPI backend */
+const demo = () => process.env.NEXT_PUBLIC_FMD_DEMO !== "0";
 
 export type Clinic = { id: string; name: string; area: string; city: string; address: string; hours: string; lat: number; lng: number; live: boolean };
 
@@ -23,19 +27,21 @@ export type ProviderCard = {
   id: string;
   name: string;
   photo: string;
-  gender: "female" | "male";
+  /** demo directory only: the backend has no gender filter */
+  gender?: "female" | "male";
   specialty: string;
   experienceYears: number | null;
   languages: string[];
   services: string[];
-  clinic: { id: string; name: string; area: string; city: string };
+  /** null until the backend has practice locations */
+  clinic: { id: string; name: string; area: string; city: string } | null;
   distanceKm: number | null;
   fee: { min: number; max: number } | null;
   verification: { status: "unverified" | "pending" | "verified"; checks: string };
   sponsored: { sponsor: string } | null;
   /** epoch ms of the earliest open slot, only from a connected schedule */
   nextAvailable: number | null;
-  demo: true;
+  demo: boolean;
 };
 
 export type Sort = "relevance" | "distance" | "soonest";
@@ -57,7 +63,16 @@ export type Filters = {
   page?: number;
 };
 
-export type SearchResult = { items: ProviderCard[]; sponsored: ProviderCard[]; total: number; page: number; pages: number; suggestions: string[] };
+export type SearchResult = {
+  items: ProviderCard[];
+  sponsored: ProviderCard[];
+  total: number;
+  page: number;
+  pages: number;
+  suggestions: string[];
+  /** the backend's id for this search, so opening a result can be counted (no user, session or IP) */
+  searchId?: string | null;
+};
 
 export const PAGE_SIZE = 18; // at least 15 on screen at once, in full rows of 3
 const CHECK = "Demo profile: no real verification has been performed.";
@@ -243,6 +258,7 @@ export function search(f: Filters, now = Date.now()): SearchResult {
 }
 
 export async function searchProviders(f: Filters): Promise<SearchResult> {
+  if (!demo()) return searchLive(f);
   return search(f);
 }
 
@@ -358,7 +374,7 @@ export type ProviderProfile = ProviderCard & {
   qualifications: string[];
   bio: string;
   claimed: boolean;
-  clinicDetails: Clinic & { facilities: string[]; mapUrl: string };
+  clinicDetails: (Clinic & { facilities: string[]; mapUrl: string }) | null;
   serviceFees: { service: string; min: number; max: number }[];
   /** the wide picture behind their photo (demo: abstract, web/scripts/make-covers.py) */
   cover: string;
@@ -373,7 +389,8 @@ const bioOf = (r: Row) =>
 
 export const mapUrl = (c: Clinic) => `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`;
 
-export async function getProvider(id: string, now = Date.now()): Promise<ProviderProfile | null> {
+export async function getProvider(id: string, now = Date.now(), from?: { sid: string; pos: number }): Promise<ProviderProfile | null> {
+  if (!demo()) return providerLive(id, from);
   const r = rowOf(id);
   if (!r) return null;
   const c = clinicOf(r.c);

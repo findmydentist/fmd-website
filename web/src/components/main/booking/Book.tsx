@@ -135,10 +135,10 @@ function Who({ p }: { p: ProviderProfile }) {
         <p className="flex items-center gap-1.5 text-[17px] font-semibold text-ink">
           <span className="truncate">{p.name}</span>
           {verified && <BadgeCheck aria-label="Verified by FMD" className="size-[18px] shrink-0 text-sky-400" strokeWidth={2} />}
-          <Tag tone="muted">Demo</Tag>
+          {p.demo && <Tag tone="muted">Demo</Tag>}
         </p>
         <p className="truncate text-[14px] text-ink-3">
-          {p.specialty}, {p.clinicDetails.name}, {p.clinicDetails.area}
+          {[p.specialty, p.clinicDetails?.name, p.clinicDetails?.area].filter(Boolean).join(", ")}
         </p>
       </div>
     </div>
@@ -305,6 +305,17 @@ export function BookPage() {
         </ButtonLink>
       </Panel>
     );
+  // booking needs the dentist's clinic, which FMD doesn't list for them yet
+  if (!p.clinicDetails)
+    return (
+      <Panel className="grid justify-items-start gap-3 p-6">
+        <h1 className="text-[19px] font-medium text-ink">{p.name} can&apos;t be booked on FMD yet</h1>
+        <p className="text-[14.5px] text-ink-2">Their clinic isn&apos;t listed on FMD yet. Their profile has what FMD has checked.</p>
+        <ButtonLink href={`/dentists/${p.id}`} variant="secondary">
+          See their profile
+        </ButtonLink>
+      </Panel>
+    );
 
   const set = (patch: Partial<Draft>) => (setErr(null), setF((x) => ({ ...x, ...patch })));
   // a slot from the profile page that's no longer open isn't kept
@@ -414,7 +425,7 @@ export function BookPage() {
     const rows: [string, ReactNode][] = [
       ["Visit", `${TYPES[f.type].label}, about ${TYPES[f.type].minutes} minutes`],
       ["For", f.other ? `${f.name.trim()}${age !== null ? `, ${age}` : ""}` : `You${me ? ` (${me.full_name})` : ""}`],
-      ["Clinic", `${p.clinicDetails.name}, ${p.clinicDetails.address}, ${p.clinicDetails.city}`],
+      ["Clinic", p.clinicDetails ? `${p.clinicDetails.name}, ${p.clinicDetails.address}, ${p.clinicDetails.city}` : "–"],
       ["Payment", "Pay at the clinic. Online payment comes later."],
       ["Cancelling", CANCEL_TERMS],
     ];
