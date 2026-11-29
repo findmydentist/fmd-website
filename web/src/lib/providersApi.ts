@@ -112,3 +112,15 @@ export async function providerLive(id: string, from?: { sid: string; pos: number
     throw e;
   }
 }
+
+/** Suggestion in server/app/schemas/providers.py: what to offer while the patient types (GET /providers/suggest) */
+export type Suggestion = {
+  kind: "specialty" | "concern" | "treatment" | "practice_area" | "dentist";
+  label: string;
+  hint: string | null;
+  params: Record<string, string>;
+  public_id: string | null;
+};
+/** 2 to 60 characters; [] for anything shorter or when the backend can't answer (typing must never error) */
+export const suggestLive = (q: string): Promise<Suggestion[]> =>
+  q.trim().length < 2 ? Promise.resolve([]) : fmd<Suggestion[]>(`/providers/suggest?q=${encodeURIComponent(q.trim().slice(0, 60))}`).catch(() => []);

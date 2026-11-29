@@ -191,6 +191,9 @@ export const account = {
   removePhoto: () => fmd<Me>("/me/photo", { method: "DELETE" }),
   /** the city and state for an Indian PIN code */
   pincode: (pin: string) => fmd<Pincode>(`/me/address/pincode/${encodeURIComponent(pin)}`),
+  /** what a location fills in (never the flat or house): GET /me/address/reverse */
+  reverse: (lat: number, lng: number) =>
+    fmd<{ country: string | null; state: string | null; city: string | null; address_line2: string | null; postal_code: string | null }>(`/me/address/reverse?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`),
   /** the backend signs every device out afterwards, this one included */
   changePassword: (current_password: string, new_password: string) => fmd<void>("/me/password", { body: { current_password, new_password } }),
   /** a new email, or (with the code from startEmailChange) one replacing a verified email; then a code goes to it */
@@ -216,6 +219,8 @@ export const account = {
 export const reference = {
   councils: () => fmd<Council[]>("/reference/dental-councils"),
   states: () => fmd<{ code: string; name: string }[]>("/reference/indian-states"),
+  /** ISO 3166 codes the backend accepts for an address */
+  countries: () => fmd<string[]>("/reference/countries"),
 };
 
 /**

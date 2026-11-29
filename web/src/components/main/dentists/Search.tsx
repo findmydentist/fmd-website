@@ -17,6 +17,7 @@ import { DentistCardsSkeleton } from "../Skeletons";
 import { getProvider, PLACES, searchProviders, type Filters, type ProviderCard, type ProviderProfile, type SearchResult } from "@/sample/providers";
 import { track } from "@/lib/analytics";
 import { DEMO_MODE } from "@/toggle";
+import { SuggestInput } from "./Suggest";
 import { coverOf } from "../explore/Explore";
 
 
@@ -301,7 +302,24 @@ export function DentistSearch() {
           <label className="flex h-14 min-w-0 flex-1 items-center gap-3 px-4 sm:h-full">
             <span className="sr-only">Problem, treatment, dentist or clinic</span>
             <SearchIcon className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
-            <input className="h-12 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. bleeding gums, braces, Dr. Iyer" maxLength={80} />
+            {DEMO_MODE ? (
+              <input className="h-12 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. bleeding gums, braces, Dr. Iyer" maxLength={80} />
+            ) : (
+              <SuggestInput
+                className="h-12 w-full bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+                value={q}
+                onChange={setQ}
+                placeholder="e.g. bleeding gums, braces, Dr. Iyer"
+                onPick={(s) => {
+                  // a dentist opens their profile; anything else runs that search (the backend reads its own words)
+                  if (s.public_id) return router.push(`/dentists/${s.public_id}`);
+                  const text = s.params.q ?? s.label;
+                  setQ(text);
+                  noteSearch(me?.id ?? null, text);
+                  set({ q: text });
+                }}
+              />
+            )}
           </label>
           <div className="px-2 pb-2 sm:pb-0">
             <Button type="submit" className="w-full sm:w-auto">

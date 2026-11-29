@@ -253,6 +253,18 @@ function DecisionPanel({ c, onDone }: { c: CaseDetail; onDone: (c: CaseDetail) =
   const { busy, err, setErr, run } = useRun();
   const mds = c.qualifications.filter((q) => q.degree === "MDS" && !q.carried_over);
   const [a, setA] = useState({ registration: false, evidence: "" as Evidence | "", evidenceNote: "", identity: false, bds: false, specialties: [] as string[], validUntil: c.registration_valid_until ?? "", note: "" });
+  // fixes to what the dentist typed, to match the certificate (QualificationCorrection): only changed fields are sent
+  const [fix, setFix] = useState<Record<string, { university: string; year: string }>>({});
+  const editable = c.qualifications.filter((q) => !q.carried_over);
+  const corrections = editable
+    .map((q) => {
+      const x = fix[q.id];
+      if (!x) return null;
+      const university = x.university.trim() && x.university.trim() !== q.university ? x.university.trim() : null;
+      const year = x.year && Number(x.year) !== q.year ? Number(x.year) : null;
+      return university || year ? { qualification_id: q.id, ...(university ? { university } : {}), ...(year ? { year } : {}), label: `${q.degree}: ${[university, year].filter(Boolean).join(", ")}` } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x);
   const [info, setInfo] = useState({ note: "", reason: "" });
   const [rej, setRej] = useState({ reason: "", note: "" });
   useEffect(() => {
@@ -273,9 +285,11 @@ function DecisionPanel({ c, onDone }: { c: CaseDetail; onDone: (c: CaseDetail) =
         verified_specialties: a.specialties,
         registration_valid_until: a.validUntil || null,
       };
+      if (corrections.some((x) => "year" in x && !(Number.isInteger(x.year) && x.year! >= 1950 && x.year! <= new Date().getFullYear()))) return setErr("A corrected year must be a year of passing, not in the future.");
       return setConfirm({
-        d: { decision: "approve", checklist, note: a.note.trim() || null },
+        d: { decision: "approve", checklist, note: a.note.trim() || null, corrections: corrections.map((x) => ({ qualification_id: x.qualification_id, university: "university" in x ? x.university : undefined, year: "year" in x ? x.year : undefined })) },
         summary: [
+          ...(corrections.length ? ([["Corrections", corrections.map((x) => x.label).join("; ")]] as [string, string][]) : []),
           ["Decision", "Approve: the dentist gets the badge and is listed"],
           ["Registration", EVIDENCE.find(([k]) => k === a.evidence)![1] + (a.evidenceNote ? ` (${a.evidenceNote.trim()})` : "")],
           ["BDS", a.bds ? "Verified" : "Not verified"],
@@ -366,6 +380,28 @@ function DecisionPanel({ c, onDone }: { c: CaseDetail; onDone: (c: CaseDetail) =
               Verify MDS in {q.specialty_name ?? "this specialty"}
             </Check>
           ))}
+          {editable.length > 0 && (
+            <details className="rounded-xl border border-line p-3">
+              <summary className="cursor-pointer text-[13.5px] font-medium text-[var(--accent)]">Correct a degree&apos;s college or year (optional)</summary>
+              <p className="mt-2 text-[13px] text-ink-3">When the certificate shows it differently from what the dentist typed. Saved with the approval.</p>
+              <div className="mt-3 grid gap-3">
+                {editable.map((q) => {
+                  const x = fix[q.id] ?? { university: q.university, year: String(q.year) };
+                  const put = (patch: Partial<typeof x>) => setFix({ ...fix, [q.id]: { ...x, ...patch } });
+                  return (
+                    <div key={q.id} className="grid gap-2 sm:grid-cols-[1fr_96px]">
+                      <Field label={`${q.degree}${q.specialty_name ? ` in ${q.specialty_name}` : ""}: college`}>
+                        <input className={fieldCls} value={x.university} onChange={(e) => put({ university: e.target.value })} maxLength={200} />
+                      </Field>
+                      <Field label="Year">
+                        <input className={fieldCls} value={x.year} onChange={(e) => put({ year: e.target.value.replace(/\D/g, "").slice(0, 4) })} inputMode="numeric" />
+                      </Field>
+                    </div>
+                  );
+                })}
+              </div>
+            </details>
+          )}
           <Field label="Note for the record" hint="Optional">
             <textarea className={`${fieldCls} h-20 resize-none py-2.5`} value={a.note} onChange={(e) => setA({ ...a, note: e.target.value })} maxLength={1000} />
           </Field>

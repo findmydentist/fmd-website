@@ -465,19 +465,56 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
     city: me.city ?? "",
     state: me.state ?? "",
     pin: me.postal_code ?? "",
+    country: me.country ?? "IN",
     ecName: me.emergency_contact_name ?? "",
     ecPhone: me.emergency_contact_phone ?? "",
   });
   const set = <K extends keyof typeof f>(k: K, v: string) => setF((p) => ({ ...p, [k]: v }));
   const [states, setStates] = useState<{ code: string; name: string }[]>([]);
+  const [countries, setCountries] = useState<string[]>(["IN"]);
   const [lookup, setLookup] = useState<{ pin: string; note: string } | null>(null);
+  const [locating, setLocating] = useState(false);
   useEffect(() => {
-    if (!DEMO_MODE) reference.states().then(setStates, () => setStates([]));
+    if (DEMO_MODE) return;
+    reference.states().then(setStates, () => setStates([]));
+    reference.countries().then(setCountries, () => setCountries(["IN"]));
   }, []);
+  const india = f.country === "IN";
+  const countryName = (code: string) => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  /** "Use my location": the backend turns it into city, state, area and PIN code; the flat or house stays the user's */
+  const locate = () => {
+    if (!navigator.geolocation) return setErr("This browser can't share your location. Type the address instead.");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        account.reverse(pos.coords.latitude, pos.coords.longitude).then(
+          (g) => {
+            setLocating(false);
+            setF((p) => ({
+              ...p,
+              country: g.country ?? p.country,
+              state: g.state ?? p.state,
+              city: g.city ?? p.city,
+              line2: p.line2 || (g.address_line2 ?? ""),
+              pin: g.postal_code ?? p.pin,
+            }));
+          },
+          (e: Error) => (setLocating(false), setErr(e.message)),
+        ),
+      () => (setLocating(false), setErr("Couldn't get your location. Type the address instead.")),
+      { timeout: 10_000, maximumAge: 600_000 },
+    );
+  };
   // a full PIN code looks up its city and state (the user can still change them)
   const pin = f.pin;
   useEffect(() => {
-    if (DEMO_MODE || !/^[1-9]\d{5}$/.test(pin)) return;
+    if (DEMO_MODE || !india || !/^[1-9]\d{5}$/.test(pin)) return;
     let live = true;
     account.pincode(pin).then(
       (r) => {
@@ -488,7 +525,7 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
       () => undefined, // no match: the user types city and state themselves
     );
     return () => void (live = false);
-  }, [pin, states]);
+  }, [pin, states, india]);
   const pinNote = lookup?.pin === pin ? lookup.note : null;
   const thisYear = new Date().getFullYear();
   const today = new Date().toISOString().slice(0, 10);
@@ -497,7 +534,7 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
     if (DEMO_MODE && year !== null && !(Number.isInteger(year) && year >= 1900 && year <= thisYear)) return setErr(`Enter a year between 1900 and ${thisYear}.`);
     const address = [f.line1, f.line2, f.landmark, f.city, f.state, f.pin].some((v) => v.trim());
     if (!DEMO_MODE && address && !(f.line1.trim() && f.city.trim() && f.state && f.pin.trim()))
-      return setErr("Add the flat or house, city, state and PIN code to complete your address, or clear it.");
+      return setErr(`Add the flat or house, city, state and ${india ? "PIN code" : "postal code"} to complete your address, or clear it.`);
     if (!DEMO_MODE && !!f.ecName.trim() !== !!f.ecPhone.trim()) return setErr("Give both a name and a mobile number for your emergency contact, or neither.");
     run(async () => {
       const t = (v: string) => v.trim() || null;
@@ -513,9 +550,9 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
               address_line2: t(f.line2),
               landmark: t(f.landmark),
               city: t(f.city),
-              state: f.state || null,
+              state: t(f.state),
               postal_code: t(f.pin),
-              country: me.country ?? "IN",
+              country: f.country,
               emergency_contact_name: t(f.ecName),
               emergency_contact_phone: f.ecPhone.trim() ? `+91${f.ecPhone.replace(/\D/g, "").slice(-10)}` : null,
             },
@@ -562,6 +599,22 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
               <legend className="mb-1 text-[15px] font-semibold text-ink">
                 Address <span className="text-[13px] font-normal text-ink-3">optional · for clinics and records</span>
               </legend>
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-[200px] flex-1">
+                  <Field label="Country">
+                    <select className={fieldCls} value={f.country} onChange={(e) => setF((p) => ({ ...p, country: e.target.value, state: "", pin: "" }))} autoComplete="country">
+                      {countries.map((c) => (
+                        <option key={c} value={c}>
+                          {countryName(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <Button variant="secondary" size="sm" className="h-11" disabled={locating} onClick={locate}>
+                  {locating ? "Finding you…" : "Use my location"}
+                </Button>
+              </div>
               <Field label="Flat, house or building">
                 <input className={fieldCls} value={f.line1} onChange={(e) => set("line1", e.target.value)} autoComplete="address-line1" maxLength={200} />
               </Field>
@@ -572,22 +625,33 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
                 <input className={fieldCls} value={f.landmark} onChange={(e) => set("landmark", e.target.value)} maxLength={100} placeholder="Near the metro station" />
               </Field>
               <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
-                <Field label="PIN code" hint={pinNote ?? undefined}>
-                  <input className={fieldCls} value={f.pin} onChange={(e) => set("pin", e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="postal-code" placeholder="560034" />
+                <Field label={india ? "PIN code" : "Postal code"} hint={pinNote ?? undefined}>
+                  <input
+                    className={fieldCls}
+                    value={f.pin}
+                    onChange={(e) => set("pin", india ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value.slice(0, 10))}
+                    inputMode={india ? "numeric" : "text"}
+                    autoComplete="postal-code"
+                    placeholder={india ? "560034" : ""}
+                  />
                 </Field>
                 <Field label="City">
                   <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
                 </Field>
               </div>
-              <Field label="State">
-                <select className={fieldCls} value={f.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1">
-                  <option value="">Choose a state</option>
-                  {states.map((x) => (
-                    <option key={x.code} value={x.code}>
-                      {x.name}
-                    </option>
-                  ))}
-                </select>
+              <Field label={india ? "State" : "State, province or region"}>
+                {india ? (
+                  <select className={fieldCls} value={f.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1">
+                    <option value="">Choose a state</option>
+                    {states.map((x) => (
+                      <option key={x.code} value={x.code}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input className={fieldCls} value={f.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1" maxLength={100} />
+                )}
               </Field>
             </fieldset>
             <fieldset className="grid gap-3 border-t border-line pt-4">
