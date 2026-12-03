@@ -64,7 +64,7 @@ export function HybridLayout({ v }: { v: DentistView }) {
           </>
         }
         stats={stats.map(([n, label]) => (
-          <Stat key={label} n={n} label={label} onClick={label.startsWith("review") ? () => pickTab("reviews") : label.startsWith("post") ? () => pickTab("posts") : undefined} />
+          <Stat key={label} n={n} label={label} onClick={label.startsWith("rating") ? () => pickTab("reviews") : label.startsWith("post") ? () => pickTab("posts") : undefined} />
         ))}
         bio={
           <>

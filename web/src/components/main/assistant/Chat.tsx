@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, type Variants } from "motion/react";
-import { AlertTriangle, ArrowUp, Bell, Check, ChevronDown, Copy, FileClock, Globe, Lightbulb, Menu, Mic, MicOff, PanelLeftClose, PanelLeftOpen, Paperclip, Plus, Search, ShieldCheck, SquarePen, ThumbsDown, ThumbsUp, Trash2, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowUp, Bell, Check, ChevronDown, Copy, FileClock, Lightbulb, Menu, Mic, MicOff, PanelLeftClose, PanelLeftOpen, Paperclip, Plus, Search, ShieldCheck, SquarePen, ThumbsDown, ThumbsUp, Trash2, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "@/components/Link";
@@ -28,9 +28,16 @@ import {
   type Message,
 } from "@/sample/assistant";
 import { getConsents } from "@/sample/privacy";
+import { WEAK } from "@/lib/device";
 import { track } from "@/lib/analytics";
 
-const SUGGESTIONS = ["My tooth hurts when I drink something cold", "Braces or clear aligners: what's the difference?", "How do I prepare for my first dental visit?", "How much might a root canal cost?"];
+/** what the chip says, and the question it asks */
+const SUGGESTIONS: [string, string][] = [
+  ["Tooth sensitivity", "My tooth hurts when I drink something cold"],
+  ["Braces or aligners", "Braces or clear aligners: what's the difference?"],
+  ["First visit", "How do I prepare for my first dental visit?"],
+  ["Cleaning", "How often should I get a cleaning?"],
+];
 
 export const TOOLS: [href: string, label: string][] = [
   ["/assistant/tools/budget", "Treatment budget"],
@@ -164,7 +171,7 @@ export function AssistantPage() {
     step();
   };
   const suggest = () => {
-    typeIn(SUGGESTIONS[tip % SUGGESTIONS.length], false);
+    typeIn(SUGGESTIONS[tip % SUGGESTIONS.length][1], false);
     setTip(tip + 1);
   };
   // the mascot beside the box: thinks while the answer comes, explains while it types out, listens while you type or speak
@@ -220,7 +227,7 @@ export function AssistantPage() {
         <button type="button" onClick={() => setCollapsed(true)} aria-label="Close sidebar" title="Close sidebar" className="hidden size-9 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink lg:grid">
           <PanelLeftClose className="size-5" strokeWidth={1.75} />
         </button>
-        <button type="button" onClick={() => setListOpen(false)} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink lg:hidden">
+        <button type="button" onClick={() => setListOpen(false)} aria-label="Close" className="grid size-10 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink lg:hidden">
           <X className="size-5" strokeWidth={1.75} />
         </button>
       </div>
@@ -351,7 +358,8 @@ export function AssistantPage() {
     <span aria-hidden className="pointer-events-none absolute inset-0">
       {/* eslint-disable-next-line @next/next/no-img-element -- the fallback is a versioned still, cached forever */}
       <Contain fallback={<img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}>
-        <AssistantMascot mood={mood} active />
+        {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
+        {WEAK ? <img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" /> : <AssistantMascot mood={mood} active />}
       </Contain>
     </span>
   );
@@ -374,7 +382,7 @@ export function AssistantPage() {
       <div className="flex items-end gap-2 sm:gap-3">
       {/* FMD AI's mascot, beside the box (as on the homepage); on a phone's new chat it sits mid-screen instead */}
       {!(phone && !conv && !pending) && <div className="relative h-[92px] w-[68px] shrink-0 translate-y-2 sm:h-32 sm:w-24 sm:translate-y-5">{mascot}</div>}
-      <form onSubmit={submit} className="min-w-0 flex-1 rounded-[28px] border border-line-strong bg-[var(--surface-elevated)] p-2.5 shadow-[0_8px_30px_var(--shadow)] transition-[border-color,box-shadow] duration-300 focus-within:border-sky-500/50 focus-within:shadow-[0_0_40px_-12px_rgba(56,189,248,0.6)]">
+      <form onSubmit={submit} className="min-w-0 flex-1 rounded-[26px] border border-line-strong bg-[var(--surface-elevated)] p-2.5 shadow-[0_18px_44px_-18px_var(--shadow)] transition-[border-color,box-shadow] duration-200 focus-within:border-[color-mix(in_srgb,var(--accent)_60%,transparent)] focus-within:shadow-[0_24px_54px_-18px_color-mix(in_srgb,var(--accent)_38%,transparent)]">
         {files.length > 0 && (
           <ul className="flex flex-wrap gap-1.5 px-1.5 pb-1.5 pt-0.5">
             {files.map((f, i) => (
@@ -409,26 +417,14 @@ export function AssistantPage() {
           className="block max-h-52 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-[14.5px] leading-relaxed sm:text-[16px] text-ink outline-none [field-sizing:content] placeholder:text-ink-3"
         />
         <div className="flex items-center gap-1.5">
-          <label title="Attach a photo or document" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-ink-2 hover:bg-ink/[0.06] hover:text-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
+          <label title="Attach a photo or document" className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-ink-2 hover:bg-ink/[0.06] hover:text-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
             <Plus className="size-5" strokeWidth={1.75} />
             <span className="sr-only">Attach a photo or document</span>
             <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (attach(e.target.files), (e.target.value = ""))} />
           </label>
-          <button type="button" onClick={suggest} aria-label="Suggest a question" title="Suggest a question" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
+          <button type="button" onClick={suggest} aria-label="Suggest a question" title="Suggest a question" className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
             <Lightbulb className="size-5" strokeWidth={1.5} />
           </button>
-          <label className="relative hidden h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink-2 hover:bg-ink/[0.06] hover:text-ink sm:inline-flex">
-            <Globe className="size-4" strokeWidth={1.75} />
-            {LANGUAGES.find((l) => l.code === lang)?.label}
-            <span className="sr-only">Reply language</span>
-            <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="absolute inset-0 cursor-pointer opacity-0 [&>option]:bg-[var(--surface)]">
-              {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
-              ))}
-            </select>
-          </label>
           <div className="ml-auto flex items-center gap-1.5">
             <button
               type="button"
@@ -436,11 +432,11 @@ export function AssistantPage() {
               aria-pressed={listening}
               title={listening ? "Stop listening" : "Speak your question"}
               onClick={voice}
-              className={`grid size-9 place-items-center rounded-full hover:bg-ink/[0.06] ${listening ? "bg-[color-mix(in_srgb,var(--tone-bad)_18%,transparent)] text-[var(--tone-bad)]" : "text-ink-2 hover:text-ink"}`}
+              className={`grid size-10 place-items-center rounded-full hover:bg-ink/[0.06] ${listening ? "bg-[color-mix(in_srgb,var(--tone-bad)_18%,transparent)] text-[var(--tone-bad)]" : "text-ink-2 hover:text-ink"}`}
             >
               {listening ? <MicOff className="size-5" strokeWidth={1.75} /> : <Mic className="size-5" strokeWidth={1.75} />}
             </button>
-            <button type="submit" disabled={busy || (!text.trim() && !files.length)} aria-label="Send" className="grid size-9 place-items-center rounded-full bg-white text-black transition-[opacity,scale] duration-200 hover:bg-white/90 active:scale-90 disabled:opacity-30">
+            <button type="submit" disabled={busy || (!text.trim() && !files.length)} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-[var(--button-primary)] text-[var(--button-primary-fg)] transition-[opacity,scale,filter] duration-200 hover:brightness-110 active:scale-90 disabled:opacity-35">
               <ArrowUp className="size-5" strokeWidth={2.25} />
             </button>
           </div>
@@ -494,30 +490,30 @@ export function AssistantPage() {
 
         {!conv && !pending ? (
           <div key="new" className="fmd-enter flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-3 pb-3 pt-4 sm:px-4 sm:py-6">
-            {/* phones, as in ChatGPT's app: the greeting in the middle of the screen, the box at the bottom.
-                Wider screens: both together in the middle (my-auto centres without cutting off the top) */}
-            <div className="flex w-full max-w-[720px] flex-1 flex-col items-center gap-6 sm:my-auto sm:flex-none">
-              <div className="my-auto grid justify-items-center gap-3 text-center sm:my-0">
+            {/* the greeting in the middle of the screen, the box low on it, one row of ideas under the box (not on phones) */}
+            <div className="flex w-full max-w-[780px] flex-1 flex-col items-center gap-4">
+              <div className="my-auto grid justify-items-center gap-3 text-center">
                 {phone && <span className="relative block h-[92px] w-[68px]">{mascot}</span>}
-                <p className="text-[24px] font-semibold leading-tight text-ink sm:text-[30px]">Ask about your teeth, in your own words</p>
-                <p className="hidden max-w-[52ch] text-[14px] text-ink-3 sm:block">FMD AI explains and points you to the right care. It doesn&apos;t diagnose, prescribe, or book anything for you.</p>
+                <p className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.025em] text-ink sm:text-[38px]">Ask about your teeth, in your own words</p>
+                <p className="hidden max-w-[52ch] text-[15px] leading-relaxed text-ink-3 sm:block">FMD AI explains and points you to the right care. It doesn&apos;t diagnose, prescribe, or book anything for you.</p>
               </div>
               {composer}
               {/* not on phones: the 💡 button in the box types a suggestion in instead */}
-              <div className="hidden flex-wrap justify-center gap-2 sm:flex">
-                {SUGGESTIONS.map((s, i) => (
+              <div className="hidden max-w-full justify-center gap-2 overflow-x-auto sm:flex [scrollbar-width:none]">
+                {SUGGESTIONS.map(([label, s], i) => (
                   <motion.button
                     key={s}
+                    title={s}
                     type="button"
                     onClick={() => typeIn(s, true)}
                     disabled={busy}
-                    initial={{ opacity: 0, y: 12, scale: 0.95 }}
+                    initial={{ opacity: 0, y: 12, scale: 1 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ duration: 0.5, delay: 0.15 + i * 0.07, ease: EASE }}
-                    className="rounded-full border border-line px-3.5 py-2 text-[13.5px] text-ink-2 transition-[translate,color,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-sky-500/40 hover:bg-ink/[0.06] hover:text-ink"
+                    className="min-h-10 shrink-0 whitespace-nowrap rounded-full border border-line bg-[var(--surface-glass)] px-4 text-[13.5px] font-medium text-ink-2 transition-[translate,color,border-color,background-color] duration-300 hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)] hover:text-ink"
                   >
-                    {s}
+                    {label}
                   </motion.button>
                 ))}
               </div>

@@ -8,7 +8,7 @@ type Prop = "bool" | "number" | readonly string[];
 
 export const EVENTS = {
   sign_up_completed: { about: "Account created", props: {} },
-  onboarding_completed: { about: "Account type chosen", props: { account_type: ["patient", "dentist", "student", "company"] } },
+  onboarding_completed: { about: "Account type chosen", props: { account_type: ["patient", "dentist", "clinic", "student", "company"] } },
   dentist_search: { about: "A dentist search ran", props: { filters: "number", near_me: "bool", results: "number" } },
   profile_viewed: { about: "A dentist's profile opened", props: { dentist_id: "string-id" } },
   booking_confirmed: { about: "A booking or request was made", props: { mode: ["live", "request"], for_someone_else: "bool" } },

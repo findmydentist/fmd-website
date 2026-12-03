@@ -14,13 +14,15 @@ import { account, auth, emergencyProblem, fmtPhone, indianMobile, initials, pass
 import { DEMO_ACCOUNTS, DEMO_OTP, DEMO_PASSWORD, demoRole } from "@/lib/fmdDemo";
 import { authChanged } from "@/lib/me";
 import { useDemoUser } from "@/lib/useDemoUser";
+import { ICONS } from "@/components/main/onboarding/roles";
 import { track } from "@/lib/analytics";
+import { ACCOUNT_TYPES, type AccountType } from "@/sample/onboarding";
 import { DEMO_MODE } from "@/toggle";
 
 /* ---------------- shared parts ---------------- */
 
 const BENEFITS: [LucideIcon, string, string][] = [
-  [BadgeCheck, "Find dentists you can check", "Profiles say what FMD verified, with fees and open times."],
+  [BadgeCheck, "Find dentists you can check", "Profiles say what FMD verified, with the consultation fee and open times."],
   [Sparkles, "Ask FMD AI in plain words", "Understand a problem before you book. Guidance, not a diagnosis."],
   [ShieldCheck, "Your records, private", "Keep reports and X-rays in one place; you decide who sees them."],
 ];
@@ -269,7 +271,11 @@ export function useFinish() {
     next,
     finish: (via?: string) => {
       authChanged();
-      router.replace(via ? via + location.search : safeNext(next));
+      if (!via) return router.replace(safeNext(next));
+        const [path, own = ""] = via.split("?");
+        const q = new URLSearchParams(location.search);
+        new URLSearchParams(own).forEach((v, k) => q.set(k, v));
+        router.replace(`${path}${q.size ? `?${q}` : ""}`);
     },
   };
 }
@@ -671,8 +677,10 @@ export function LoginForm() {
 export function RegisterForm() {
   const { next, finish } = useFinish();
   const { busy, err, setErr, run } = useRun();
-  const [step, setStep] = useState<"form" | "otp">("form");
+  const [step, setStep] = useState<"role" | "form" | "otp">("role");
   const [dir, setDir] = useState(1);
+  const asked = useSearchParams().get("as");
+  const [role, setRole] = useState<AccountType | null>(asked && asked in ACCOUNT_TYPES ? (asked as AccountType) : null);
   const [f, setF] = useState({ name: "", phone: "", ecName: "", ecPhone: "", password: "", confirm: "", offers: false, adult: false, terms: false });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
 
@@ -693,8 +701,8 @@ export function RegisterForm() {
   return (
     <AuthCard
       brand
-      title={step === "form" ? "Create your account" : "Verify your mobile"}
-      text={step === "form" ? "For patients and dentists. It takes about a minute." : undefined}
+      title={step === "role" ? "Join FMD as" : step === "form" ? "Create your account" : "Verify your mobile"}
+      text={step === "role" ? "You can change this later in your account." : step === "form" ? `${ACCOUNT_TYPES[role!].label} account. It takes about a minute.` : undefined}
       footer={
         <>
           Already have an account?{" "}
@@ -706,10 +714,10 @@ export function RegisterForm() {
     >
       <AutoHeight>
       <div className="grid gap-4">
-        {/* where you are: your details, then the code */}
-        <ol className="grid grid-cols-2 gap-2 text-[12.5px] font-semibold" aria-label="Steps">
-          {["Your details", "Verify mobile"].map((label, i) => {
-            const on = (step === "form" ? 0 : 1) >= i;
+        {/* where you are: who you are, your details, then the code */}
+        <ol className="grid grid-cols-3 gap-2 text-[12.5px] font-semibold" aria-label="Steps">
+          {["Your role", "Your details", "Verify mobile"].map((label, i) => {
+            const on = (step === "role" ? 0 : step === "form" ? 1 : 2) >= i;
             return (
               <li key={label} className="grid gap-1.5">
                 <span className="relative h-1 overflow-hidden rounded-full bg-ink/[0.1]">
@@ -728,9 +736,43 @@ export function RegisterForm() {
           </div>
         )}
 
-        {step === "form" ? (
+        {step === "role" ? (
+          <Step id="role" dir={dir}>
+            <form onSubmit={submit(() => role && (setDir(1), setErr(null), setStep("form")))} className="grid gap-3">
+              <fieldset className="grid gap-2">
+                <legend className="sr-only">Who are you joining as?</legend>
+                {(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((t) => {
+                  const on = role === t;
+                  const Icon = ICONS[t];
+                  return (
+                    <label
+                      key={t}
+                      className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border p-3 transition-colors has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)] ${on ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-line hover:border-line-strong"}`}
+                    >
+                      <input type="radio" name="role" value={t} checked={on} onChange={() => setRole(t)} className="sr-only" />
+                      <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${on ? "bg-[var(--accent)] text-white" : "bg-ink/[0.06] text-ink-2"}`}>
+                        <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[15px] font-semibold text-ink">{ACCOUNT_TYPES[t].label}</span>
+                        <span className="block text-[12.5px] leading-snug text-ink-3">{ACCOUNT_TYPES[t].blurb}</span>
+                      </span>
+                      {on && <Check aria-hidden className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={2.25} />}
+                    </label>
+                  );
+                })}
+              </fieldset>
+              <button type="submit" className={primary} disabled={!role}>
+                Continue <ArrowRight className="size-[18px]" strokeWidth={2} />
+              </button>
+            </form>
+          </Step>
+        ) : step === "form" ? (
           <Step id="form" dir={dir}>
           <form onSubmit={submit(start)} className="grid gap-4">
+            <button type="button" onClick={() => (setDir(-1), setErr(null), setStep("role"))} className="inline-flex min-h-9 w-fit items-center gap-1.5 text-[13.5px] font-medium text-ink-2 hover:text-ink">
+              <ArrowLeft className="size-4" strokeWidth={2} /> Change role
+            </button>
             <Field label="Full name">
               <WithIcon icon={UserRound}>
                 <input className={big} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" maxLength={200} placeholder="As on your ID" required />
@@ -812,14 +854,17 @@ export function RegisterForm() {
             onBack={() => (setDir(-1), setStep("form"), setErr(null))}
             onCode={(otp) =>
               run(async () => {
-                await auth.register({ full_name: f.name.trim(), phone: f.phone.trim(), password: f.password, otp, marketing_opt_in: f.offers });
+                const user = await auth.register({ full_name: f.name.trim(), phone: f.phone.trim(), password: f.password, otp, marketing_opt_in: f.offers });
                 // registering takes no contact, so it's saved right after. The account already exists: a failed save mustn't
                 // send them back to sign-up, and Profile details asks again
                 await account
                   .updateProfile({ full_name: f.name.trim(), emergency_contact_name: f.ecName.trim(), emergency_contact_phone: indianMobile(f.ecPhone) })
                   .catch(() => undefined);
                 track("sign_up_completed");
-                finish("/onboarding");
+                // the role is kept, then each kind of account goes to its own next step
+                const { setAccountType } = await import("@/sample/onboarding");
+                await setAccountType(user.id, role!);
+                finish(role === "dentist" ? "/account/dentist" : role === "clinic" ? "/clinic" : `/onboarding?as=${role}&step=details`);
               })
             }
           />

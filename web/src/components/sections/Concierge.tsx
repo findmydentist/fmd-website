@@ -17,7 +17,7 @@ const SHOW_REQUEST_FORM = false;
 const FLOW = [
   { title: "You share what you need", body: "Your dental need, location and timing." },
   { title: "A coordinator follows up", body: "A real person from our team reaches out." },
-  { title: "Explore tailored options", body: "Suitable clinics, appointments and fees." },
+  { title: "Explore tailored options", body: "Suitable clinics and appointments." },
   { title: "You proceed with assurance", body: "Approve the details before anything is booked." },
 ];
 

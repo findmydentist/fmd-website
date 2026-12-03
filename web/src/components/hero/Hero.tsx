@@ -20,7 +20,7 @@ import Contain from "../Contain";
 import { ChatThread, useAssistant } from "./Assistant";
 import type { Mood } from "./AssistantMascot";
 import { MASCOT_KEYS, MASCOT_OPACITY, PHASES } from "./phases";
-import { TOUCH } from "@/lib/device";
+import { TOUCH, WEAK } from "@/lib/device";
 import { RIM, RIM_APEX, RIM_H, RIM_W, rimPath, rimYAt } from "./rim";
 
 /**
@@ -127,7 +127,7 @@ function CinematicHero() {
   const [mascotReady, setMascotReady] = useState(false);
   const onMascotReady = useCallback(() => setMascotReady(true), []);
   // null until the client knows (the still shows meanwhile): phones never start loading the 3D model
-  const touch = useSyncExternalStore(noop, () => TOUCH, () => null);
+  const touch = useSyncExternalStore(noop, () => (WEAK ? "still" : TOUCH), () => null);
   useMotionValueEvent(p, "change", (v) => {
     const on = v > a0 + 0.02;
     if (on !== aiActive) setAiActive(on); // each flag flips only at its own threshold
@@ -179,7 +179,7 @@ function CinematicHero() {
               <div className="absolute inset-y-0 left-1/2 w-[170%] -translate-x-1/2">
                 {/* a model that can't load leaves the sprite (it never reports ready) */}
                 {/* phones: frames that can't load leave the sprite too (frame 0 reports ready) */}
-                {touch === null ? null : touch ? (
+                {touch === null || touch === "still" ? null : touch ? (
                   <HeroTurn rotY={rotY} onReady={onMascotReady} />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element -- versioned still, same framing as this box
@@ -717,8 +717,10 @@ function HeroAssistantStage({ active }: { active: boolean }) {
       {/* FMD AI's mascot, floated over its place (above); if its model can't load, the guide's picture stands in */}
       <motion.div style={{ x: fx, y: fy, width: fw, height: fh }} className="pointer-events-none absolute left-0 top-0 z-20">
         {/* eslint-disable-next-line @next/next/no-img-element -- the fallback is a versioned still, cached forever */}
+        {seen && WEAK && <img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}
+        {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
         <Contain fallback={<img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}>
-          {seen && <AssistantMascot mood={mood} active={active} />}
+          {seen && !WEAK && <AssistantMascot mood={mood} active={active} />}
         </Contain>
       </motion.div>
     </div>

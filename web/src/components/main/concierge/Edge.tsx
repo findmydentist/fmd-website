@@ -45,7 +45,7 @@ const TONE: Record<Status, Tone> = {
 const STEPS = [
   ["You ask", "Tell us what you need, where, and when."],
   ["We call you", "A coordinator gets in touch the way you prefer."],
-  ["We arrange options", "Verified dentists, times and fees that fit."],
+  ["We arrange options", "Verified dentists and times that fit."],
   ["You decide", "Nothing is booked or paid until you say yes."],
 ];
 /** a demo coordinator replies within seconds; the page checks again every few */

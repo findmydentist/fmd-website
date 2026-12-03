@@ -2012,9 +2012,12 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
 
 /* weak devices (layout.tsx marks the page): no frosted glass, no endless decoration, no page-open zoom. Loading sweeps
    and short feedback stay. */
-html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { backdrop-filter: none !important; }
+/* low-end phones only: no blur behind things, except the top bar and pop-ups, where it keeps text readable */
+@media (pointer: coarse) {
+  html[data-lite] :not(header, nav, dialog, [role="dialog"], [role="menu"]), html[data-lite] *::before, html[data-lite] *::after { backdrop-filter: none !important; }
+  html[data-lite] .glossy { background: var(--surface) !important; }
+}
 html[data-lite] :is(.mascot-float, .fmd-slow-pan > img, .edge-panel, .fmd-glass-pane)  { animation: none !important; }
 /* anything that loops plays once, except what says "loading" */
 html[data-lite] :not(.fmd-sk, .animate-spin, .animate-pulse), html[data-lite] :not(.fmd-sk, .animate-spin, .animate-pulse)::before, html[data-lite] :not(.fmd-sk)::after { animation-iteration-count: 1 !important; }
 html[data-lite]::view-transition-group(*), html[data-lite]::view-transition-old(*), html[data-lite]::view-transition-new(*) { animation-duration: 1ms !important; }
-html[data-lite] .glossy { background: var(--surface) !important; }

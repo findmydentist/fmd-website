@@ -1,10 +1,11 @@
-import { TOUCH } from "@/lib/device";
+import { TOUCH, WEAK } from "@/lib/device";
 
 /**
  * What the loading screen waits for: the hero's own mascot only (touch devices: the first frames of its turntable). Every
  * other model or video loads when its section is scrolled near (MascotArt), its still picture standing in until then.
  */
 export async function preloadModels(onProgress: (fraction: number) => void): Promise<void> {
+  if (WEAK) return; // still pictures only
   if (TOUCH) return (await import("./hero/HeroTurn")).firstFrames(onProgress);
   const THREE = await import("three");
   await new Promise<void>((resolve) => {

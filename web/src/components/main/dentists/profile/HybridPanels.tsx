@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Building2, CalendarClock, Check, Clock3, Sparkles, ExternalLink, Flag, GraduationCap, Info, Languages, MapPin, PhoneOff, ShieldCheck, Star } from "lucide-react";
+import { BadgeCheck, Building2, CalendarClock, Check, Clock3, Sparkles, ExternalLink, GraduationCap, Info, Languages, MapPin, PhoneOff, ShieldCheck, Star } from "lucide-react";
 import Link from "@/components/Link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Tag } from "@/components/app/kit";
@@ -12,11 +12,10 @@ import { POLICY } from "@/sample/providers";
 import { ASPECTS, dentistReviews, type Aspect } from "@/sample/reviews";
 import { MascotLoop } from "@/components/MascotLoop";
 import { hy } from "../../ProfileHybrid";
-import { ReportReview } from "../../trust/Trust";
 import type { DentistView } from "./useDentistProfile";
 
 /**
- * Layout 3's tab panels (About, Reviews, Book & fees, Clinic): one clear heading each, labelled rows instead of loose
+ * Layout 3's tab panels (About, Ratings, Book, Clinic): one clear heading each, labelled rows instead of loose
  * text, the one thing to do as the blue button, numbers lined up. Posts are drawn by HybridLayout itself.
  */
 export function HybridPanel({ v }: { v: DentistView }) {
@@ -154,7 +153,7 @@ function About({ v }: { v: DentistView }) {
                 <li key={f.service} className="flex items-center justify-between gap-3 border-t border-line py-3 first:border-t-0 first:pt-0 last:pb-0">
                   <span className="text-[15.5px] font-semibold text-ink">{f.service}</span>
                   <button type="button" onClick={() => v.pickTab("book")} className={`inline-flex min-h-9 items-center rounded-full border border-line px-3.5 text-[13.5px] font-semibold text-ink-2 hover:border-[var(--accent)] hover:text-ink ${hy.focus}`}>
-                    See fees
+                    Book
                   </button>
                 </li>
               ))}
@@ -225,13 +224,13 @@ function About({ v }: { v: DentistView }) {
   );
 }
 
-/* ---------------- Reviews ---------------- */
+/* ---------------- Ratings (stars only) ---------------- */
 
 function Stars({ n, size = "size-4" }: { n: number; size?: string }) {
   return (
     <span className="inline-flex" aria-label={`${n} out of 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} aria-hidden className={`${size} ${i <= Math.round(n) ? "fill-amber-300 text-amber-300" : "text-white/20"}`} strokeWidth={1.5} />
+        <Star key={i} aria-hidden className={`${size} ${i <= Math.round(n) ? "fill-amber-300 text-amber-300" : "text-ink-4/40"}`} strokeWidth={1.5} />
       ))}
     </span>
   );
@@ -240,24 +239,20 @@ function Stars({ n, size = "size-4" }: { n: number; size?: string }) {
 function Reviews({ dentistId }: { dentistId: string }) {
   const me = useMe();
   const [data, setData] = useState<Awaited<ReturnType<typeof dentistReviews>> | null>(null);
-  const [reporting, setReporting] = useState<string | null>(null);
-  const [reported, setReported] = useState<string[]>([]);
   const userId = me === undefined ? undefined : (me?.id ?? null);
   useEffect(() => {
     if (userId !== undefined) dentistReviews(userId, dentistId).then(setData);
   }, [userId, dentistId]);
   if (!data) return <div className={`h-40 animate-pulse ${hy.card}`} aria-busy />;
-  const when = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      {/* the summary first */}
+    <div className="grid max-w-[640px] gap-4">
       <section aria-labelledby="rev-h" className={`grid gap-4 ${hy.card}`}>
         <h2 id="rev-h" className={h2}>
-          Patient reviews
+          Patient ratings
         </h2>
         {data.count === 0 ? (
-          <p className="text-[15px] text-ink-2">No reviews yet. Only patients who visited through FMD can review.</p>
+          <p className="text-[15px] text-ink-2">No ratings yet. Only patients who visited through FMD can rate.</p>
         ) : (
           <>
             <div className="flex items-center gap-4">
@@ -265,7 +260,7 @@ function Reviews({ dentistId }: { dentistId: string }) {
               <span className="grid gap-1">
                 <Stars n={data.averages.overall ?? 0} size="size-5" />
                 <span className="text-[14px] text-ink-3">
-                  {data.count} {data.count === 1 ? "review" : "reviews"}, all from verified visits
+                  {data.count} {data.count === 1 ? "rating" : "ratings"}, all from verified visits
                 </span>
               </span>
             </div>
@@ -275,56 +270,21 @@ function Reviews({ dentistId }: { dentistId: string }) {
                 .map((a) => (
                   <div key={a} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
                     <dt className="text-[14px] text-ink-2">{ASPECTS[a]}</dt>
-                    <dd className="text-[14px] font-medium tabular-nums text-ink">{data.averages[a]?.toFixed(1)} / 5</dd>
-                    <span aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">
-                      <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: `${((data.averages[a] ?? 0) / 5) * 100}%` }} />
-                    </span>
+                    <dd className="flex items-center gap-2 text-[14px] font-medium tabular-nums text-ink">
+                      <Stars n={data.averages[a] ?? 0} /> {data.averages[a]?.toFixed(1)}
+                    </dd>
                   </div>
                 ))}
             </dl>
           </>
         )}
-        <p className="text-[13px] text-ink-3">Every review from a verified visit is shown, low ones too. Ratings are about the experience, not clinical results.</p>
+        <p className="text-[13px] text-ink-3">Every rating from a verified visit counts, low ones too. They are about the experience, not clinical results.</p>
       </section>
-      {data.count > 0 && (
-        <ul aria-label="Reviews" className="grid gap-3">
-          {data.items.map((r) => (
-            <li key={r.id} className={`grid gap-2 ${hy.card}`}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="text-[15px] font-semibold text-ink">{r.mine ? "You" : r.author}</span>
-                {r.verified_visit && (
-                  <span className="inline-flex items-center gap-1 text-[13px] text-[var(--accent)]">
-                    <BadgeCheck aria-hidden className="size-4" strokeWidth={1.9} /> Verified visit
-                  </span>
-                )}
-                <span className="ml-auto text-[13px] text-ink-3">{when(r.at)}</span>
-              </div>
-              <Stars n={r.ratings.overall} />
-              {r.comment && <p className="max-w-[68ch] text-[15px] leading-relaxed text-ink-2">{r.comment}</p>}
-              {r.response && (
-                <p className="rounded-xl bg-ink/[0.04] px-3.5 py-2.5 text-[14px] text-ink-2">
-                  <span className="font-semibold text-ink">The clinic replied: </span>
-                  {r.response.text}
-                </p>
-              )}
-              {!r.mine &&
-                (reported.includes(r.id) ? (
-                  <p className="text-[13px] text-ink-3">Reported. Thanks, FMD will look at it.</p>
-                ) : (
-                  <button type="button" onClick={() => setReporting(r.id)} className={`inline-flex min-h-9 w-fit items-center gap-1.5 rounded-lg text-[13px] text-ink-3 hover:text-ink ${hy.focus}`}>
-                    <Flag aria-hidden className="size-3.5" strokeWidth={1.75} /> Report review
-                  </button>
-                ))}
-            </li>
-          ))}
-        </ul>
-      )}
-      {reporting && <ReportReview userId={me?.id ?? null} id={reporting} onClose={() => setReporting(null)} onDone={() => (setReported((x) => [...x, reporting]), setReporting(null))} />}
     </div>
   );
 }
 
-/* ---------------- Book & fees: as a travel site books a trip ---------------- */
+/* ---------------- Book: as a travel site books a trip ---------------- */
 
 /**
  * The open days as a strip with how many times each has, then that day's times; the visit options as cards to select
@@ -340,7 +300,7 @@ function Book({ v }: { v: DentistView }) {
   const d = days[Math.min(day, Math.max(days.length - 1, 0))];
   const times = live ? avail.slots.filter((t) => istDate(t) === d) : [];
   const per = (x: string) => (live ? avail.slots.filter((t) => istDate(t) === x).length : 0);
-  const options = [{ service: "Consultation", note: "First visit and check-up", range: p.fee ? feeRange(p.fee) : "Set by the clinic" }, ...p.serviceFees.map((f) => ({ service: f.service, note: "Estimate, confirmed after your check-up", range: feeRange(f) }))];
+  const options = [{ service: "Consultation", note: "First visit and check-up", range: p.fee ? feeRange(p.fee) : "Set by the clinic" }, ...p.serviceFees.map((f) => ({ service: f.service, note: "Your dentist explains this after the check-up", range: "" }))];
   const chosen = options.find((o) => o.service === visit) ?? options[0];
   const href = `/book/${p.id}${slot ? `?slot=${slot}` : ""}`;
 
@@ -447,8 +407,8 @@ function Book({ v }: { v: DentistView }) {
                   </button>
                   {/* bottom right: the price */}
                   <p className="self-end text-right">
-                    <span className="block whitespace-nowrap text-[16px] font-bold tabular-nums text-ink">{o.range}</span>
-                    <span className="block text-[12.5px] text-ink-3">{o.service === "Consultation" ? "per visit" : "typical range"}</span>
+                    {o.range && <span className="block whitespace-nowrap text-[16px] font-bold tabular-nums text-ink">{o.range}</span>}
+                    <span className="block text-[12.5px] text-ink-3">{o.range ? "per visit" : "Told at your visit"}</span>
                   </p>
                 </li>
               );
@@ -474,7 +434,7 @@ function Book({ v }: { v: DentistView }) {
           {chosen.service !== "Consultation" && (
             <div className="flex items-baseline justify-between gap-3">
               <dt className="text-ink-2">{chosen.service}</dt>
-              <dd className="tabular-nums text-ink">{chosen.range}</dd>
+              <dd className="text-ink-3">Told at your visit</dd>
             </div>
           )}
         </dl>
@@ -501,7 +461,7 @@ function Book({ v }: { v: DentistView }) {
         </ul>
         <p className="flex gap-2 rounded-xl bg-ink/[0.04] px-3 py-2.5 text-[13px] text-ink-3">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
-          Fees are typical ranges (demo estimates), not quotes.
+          The consultation fee is a demo estimate, not a quote.
         </p>
       </aside>
     </div>

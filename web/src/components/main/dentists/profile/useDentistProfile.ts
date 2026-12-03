@@ -49,7 +49,7 @@ export function useDentistProfile() {
   const signIn = () => router.push(`/login?next=${encodeURIComponent(`/dentists/${id}`)}`);
   const stats: [number | string, string][] = [
     [posts.length, posts.length === 1 ? "post" : "posts"],
-    [reviewCount ?? "–", reviewCount === 1 ? "review" : "reviews"],
+    [reviewCount ?? "–", reviewCount === 1 ? "rating" : "ratings"],
     ...(p.experienceYears ? [[p.experienceYears, "yrs exp."] as [number, string]] : []),
   ];
   return {

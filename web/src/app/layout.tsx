@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import CursorFx from "@/components/CursorFx";
 import { PageTransition } from "@/components/PageTransition";
+import SlowCheck from "@/components/SlowCheck";
 import ServiceWorker from "@/components/ServiceWorker";
 import { SITE } from "@/lib/site";
 import { noFlashScript } from "@/lib/themes";
@@ -100,7 +101,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
         {/* weak devices: mark the page before paint (lib/device.ts WEAK, globals.css [data-lite]) */}
-        <script dangerouslySetInnerHTML={{ __html: `(function(n){var c=n.connection||{};if((n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||c.saveData||/2g/.test(c.effectiveType||""))document.documentElement.dataset.lite=""})(navigator)` }} />
+        <script dangerouslySetInnerHTML={{ __html: `try{(function(n){var c=n.connection||{};if((n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||c.saveData||/2g/.test(c.effectiveType||"")||+localStorage.getItem("fmd-slow")>Date.now())document.documentElement.dataset.lite=""})(navigator)}catch(e){}` }} />
         {/* Samsung Internet's dark mode darkens gradients, including the ones gradient text shows through: see globals.css */}
         <script dangerouslySetInnerHTML={{ __html: `if(/SamsungBrowser/.test(navigator.userAgent))document.documentElement.dataset.samsung=""` }} />
         {/* production: mark the page so the staging-only parts (data-staging) hide before paint, and drop any old demo sign-in */}
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PageTransition>{children}</PageTransition>
         <CursorFx />
         <ServiceWorker />
+        <SlowCheck />
       </body>
     </html>
   );

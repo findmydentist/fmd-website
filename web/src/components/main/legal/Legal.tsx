@@ -42,7 +42,7 @@ export function TermsPage() {
       </section>
       <section>
         <h2>What you post</h2>
-        <p>Posts, comments and reviews must be honest and lawful. Patient cases need the patient&apos;s documented consent. We may remove content that breaks these rules, and you can report content that does.</p>
+        <p>Posts, comments and ratings must be honest and lawful. Patient cases need the patient&apos;s documented consent. We may remove content that breaks these rules, and you can report content that does.</p>
       </section>
       <section>
         <h2>Changes and contact</h2>

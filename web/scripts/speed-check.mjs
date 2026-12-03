@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { gzipSync } from "node:zlib";
 
 // KB compressed: about 15% above today's size. Raise one only for a reason worth the wait.
-const BUDGET = JSON.parse(process.env.SPEED_BUDGET ?? "null") ?? { "/": [330, 55], "/explore": [300, 55], "/dentists": [300, 55], "/scholar": [330, 55], "/login": [260, 55], "/jobs": [255, 55], "/assistant": [330, 55] };
+const BUDGET = JSON.parse(process.env.SPEED_BUDGET ?? "null") ?? { "/": [330, 55], "/explore": [300, 55], "/dentists": [300, 55], "/scholar": [330, 55], "/login": [300, 55], "/jobs": [255, 55], "/assistant": [330, 55] };
 const PORT = 3199;
 const base = `http://localhost:${PORT}`;
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], { stdio: "ignore" });

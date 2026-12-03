@@ -20,8 +20,8 @@ export type ProfileTab = "posts" | "about" | "reviews" | "book" | "clinic";
 export const PROFILE_TABS: [ProfileTab, string, typeof LayoutGrid][] = [
   ["posts", "Posts", LayoutGrid],
   ["about", "About", Info],
-  ["reviews", "Reviews", Star],
-  ["book", "Book & fees", CalendarClock],
+  ["reviews", "Ratings", Star],
+  ["book", "Book", CalendarClock],
   ["clinic", "Clinic", Building2],
 ];
 
@@ -127,7 +127,7 @@ export function Treatments({ v }: { v: DentistView }) {
       <div className="flex items-center justify-between">
         <h2 className="text-[20px] font-bold text-ink">Treatments</h2>
         <button type="button" onClick={() => pickTab("book")} className="rounded-md px-2 py-1 text-[15px] text-[#4599ff] hover:bg-ink/[0.06]">
-          See fees
+          Book
         </button>
       </div>
       <ul className="grid grid-cols-3 gap-2">

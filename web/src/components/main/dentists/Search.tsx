@@ -509,7 +509,7 @@ function useOpenLate(want: boolean) {
   return open;
 }
 
-/** A dentist's mini profile: photo, details, fees and the two actions. In the wide-screen panel and the phone's sheet. */
+/** A dentist's mini profile: photo, details, consultation fee and the two actions. In the wide-screen panel and the phone's sheet. */
 function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderProfile; onClose: () => void; photo?: string }) {
   const c = d.clinicDetails;
   return (
@@ -571,7 +571,7 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
       </dl>
       <p className="line-clamp-4 text-[13.5px] leading-relaxed text-ink-2">{d.bio}</p>
       <div className="grid gap-1.5">
-        <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Treatments and fees</p>
+        <p className="text-[12.5px] font-semibold uppercase tracking-[0.08em] text-ink-3">Consultation and treatments</p>
         <ul className="divide-y divide-[var(--border)] rounded-xl border border-line text-[13px]">
           <li className="flex justify-between gap-2 px-3 py-2">
             <span className="text-ink">Consultation</span>
@@ -580,7 +580,6 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
           {d.serviceFees.slice(0, 4).map((f) => (
             <li key={f.service} className="flex justify-between gap-2 px-3 py-2">
               <span className="truncate text-ink">{f.service}</span>
-              <span className="shrink-0 text-ink-2">{feeRange(f)}</span>
             </li>
           ))}
         </ul>

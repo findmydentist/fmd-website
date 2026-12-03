@@ -56,10 +56,10 @@ const IOS =
   typeof navigator !== "undefined" &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1));
 // …and so do computers drawing in software (lib/device.ts), where live 3D would freeze the page
-export const VIDEOS = typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || SLOW_GPU || WEAK) && !IOS;
+export const VIDEOS = typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || SLOW_GPU) && !IOS;
 // served from web/public (not uploaded to Cloudinary, unlike the models)
 const videoOf = (model: string) => `/models/videos/${model.split("/").pop()!.split("?")[0].replace(".glb", ".webm")}?v=${VIDEO_V}`;
-const playsVideo = (url?: string) => VIDEOS && !!url;
+const playsVideo = (url?: string) => VIDEOS && !WEAK && !!url;
 // A box fetches its video whole as it scrolls near and plays it from memory; its still stands in until then.
 const fetched = new Map<string, Promise<string>>(); // video url → object URL of the whole file (the url if that failed)
 export const fetchVideo = (u: string) => {
@@ -126,6 +126,7 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
   const [ready, setReady] = useState<string | null>(null);
   const [, snapped] = useState(0); // re-render once a snapshot exists
   const lost = useRef<() => void>(() => {}); // the browser killed this box's canvas: drop it, its picture shows
+  const weak = useSyncExternalStore(noSubscribe, () => WEAK, () => false); // weak devices: the still picture only
   const videos = useSyncExternalStore(noSubscribe, () => playsVideo(url), () => false);
   const vid = useRef<HTMLVideoElement>(null);
 
@@ -158,7 +159,7 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
   }, [videos, url]);
 
   useEffect(() => {
-    if (!url || !box.current || playsVideo(url)) return;
+    if (!url || !box.current || WEAK || playsVideo(url)) return;
     const id = nextId++;
     const el = box.current;
     const release = () => {
@@ -214,9 +215,13 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
 
   const shown = ready === url;
   const still = snapshots.get(key); // this model's own frame, once it has rendered
-  if (videos)
+  if (videos || (weak && url))
     return (
       <div ref={box} className="absolute inset-0">
+        {weak ? (
+          // eslint-disable-next-line @next/next/no-img-element -- already sized, optimised WebP
+          <img src={stillOf(url!)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-contain" />
+        ) : (
         <video
           ref={vid}
           poster={stillOf(url!)}
@@ -228,6 +233,7 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
           aria-hidden
           className="absolute inset-0 size-full object-contain"
         />
+        )}
         {art?.overlay && !model && (
           // eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise
           <img src={art.overlay.src} alt="" className="mascot-float absolute h-auto" style={art.overlay.style} />
