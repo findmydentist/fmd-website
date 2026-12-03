@@ -337,7 +337,6 @@ html.theme-swap *::after {
 }
 /* the navbar gets its own layer: crossfaded as one opaque-edged piece, so the page fading behind it can't ghost through */
 header > .nav-matte { view-transition-name: site-nav; }
-.top-bar { view-transition-name: app-nav; }
 ::view-transition-group(site-nav),
 ::view-transition-group(app-nav) { animation-duration: 0.7s; }
 ::view-transition-old(site-nav),
@@ -550,18 +549,6 @@ header > .nav-matte { view-transition-name: site-nav; }
   letter-spacing: -0.01em;
   color: var(--text-primary);
 }
-.type-body {
-  font-size: 14px;
-  line-height: 1.62;
-  color: var(--text-muted);
-  text-wrap: pretty;
-}
-.type-meta {
-  font-size: 12px;
-  font-weight: 450;
-  letter-spacing: 0.01em;
-  color: var(--text-faint);
-}
 .type-label {
   font-size: 11.5px;
   font-weight: 500;
@@ -700,15 +687,6 @@ header > .nav-matte { view-transition-name: site-nav; }
     linear-gradient(180deg, var(--env-deep), #090E17);
 }
 /* glass: one hue (deep sapphire) through fill, edge, highlight and shadow; opaque enough to read on dark */
-.fmd-glass {
-  background: linear-gradient(180deg, rgba(20, 38, 62, 0.62), rgba(10, 18, 30, 0.7));
-  backdrop-filter: blur(14px) saturate(120%);
-  box-shadow:
-    inset 0 1px 0 rgba(230, 234, 242, 0.09),
-    inset 0 0 0 1px rgb(var(--sapphire-soft-rgb) / 0.16),
-    0 2px 6px rgba(2, 4, 8, 0.45),
-    0 24px 48px -22px rgba(2, 4, 8, 0.9);
-}
 /* glass pane: the larger, genuinely translucent variant (AI capability panels). Mostly transparent, so the lit
    environment behind reads through and the blur has something to diffuse; the edge is a gradient hairline, brightest
    along the top; depth from a soft two-layer shadow. Text sits on it directly, never with opacity on the container. */
@@ -762,13 +740,6 @@ header > .nav-matte { view-transition-name: site-nav; }
   .edge-panel {
     --edge-bloom: radial-gradient(42% 50% at 74% 34%, rgb(var(--edge-gold-rgb) / 0.26), rgb(var(--edge-amber-rgb) / 0.16) 45%, transparent 76%);
   }
-}
-.edge-surface {
-  background: linear-gradient(180deg, var(--edge-espresso), var(--edge-black));
-  box-shadow:
-    inset 0 1px 0 rgb(var(--edge-light-rgb) / 0.07),
-    inset 0 0 0 1px rgb(var(--edge-champagne-rgb) / 0.1),
-    0 30px 60px -30px rgba(0, 0, 0, 0.85);
 }
 /* FMD Edge's form card: .fmd-glass-pane re-tinted warm. Dark enough (≥ 0.7) that the fields read first, which is the
    one exception to "glass never holds forms"; the hairline is champagne, brightest along the top */
@@ -871,18 +842,8 @@ header > .nav-matte { view-transition-name: site-nav; }
   .cs-orbit-glint { animation: none; opacity: 0; }
 }
 /* restrained hover for linked surfaces: the hairline firms up; nothing jumps */
-.fmd-hover {
-  transition: box-shadow 0.35s ease;
-}
-.fmd-hover:hover,
-.fmd-hover:focus-visible {
-  box-shadow: inset 0 1px 0 var(--sf-hi), inset 0 0 0 1px var(--sf-edge-hover), var(--sf-shadow);
-}
 /* no backdrop-filter (older browsers, some low-power modes): the same glass, opaque enough to read on its own */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .fmd-glass {
-    background: linear-gradient(180deg, rgba(20, 38, 62, 0.94), rgba(10, 18, 30, 0.96));
-  }
   .fmd-glass-pane {
     background: linear-gradient(180deg, rgb(24 40 64 / 0.96), rgb(13 22 36 / 0.97));
   }
@@ -920,13 +881,6 @@ header > .nav-matte { view-transition-name: site-nav; }
     z-index: -10;
     pointer-events: none;
   }
-  .fmd-light {
-    background: radial-gradient(
-      var(--light-shape, 50% 40%) at var(--light-at, 50% 50%),
-      rgb(var(--light-rgb, var(--sapphire-light-rgb)) / var(--light-a, 0.3)),
-      transparent 72%
-    );
-  }
   /* a slow drift between near-black and midnight down the whole run of sections (LowerWorld) */
   .fmd-depth {
     background: linear-gradient(
@@ -942,24 +896,8 @@ header > .nav-matte { view-transition-name: site-nav; }
       var(--env-obsidian) 100%
     );
   }
-  .fmd-hairline {
-    box-shadow: inset 0 0 0 1px var(--sf-edge);
-  }
   .fmd-divider {
     border-top: 1px solid var(--fmd-divider);
-  }
-  .fmd-focus {
-    outline: none;
-  }
-  .fmd-focus:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 3px;
-  }
-  .fmd-section {
-    padding-top: var(--section-pad);
-  }
-  .fmd-section-tight {
-    padding-top: var(--section-pad-tight);
   }
 
   /* ---------- Lighting scenes: <Atmosphere scene> in LowerWorld.tsx ----------
@@ -1100,13 +1038,6 @@ header > .nav-matte { view-transition-name: site-nav; }
   10% { opacity: 1; }
   90% { opacity: 1; }
   100% { left: 100%; opacity: 0; }
-}
-
-@keyframes pulse-travel-y {
-  0% { top: 0%; opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { top: 100%; opacity: 0; }
 }
 
 /* Walkthrough wave: the swell. Each band (a rect inside a mask, in the wave's own units) drifts from before the
@@ -1350,11 +1281,6 @@ header > .nav-matte { view-transition-name: site-nav; }
     radial-gradient(70% 55% at 50% -5%, rgb(var(--accent-rgb) / 0.14), transparent 70%),
     linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 82%, rgb(var(--accent-rgb))));
 }
-.ai-horizon {
-  border-top: 1.5px solid rgb(var(--accent-rgb) / 0.45);
-  background: radial-gradient(60% 50% at 50% 0%, rgb(var(--accent-rgb) / 0.22), transparent 70%);
-  box-shadow: 0 -18px 60px -12px rgb(var(--accent-rgb) / 0.35);
-}
 .ai-composer {
   box-shadow:
     0 0 0 4px rgb(var(--accent-rgb) / 0.06),
@@ -1366,9 +1292,6 @@ header > .nav-matte { view-transition-name: site-nav; }
   box-shadow:
     0 0 0 4px rgb(var(--accent-rgb) / 0.14),
     0 16px 46px -16px rgb(var(--accent-rgb) / 0.7);
-}
-.ai-starter:hover {
-  box-shadow: 0 14px 30px -18px rgb(var(--accent-rgb) / 0.5);
 }
 .ai-dots {
   display: inline-flex;
@@ -1389,7 +1312,6 @@ header > .nav-matte { view-transition-name: site-nav; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-dots span { animation: none; opacity: 0.8; }
-  .ai-starter { transition: none; }
 }
 
 /* FMD Clinic's FMD AI button (components/clinic/ClinicAi): floats in the corner, lifts on hover */
@@ -1512,15 +1434,6 @@ header > .nav-matte { view-transition-name: site-nav; }
 }
 
 /* Explore: the heart that pops over a post when it's double-tapped to like. Off under reduced motion */
-@keyframes fmd-heart-pop {
-  0% { scale: 0.3; opacity: 0; }
-  20% { scale: 1.15; opacity: 0.95; }
-  35% { scale: 0.95; }
-  70% { scale: 1; opacity: 0.95; }
-  100% { scale: 1.1; opacity: 0; }
-}
-.fmd-heart-pop { animation: fmd-heart-pop 0.9s ease-out forwards; }
-@media (prefers-reduced-motion: reduce) { .fmd-heart-pop { animation: none; opacity: 0; } }
 
 /* ---------------- Light looks for the app surfaces ----------------
    Status colours darkened so text in them reads on white (each at least 4.5:1 on #fff), and native controls follow the
@@ -1602,9 +1515,6 @@ header > .nav-matte { view-transition-name: site-nav; }
 }
 
 /* "Try FMD as any role": each card framed in the navbar's colour so it stands off the page */
-.role-card {
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent) !important;
-}
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .role-card {
   border-color: #0e1a33 !important;
 }
@@ -1655,18 +1565,13 @@ html[data-vt="dock"]::view-transition-new(root) { animation: none; }
 ::view-transition-image-pair(dm-dock) { overflow: clip; border-radius: 16px; background: var(--surface); box-shadow: 0 8px 40px rgb(0 0 0 / 0.5); }
 ::view-transition-old(dm-dock) { display: none; }
 ::view-transition-new(dm-dock) { width: 100%; height: 100%; object-fit: none; object-position: right bottom; animation: 260ms ease-out 100ms both fmd-fade-in; }
-@keyframes fmd-fade-out { to { opacity: 0; } }
 @keyframes fmd-fade-in { from { opacity: 0; } }
 @keyframes fmd-rise { from { opacity: 0; translate: 0 12px; filter: blur(2px); } }
 @keyframes fmd-from-right { from { opacity: 0; translate: 28px 0; } }
 @keyframes fmd-from-left { from { opacity: 0; translate: -28px 0; } }
-@keyframes fmd-bubble { from { opacity: 0; scale: 0.8; } }
-@keyframes fmd-like { 30% { scale: 1.3; } 60% { scale: 0.9; } }
 .fmd-enter { animation: fmd-rise 380ms var(--ease-out-soft) both; }
 .fmd-from-right { animation: fmd-from-right 320ms var(--ease-out-soft) both; }
 .fmd-from-left { animation: fmd-from-left 320ms var(--ease-out-soft) both; }
-.fmd-bubble { animation: fmd-bubble 280ms var(--ease-out-soft) both; }
-.fmd-like { animation: fmd-like 450ms var(--ease-out-soft); }
 :where(button, a, [role="tab"]) {
   transition: color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s, transform 0.16s var(--ease-out-soft);
   -webkit-tap-highlight-color: transparent;
@@ -1677,7 +1582,7 @@ html[data-vt="dock"]::view-transition-new(root) { animation: none; }
   ::view-transition-old(*),
   ::view-transition-new(*),
   ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
-  .fmd-enter, .fmd-from-right, .fmd-from-left, .fmd-bubble, .fmd-like { animation: none; }
+  .fmd-enter, .fmd-from-right, .fmd-from-left { animation: none; }
   :where(button):active:not(:disabled), :where(a.rounded-full, a.rounded-lg):active { transform: none; }
 }
 
@@ -1738,9 +1643,6 @@ html[data-live] [data-staging] {
 }
 
 /* "Try FMD as any role": each card framed in the navbar's colour so it stands off the page */
-.role-card {
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent) !important;
-}
 
 /* Samsung Internet only skips its forced dark mode on sites it sees handling dark themselves (the meta tag in
    layout.tsx, and a prefers-color-scheme query like this one); the themes themselves are set by data-theme */

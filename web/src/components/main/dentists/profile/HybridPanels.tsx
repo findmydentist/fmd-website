@@ -5,7 +5,7 @@ import Link from "@/components/Link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Tag } from "@/components/app/kit";
 import { Verification } from "@/components/providers";
-import { SponsoredBadge } from "@/components/ui";
+import { SponsoredBadge } from "@/components/badges";
 import { dayLabel, feeRange, istDate, noonOf, timeLabel } from "@/lib/format";
 import { useMe } from "@/lib/me";
 import { POLICY } from "@/sample/providers";

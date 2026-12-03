@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Empty, Panel } from "@/components/app/kit";
-import { Reveal } from "@/components/ui";
-import { dayBills } from "@/sample/clinic-billing";
+import { dayBills, type Bill } from "@/sample/clinic-billing";
 import { getClinicHome, type AiTask, type ClinicHome, type FollowUp } from "@/sample/clinic";
 import { useClinic } from "../Shell";
 import { AiBriefing } from "./AiBriefing";
@@ -26,11 +25,16 @@ function Loading() {
 }
 
 /** FMD Clinic Home, layout A: the AI briefing first, then the numbers, then today's list and the follow-ups. */
-export function Home() {
+const paid = (bills: Bill[]) => {
+  const day = bills.filter((b) => b.status === "paid");
+  return { totalInr: day.reduce((n, b) => n + b.amountInr, 0), count: day.length };
+};
+
+export function Home({ seed }: { seed?: { key: string; home: ClinicHome; bills: Bill[] } }) {
   const { clinic, user, base, date, branchId } = useClinic();
-  const [home, setHome] = useState<ClinicHome | null>(null);
-  const [collected, setCollected] = useState({ totalInr: 0, count: 0 });
-  const [key, setKey] = useState("");
+  const [home, setHome] = useState<ClinicHome | null>(seed?.home ?? null);
+  const [collected, setCollected] = useState(() => paid(seed?.bills ?? []));
+  const [key, setKey] = useState(seed?.key ?? "");
   const [failed, setFailed] = useState("");
   const want = `${date}|${branchId}`;
 
@@ -39,8 +43,7 @@ export function Home() {
     Promise.all([getClinicHome(clinic.id, { date, branchId }), dayBills(clinic.id, { branchId, date })]).then(
       ([h, bills]) => {
         if (!live) return;
-        const day = bills.filter((b) => b.status === "paid");
-        setCollected({ totalInr: day.reduce((n, b) => n + b.amountInr, 0), count: day.length });
+        setCollected(paid(bills));
         setHome(h);
         setKey(want);
         setFailed("");
@@ -66,13 +69,13 @@ export function Home() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Reveal y={12}>
+      <div className="fmd-enter">
         <AiBriefing home={home} user={user} clinicId={clinic.id} onTask={putTask} />
-      </Reveal>
-      <Reveal y={12} delay={0.06}>
+      </div>
+      <div className="fmd-enter">
         <Kpis home={home} base={base} collected={collected} />
-      </Reveal>
-      <Reveal y={12} delay={0.12} className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      </div>
+      <div className="fmd-enter grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <NextAppointments appts={home.next} base={base} isToday={home.isToday} />
         <FollowUps
           items={home.followUps}
@@ -80,7 +83,7 @@ export function Home() {
           base={base}
           onChange={putFollowUp}
         />
-      </Reveal>
+      </div>
       <p className="text-right text-[13px] text-ink-3">Figures come from what&apos;s recorded in FMD Clinic. They&apos;re operational, not audited.</p>
     </div>
   );

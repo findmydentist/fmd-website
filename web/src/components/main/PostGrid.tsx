@@ -4,7 +4,7 @@ import { BarChart3, Film, ThumbsUp, MessageSquare, SquarePlay } from "lucide-rea
 import Image from "next/image";
 import Link from "@/components/Link";
 import type { FeedItem } from "@/sample/content";
-import { coverOf } from "./explore/Explore";
+import { coverOf } from "./explore/bits";
 
 /** Post covers as rounded tiles, 2 across on phones and 3 on wider screens; hover shows the counts. Also the account page's tabs. */
 export function PostGrid({ posts, square = false }: { posts: FeedItem[]; square?: boolean }) {

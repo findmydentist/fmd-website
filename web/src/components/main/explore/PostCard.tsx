@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
@@ -10,9 +11,12 @@ import { FMD_FILM, FMD_FILM_CAPTIONS, toggleFollow, toggleLike, vote, type FeedI
 import { toggleSaved } from "@/sample/saved";
 import { Appreciate, Ask, Keep, More, PassOn, Talk, Verified } from "./icons";
 import { Monogram } from "./Monogram";
-import { CommentsSheet } from "./Comments";
-import { ReportSheet } from "./ReportSheet";
-import { ShareSheet } from "./ShareSheet";
+
+const ReportSheet = dynamic(() => import("./ReportSheet").then((m) => m.ReportSheet));
+
+const ShareSheet = dynamic(() => import("./ShareSheet").then((m) => m.ShareSheet));
+
+const CommentsSheet = dynamic(() => import("./Comments").then((m) => m.CommentsSheet));
 
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - Date.parse(iso)) / 60_000);
@@ -194,7 +198,7 @@ export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: Fee
               {p.author.name}
             </Link>
             {p.author.verified && <Verified size={15} />}
-            <span className="shrink-0 text-[13px] text-ink-3">· {ago(p.published_at)}</span>
+            <span suppressHydrationWarning className="shrink-0 text-[13px] text-ink-3">· {ago(p.published_at)}</span>
           </div>
           <p className="truncate text-[12.5px] text-ink-3">
             {p.sponsored_by ? `Sponsored by ${p.sponsored_by}` : [p.author.specialty, p.author.city].filter(Boolean).join(" · ")}

@@ -11,7 +11,7 @@ import { Notice } from "@/components/Page";
 import { account, deviceName, emergencyProblem, fmtPhone, indianMobile, initials, passwordRules, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
 import { authChanged, logout, useRequireMe } from "@/lib/me";
 import { ACCOUNT_TYPES, getAccountType, type AccountType } from "@/sample/onboarding";
-import { Ring } from "../explore/Explore";
+import { Ring } from "../explore/bits";
 import { STATUS } from "./Dentist";
 
 /* ---------------- formatting ---------------- */

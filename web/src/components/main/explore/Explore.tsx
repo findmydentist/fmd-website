@@ -1,5 +1,6 @@
 "use client";
 
+import type { StoryRing } from "@/sample/stories";
 import { ChatTray } from "./ChatTray";
 import { ArrowLeft, Flag } from "lucide-react";
 import Link from "@/components/Link";
@@ -17,43 +18,6 @@ import { Monogram } from "./Monogram";
 import { PostCard } from "./PostCard";
 import { CommentsPanel } from "./Comments";
 import { ReportSheet } from "./ReportSheet";
-
-export { PostCard };
-
-/* used by the profile pages (dentists/profile, account/profile) */
-
-/** A post's square cover: one of a few soft gradients, picked by topic so a topic always looks the same. */
-const COVERS = [
-  "from-sky-500/35 via-indigo-500/20",
-  "from-emerald-500/30 via-teal-500/15",
-  "from-amber-500/30 via-rose-500/15",
-  "from-fuchsia-500/30 via-violet-500/15",
-  "from-cyan-500/30 via-blue-500/15",
-];
-export const coverOf = (topic: string) => COVERS[[...topic].reduce((a, c) => a + c.charCodeAt(0), 0) % COVERS.length];
-
-/** The story-style ring, in the site's blue, around any avatar; it squares off whatever it holds. */
-export function Ring({ children, className = "", round = false }: { children: ReactNode; className?: string; round?: boolean }) {
-  return (
-    <span className={`block w-fit bg-[var(--accent)] p-[2px] ${round ? "rounded-full" : "rounded-[34%]"} ${className}`}>
-      <span className={`block bg-[var(--surface)] p-[2px] ${round ? "rounded-full [&>*]:!rounded-full" : "rounded-[32%] [&>*]:!rounded-[30%]"}`}>{children}</span>
-    </span>
-  );
-}
-
-/** A list of full posts, as on a profile's feed tab. */
-export function PostFeed({ posts, onChange }: { posts: FeedItem[]; userId?: string | null; onChange: () => void }) {
-  const viewer = useViewer() ?? null;
-  return (
-    <ul className="grid grid-cols-1 divide-y divide-line">
-      {posts.map((p) => (
-        <li key={p.id} className="py-5 first:pt-0">
-          <PostCard p={p} viewer={viewer} onChange={onChange} />
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 const TABS: [Exclude<Tab, "reels">, string][] = [
   ["for_you", "For you"],
@@ -113,10 +77,11 @@ function Suggestions({ viewer, follows, onChange }: { viewer: Viewer | null; fol
 }
 
 /** /explore: Moments, then the feed (For you / Following), with Explore's own navigation and suggestions. */
-export function ExplorePage() {
+export function ExplorePage({ first, rings }: { first: FeedItem[]; rings: StoryRing[] }) {
   const viewer = useViewer();
   const [tab, setTab] = useState<Exclude<Tab, "reels">>("for_you");
-  const [items, setItems] = useState<FeedItem[] | null>(null);
+  // what everyone sees, drawn by the server; the visitor's own feed takes over once they are known
+  const [items, setItems] = useState<FeedItem[] | null>(first);
   const [follows, setFollows] = useState<string[]>([]);
   const ready = viewer !== undefined;
   const load = useCallback(() => {
@@ -131,7 +96,9 @@ export function ExplorePage() {
       <ExploreNav active="home" viewer={viewer ?? null} />
       <h1 className="sr-only">Explore</h1>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
-        {ready ? <MomentsRail viewer={viewer ?? null} /> : <div className="card h-[156px] animate-pulse" aria-busy />}
+        <div inert={!ready}>
+          <MomentsRail viewer={viewer ?? null} first={rings} />
+        </div>
         <div role="tablist" aria-label="Feed" className="flex w-fit gap-1 rounded-full bg-[var(--background-secondary)] p-1">
           {TABS.map(([id, label]) => (
             <button
@@ -156,7 +123,8 @@ export function ExplorePage() {
             </ButtonLink>
           </div>
         ) : (
-          <div className="grid gap-6">
+          // not clickable until the visitor is known, or a tap would send a signed-in person to log in
+          <div className="grid gap-6" inert={!ready}>
             {items.map((p) => (
               <PostCard key={p.id} p={p} viewer={viewer ?? null} onChange={load} />
             ))}

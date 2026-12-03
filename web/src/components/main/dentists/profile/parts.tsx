@@ -7,11 +7,11 @@ import { Button, ButtonLink, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { Notice } from "@/components/Page";
 import { Verification } from "@/components/providers";
-import { SponsoredBadge } from "@/components/ui";
+import { SponsoredBadge } from "@/components/badges";
 import { dayLabel, istDate, noonOf, timeLabel } from "@/lib/format";
 import type { Me } from "@/lib/fmd";
 import { submitClaim, type Availability, type Claim, type ProviderProfile } from "@/sample/providers";
-import { coverOf } from "../../explore/Explore";
+import { coverOf } from "../../explore/bits";
 import type { DentistView } from "./useDentistProfile";
 
 /** The pieces of /dentists/[id] its layout uses. */

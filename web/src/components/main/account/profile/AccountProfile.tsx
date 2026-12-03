@@ -3,7 +3,7 @@
 import Link from "@/components/Link";
 import { Sheet } from "@/components/app/Sheet";
 import { initials } from "@/lib/fmd";
-import { Ring } from "../../explore/Explore";
+import { Ring } from "../../explore/bits";
 import { StoryViewer } from "../../explore/Stories";
 import { ProfileSkeleton } from "../../Skeletons";
 import { HybridLayout } from "./HybridLayout";

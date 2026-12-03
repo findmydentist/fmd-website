@@ -6,7 +6,7 @@ import Link from "@/components/Link";
 import { useState } from "react";
 import { initials } from "@/lib/fmd";
 import { Keep } from "../../explore/icons";
-import { PostFeed } from "../../explore/Explore";
+import { PostFeed } from "../../explore/PostFeed";
 import { ConsultAppointments } from "../../jobs/Consult";
 import { CoverEdit } from "../../CoverPhoto";
 import { PostGrid } from "../../PostGrid";

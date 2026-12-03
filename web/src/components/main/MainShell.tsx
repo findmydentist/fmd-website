@@ -12,9 +12,9 @@ import { ThemeToggle } from "@/components/nav/ThemeSwitcher";
 import { SHOW_ACCOUNT } from "@/toggle";
 import { AccountMenu } from "./AccountMenu";
 import { MobileMenu } from "./MobileMenu";
-import { NotificationsBell } from "./help/Support";
+import { NotificationsBell } from "./help/Notifications";
 import { Chats } from "./explore/icons";
-import { useUnreadChats } from "./messages/Messages";
+import { useUnreadChats } from "@/lib/useUnreadChats";
 
 /**
  * The FMD Main app frame for every page except the homepage: a top bar on laptops, a tab bar on phones. A link whose

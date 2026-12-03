@@ -3,7 +3,8 @@
 import { BadgeCheck } from "lucide-react";
 import MascotArt from "@/components/MascotArt";
 import type { FeedItem } from "../content/FeedCard";
-import { Container, Reveal, SponsoredBadge } from "../ui";
+import { Container, Reveal } from "../ui";
+import { SponsoredBadge } from "@/components/badges";
 import { Atmosphere } from "./LowerWorld";
 
 

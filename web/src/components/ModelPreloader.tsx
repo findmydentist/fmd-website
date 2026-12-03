@@ -31,7 +31,7 @@ export default function ModelPreloader() {
       setState(seen ? "gone" : "leaving");
     };
     if (seen) void Promise.resolve().then(finish); // cached already: drop the screen straight away
-    const timer = setTimeout(finish, MAX_WAIT);
+    const timer = setTimeout(finish, Math.max(0, MAX_WAIT - performance.now()));
     const bar = (f: number) => setPct((p) => Math.max(p, f));
     import("./preloadModels").then(({ preloadModels }) => preloadModels(bar)).then(finish, finish);
     return () => clearTimeout(timer);

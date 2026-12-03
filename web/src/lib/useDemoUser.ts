@@ -16,8 +16,14 @@ function read(): string | null {
   }
 }
 
+/** The server reads this copy to draw the right page first (app/clinic); it only names a preview person. */
+function cookie(id: string | null) {
+  document.cookie = `${KEY}=${id ?? ""}; path=/; SameSite=Lax; max-age=${id ? 31536000 : 0}`;
+}
+
 function write(id: string | null) {
   memory = id;
+  cookie(id);
   try {
     if (id) localStorage.setItem(KEY, id);
     else localStorage.removeItem(KEY);
@@ -28,6 +34,7 @@ function write(id: string | null) {
 }
 
 function subscribe(onChange: () => void) {
+  if (!listeners.size) cookie(read()); // someone who chose before the cookie existed, or in another tab
   listeners.add(onChange);
   const onStorage = (e: StorageEvent) => e.key === KEY && onChange(); // other tabs
   window.addEventListener("storage", onStorage);

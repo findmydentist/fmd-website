@@ -35,8 +35,8 @@ function hoursAgo(iso: string) {
 
 /** Today's Moments as circles of the moment's own photo. A full ring in FMD blue means there's something you haven't
  *  seen; it goes once you've watched them all (owner's call, 26 Nov 2026, replacing the corner spark). */
-export function MomentsRail({ viewer }: { viewer: Viewer | null }) {
-  const [rings, setRings] = useState<StoryRing[] | null>(null);
+export function MomentsRail({ viewer, first = null }: { viewer: Viewer | null; first?: StoryRing[] | null }) {
+  const [rings, setRings] = useState<StoryRing[] | null>(first);
   const [open, setOpen] = useState<number | null>(null);
   const load = useCallback(() => storyRail(viewer?.id ?? null).then(setRings), [viewer?.id]);
   useEffect(() => {

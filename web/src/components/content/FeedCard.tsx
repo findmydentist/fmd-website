@@ -7,7 +7,7 @@ import { useState } from "react";
 import { REPORT_CATEGORIES } from "@/lib/catalog";
 import { api, type Me } from "@/lib/me";
 import { inputCls, Notice } from "../Page";
-import { SponsoredBadge } from "../ui";
+import { SponsoredBadge } from "@/components/badges";
 
 export type FeedItem = {
   id: string;

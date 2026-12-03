@@ -27,7 +27,7 @@ import {
   type PublicProfile,
   type VerificationDoc,
 } from "@/sample/dentist";
-import { Ring } from "../explore/Explore";
+import { Ring } from "../explore/bits";
 import { DEMO_MODE } from "@/toggle";
 
 type Status = DentistProfile["verification_status"];

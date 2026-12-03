@@ -8,37 +8,19 @@ import { memo, useCallback, useEffect, useRef, useState, type FormEvent } from "
 import { Button, ButtonLink, Panel } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { Notice } from "@/components/Page";
-import { SponsoredBadge } from "@/components/ui";
+import { SponsoredBadge } from "@/components/badges";
 import { LANGUAGES, SERVICES, SPECIALTIES } from "@/lib/catalog";
 import { feeRange, when } from "@/lib/format";
+import { parseFilters } from "@/lib/dentistFilters";
 import { noteSearch } from "@/sample/content";
 import { useMe } from "@/lib/me";
 import { DentistCardsSkeleton } from "../Skeletons";
-import { getProvider, PLACES, searchProviders, type Filters, type ProviderCard, type ProviderProfile, type SearchResult } from "@/sample/providers";
+import { getProvider, PLACES, searchProviders, type ProviderCard, type ProviderProfile, type SearchResult } from "@/sample/providers";
 import { track } from "@/lib/analytics";
-import { coverOf } from "../explore/Explore";
+import { coverOf } from "../explore/bits";
 
 
 /* ---------------- URL ⇄ filters (every filter lives in the URL, so results can be shared and Back works) ---------------- */
-
-const num = (v: string | null) => (v && Number.isFinite(Number(v)) ? Number(v) : undefined);
-function parse(p: URLSearchParams): Filters {
-  const pick = <T extends string>(v: string | null, ok: readonly T[]) => (v && (ok as readonly string[]).includes(v) ? (v as T) : undefined);
-  return {
-    q: p.get("q") ?? undefined,
-    loc: p.get("loc") ?? undefined,
-    lat: num(p.get("lat")),
-    lng: num(p.get("lng")),
-    within: num(p.get("within")),
-    specialty: p.get("specialty") ?? undefined,
-    service: p.get("service") ?? undefined,
-    language: p.get("language") ?? undefined,
-    available: pick(p.get("available"), ["today", "week"]),
-    fee_max: num(p.get("fee")),
-    gender: pick(p.get("gender"), ["female", "male"]),
-    sort: pick(p.get("sort"), ["relevance", "distance", "soonest"]),
-  };
-}
 
 type Opt = [value: string, label: string];
 const any = (label = "Any"): Opt => ["", label];
@@ -91,12 +73,13 @@ export const chipOff = "border-line bg-[var(--surface-elevated)] text-ink-2 hove
 export const chipOn = "border-[rgb(var(--accent-rgb)/0.6)] bg-[rgb(var(--accent-rgb)/0.15)] text-ink";
 
 /** /dentists */
-export function DentistSearch() {
+type Results = { key: string; r: SearchResult; items: ProviderCard[] };
+export function DentistSearch({ first }: { first: Results | null }) {
   const params = useSearchParams();
   const router = useRouter();
   const me = useMe();
   const key = params.toString();
-  const f = parse(params);
+  const f = parseFilters(params);
   const hasLocation = f.lat !== undefined && f.lng !== undefined;
 
   // the search boxes follow the URL (Back, shared links) and are applied on submit
@@ -109,7 +92,7 @@ export function DentistSearch() {
     setLoc(f.loc ?? "");
   }
 
-  const [res, setRes] = useState<{ key: string; r: SearchResult; items: ProviderCard[] } | null>(null);
+  const [res, setRes] = useState<Results | null>(first);
   const [err, setErr] = useState<string | null>(null);
   const [sheet, setSheet] = useState(false);
   const [locating, setLocating] = useState(false);
@@ -139,7 +122,7 @@ export function DentistSearch() {
   useEffect(() => {
     let live = true;
     const q = new URLSearchParams(key);
-    searchProviders({ ...parse(q), page: 1 }).then(
+    searchProviders({ ...parseFilters(q), page: 1 }).then(
       (r) => {
         if (!live) return;
         setRes({ key, r, items: r.items });

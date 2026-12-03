@@ -6,7 +6,8 @@ import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/me";
 import { Avatar, Verification, type ProviderProfile } from "../providers";
-import { Chip, SponsoredBadge } from "../ui";
+import { Chip } from "../ui";
+import { SponsoredBadge } from "@/components/badges";
 
 export default function ProfileDrawer({ id, onClose }: { id: string | null; onClose: () => void }) {
   return <AnimatePresence>{id && <Drawer key={id} id={id} onClose={onClose} />}</AnimatePresence>;

@@ -16,9 +16,11 @@ import { logout, useMe } from "@/lib/me";
 import { clinicPerson } from "@/lib/workspaces";
 import { useDemoUser } from "@/lib/useDemoUser";
 import { cleanBranch, cleanDate, getClinic, getClinicHome, type Clinic } from "@/sample/clinic";
-import { ClinicAi } from "./ClinicAi";
+import dynamic from "next/dynamic";
 import { useDismiss } from "./dismiss";
 import { Notifications } from "./Notifications";
+
+const ClinicAi = dynamic(() => import("./ClinicAi").then((m) => m.ClinicAi), { ssr: false });
 
 /* ---------------- dates (IST) ---------------- */
 
@@ -90,7 +92,7 @@ function SideNav({ ctx, section, counts, onPick }: { ctx: ClinicCtx; section: st
   return (
     <div className="flex h-full flex-col gap-1">
       <div className="flex items-center gap-2.5 px-2 pb-3">
-        <Link href={to("")} onClick={onPick} aria-label="FMD Clinic home">
+        <Link href="/" aria-label="FindMyDentist home">
           <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} className="h-9 w-auto" />
         </Link>
         <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">Clinic</span>
@@ -228,6 +230,9 @@ function TopBar({ ctx, section, onMenu, menuBtn }: { ctx: ClinicCtx; section: st
       <IconButton ref={menuBtn} label="Open menu" className="lg:hidden" onClick={onMenu}>
         <Menu className="size-[18px]" strokeWidth={1.5} />
       </IconButton>
+      <Link href="/" aria-label="FindMyDentist home" className="shrink-0 lg:hidden">
+        <Image src="/img/logo-fmd.webp" alt="" width={337} height={180} className="h-8 w-auto" />
+      </Link>
       <h1 className="mr-auto text-[17px] font-medium text-ink">
         {SECTION_TITLES[section] ?? "FMD Clinic"}
         <span className="ml-2 hidden text-[14.5px] font-normal text-ink-3 sm:inline">{longDate(date)}</span>
@@ -296,7 +301,7 @@ export function ChooseDemo({ next }: { next: string }) {
 
 /* ---------------- shell ---------------- */
 
-export function ClinicShell({ children }: { children: ReactNode }) {
+export function ClinicShell({ seedUser, seedClinic, children }: { seedUser: DemoUser | null; seedClinic: Clinic | null; children: ReactNode }) {
   const { clinicId } = useParams<{ clinicId: string }>();
   const path = usePathname();
   const params = useSearchParams();
@@ -304,8 +309,9 @@ export function ClinicShell({ children }: { children: ReactNode }) {
   const { user: demo } = useDemoUser();
   const me = useMe();
   // the demo role if it works here, else the logged-in account's own membership of this clinic
-  const user = demo === undefined || me === undefined ? undefined : clinicPerson(me, demo, clinicId);
-  const [clinic, setClinic] = useState<Clinic | null | undefined>(undefined);
+  // (until the browser has read who that is: whoever the server saw)
+  const user = clinicPerson(me, demo === undefined ? seedUser : demo, clinicId) ?? (demo === undefined || me === undefined ? undefined : null);
+  const [clinic, setClinic] = useState<Clinic | null | undefined>(seedClinic ?? undefined);
   const [counts, setCounts] = useState<Partial<Record<NavKey, number>>>({});
   const [menu, setMenu] = useState(false);
   const drawer = useRef<HTMLDivElement>(null);

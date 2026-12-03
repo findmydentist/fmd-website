@@ -325,13 +325,3 @@ export function MessagesPage() {
   );
   return <div className="frost-stage">{box}</div>;
 }
-
-/** For the top bar: how many chats have something new. */
-export function useUnreadChats() {
-  const viewer = useViewer();
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (viewer) inbox(viewer.id).then((ts) => setN(ts.filter((t) => t.unread > 0).length));
-  }, [viewer]);
-  return viewer ? n : 0;
-}

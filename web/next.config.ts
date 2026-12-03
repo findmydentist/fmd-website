@@ -6,7 +6,8 @@ const nextConfig: NextConfig = {
   images: { qualities: [75, 92], minimumCacheTTL: 31536000 }, // optimised /_next/image copies stay cached a year
   devIndicators: false,
   partialPrefetching: true,
-  experimental: { agentUpgrade: "security" },
+  // pages already opened stay ready for a minute, so going back or between tabs is instant
+  experimental: { agentUpgrade: "security", staleTimes: { dynamic: 60, static: 300 } },
   // Every model and still is requested with ?v=N, so it can be cached forever (bump N to ship a change); the plain
   // artwork under /img has no version in its URL, so it revalidates in the background after a day
   // the FastAPI backend, served from this site so its auth cookies are first-party (main-websie/server)

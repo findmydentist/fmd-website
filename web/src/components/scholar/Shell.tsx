@@ -55,7 +55,7 @@ const isOn = (path: string, href: string) => (href === "/scholar" ? path === hre
 function Logo() {
   return (
     <span className="flex shrink-0 items-center gap-2.5">
-      <Link href="/scholar" aria-label="FMD Scholar home">
+      <Link href="/" aria-label="FindMyDentist home">
         <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} className="h-9 w-auto" />
       </Link>
       <span className="rounded-full border border-line px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">Scholar</span>

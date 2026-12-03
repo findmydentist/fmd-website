@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Tag } from "@/components/app/kit";
 import { istDate } from "@/lib/format";
 import { getClinicPage, type ClinicPage, type ProviderCard } from "@/sample/providers";
-import { coverOf } from "../explore/Explore";
+import { coverOf } from "../explore/bits";
 import { Back, NotFound } from "./common";
 import { chip, chipOff, chipOn, DentistCard, TREATMENT_ART, TREATMENT_ICON } from "./Search";
 
