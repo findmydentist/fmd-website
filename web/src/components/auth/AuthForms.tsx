@@ -6,10 +6,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ButtonLink, Panel } from "@/components/app/kit";
+import { EmergencyFields } from "@/components/app/EmergencyFields";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { Notice } from "@/components/Page";
 import { DEMO_USERS, demoLanding, findDemoUser, homeOf, safeNext } from "@/lib/demo";
-import { auth, fmtPhone, initials, passwordRules } from "@/lib/fmd";
+import { account, auth, emergencyProblem, fmtPhone, indianMobile, initials, passwordRules } from "@/lib/fmd";
 import { DEMO_ACCOUNTS, DEMO_OTP, DEMO_PASSWORD, demoRole } from "@/lib/fmdDemo";
 import { authChanged } from "@/lib/me";
 import { useDemoUser } from "@/lib/useDemoUser";
@@ -672,10 +673,12 @@ export function RegisterForm() {
   const { busy, err, setErr, run } = useRun();
   const [step, setStep] = useState<"form" | "otp">("form");
   const [dir, setDir] = useState(1);
-  const [f, setF] = useState({ name: "", phone: "", password: "", confirm: "", offers: false, adult: false, terms: false });
+  const [f, setF] = useState({ name: "", phone: "", ecName: "", ecPhone: "", password: "", confirm: "", offers: false, adult: false, terms: false });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((p) => ({ ...p, [k]: v }));
 
   const start = () => {
+    const ec = emergencyProblem(f.ecName, f.ecPhone, f.phone);
+    if (ec) return setErr(ec);
     if (!passwordRules(f.password).every((r) => r.ok)) return setErr("Choose a password that meets every rule below it.");
     if (f.password !== f.confirm) return setErr("The two passwords don't match.");
     if (!f.adult || !f.terms) return setErr("Confirm you are 18 or older and agree to the Terms and Privacy Notice.");
@@ -748,6 +751,7 @@ export function RegisterForm() {
                 />
               </span>
             </Field>
+            <EmergencyFields name={f.ecName} phone={f.ecPhone} onName={(v) => set("ecName", v)} onPhone={(v) => set("ecPhone", v)} />
             <div>
               <Field label="Password">
                 <PasswordInput value={f.password} onChange={(v) => set("password", v)} autoComplete="new-password" />
@@ -785,7 +789,7 @@ export function RegisterForm() {
                 Send me offers and dental tips (optional).
               </Check2>
             </fieldset>
-            <button type="submit" className={primary} disabled={busy || !f.name.trim() || !f.phone.trim() || !f.password || !f.confirm}>
+            <button type="submit" className={primary} disabled={busy || !f.name.trim() || !f.phone.trim() || !f.ecName.trim() || !f.ecPhone.trim() || !f.password || !f.confirm}>
               {busy ? (
                 <>
                   <Spin /> Sending code…
@@ -809,6 +813,11 @@ export function RegisterForm() {
             onCode={(otp) =>
               run(async () => {
                 await auth.register({ full_name: f.name.trim(), phone: f.phone.trim(), password: f.password, otp, marketing_opt_in: f.offers });
+                // registering takes no contact, so it's saved right after. The account already exists: a failed save mustn't
+                // send them back to sign-up, and Profile details asks again
+                await account
+                  .updateProfile({ full_name: f.name.trim(), emergency_contact_name: f.ecName.trim(), emergency_contact_phone: indianMobile(f.ecPhone) })
+                  .catch(() => undefined);
                 track("sign_up_completed");
                 finish("/onboarding");
               })

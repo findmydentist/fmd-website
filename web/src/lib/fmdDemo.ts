@@ -63,7 +63,7 @@ const store = (key: string, next: (v: string | null) => string | null) => {
 };
 /* profile edits (PATCH /me), as this browser's demo saved them */
 const DKEY = (id: string) => `fmd-demo:details:${id}`;
-type Details = Pick<Me, "full_name" | "year_of_birth" | "gender" | "city">;
+type Details = Pick<Me, "full_name" | "year_of_birth" | "gender" | "city" | "emergency_contact_name" | "emergency_contact_phone">;
 const savedDetails = (id: string): Partial<Details> => {
   try {
     return JSON.parse(localStorage.getItem(DKEY(id)) ?? "{}");
@@ -137,7 +137,10 @@ export function demoFetch(path: string, init: { method?: string; body?: unknown 
       const gender = b.gender || null;
       if (gender !== null && !GENDERS.includes(gender)) return err(422, "Choose a gender from the list.");
       const city = String(b.city ?? "").trim().slice(0, 100) || null;
-      store(DKEY(me.id), () => JSON.stringify({ full_name, year_of_birth: year, gender, city } satisfies Details));
+      const emergency_contact_name = String(b.emergency_contact_name ?? "").trim().slice(0, 200) || null;
+      const emergency_contact_phone = b.emergency_contact_phone || null;
+      if (!emergency_contact_name !== !emergency_contact_phone) return err(422, "Give both a name and a number for the emergency contact.");
+      store(DKEY(me.id), () => JSON.stringify({ full_name, year_of_birth: year, gender, city, emergency_contact_name, emergency_contact_phone } satisfies Details));
       return res(200, withProfile(found!));
     }
     case "POST /me/password":

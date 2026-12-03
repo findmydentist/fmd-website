@@ -4,10 +4,11 @@ import { ArrowLeft, ChevronDown, ChevronRight, CreditCard, KeyRound, Pencil, Loc
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
+import { EmergencyFields } from "@/components/app/EmergencyFields";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { OtpStep, PasswordInput, PasswordRules, useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
-import { account, deviceName, fmtPhone, initials, passwordRules, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
+import { account, deviceName, emergencyProblem, fmtPhone, indianMobile, initials, passwordRules, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
 import { authChanged, logout, useRequireMe } from "@/lib/me";
 import { ACCOUNT_TYPES, getAccountType, type AccountType } from "@/sample/onboarding";
 import { Ring } from "../explore/Explore";
@@ -445,21 +446,25 @@ const GENDERS: [NonNullable<ProfileUpdate["gender"]>, string][] = [
   ["undisclosed", "Prefer not to say"],
 ];
 
-/** Name, year of birth, gender and city (PATCH /me). */
+/** Name, year of birth, gender, city and the required emergency contact (PATCH /me). */
 function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onClose: () => void }) {
   const { busy, err, setErr, run } = useRun();
-  const [f, setF] = useState({ name: me.full_name, year: me.year_of_birth ? String(me.year_of_birth) : "", gender: me.gender ?? "", city: me.city ?? "" });
+  const [f, setF] = useState({ name: me.full_name, year: me.year_of_birth ? String(me.year_of_birth) : "", gender: me.gender ?? "", city: me.city ?? "", ecName: me.emergency_contact_name ?? "", ecPhone: (me.emergency_contact_phone ?? "").replace(/^\+91/, "") });
   const set = <K extends keyof typeof f>(k: K, v: string) => setF((p) => ({ ...p, [k]: v }));
   const thisYear = new Date().getFullYear();
   const save = () => {
     const year = f.year.trim() ? Number(f.year) : null;
     if (year !== null && !(Number.isInteger(year) && year >= 1900 && year <= thisYear)) return setErr(`Enter a year between 1900 and ${thisYear}.`);
+    const ec = emergencyProblem(f.ecName, f.ecPhone, me.phone);
+    if (ec) return setErr(ec);
     run(async () => {
       await account.updateProfile({
         full_name: f.name.trim(),
         year_of_birth: year,
         gender: (f.gender || null) as ProfileUpdate["gender"],
         city: f.city.trim() || null,
+        emergency_contact_name: f.ecName.trim(),
+        emergency_contact_phone: indianMobile(f.ecPhone),
       });
       onDone();
     });
@@ -489,6 +494,7 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
         <Field label="City" hint="Optional">
           <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
         </Field>
+        <EmergencyFields name={f.ecName} phone={f.ecPhone} onName={(v) => set("ecName", v)} onPhone={(v) => set("ecPhone", v)} />
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             Cancel

@@ -271,6 +271,7 @@ export function PatientPage() {
               [
                 ["Age · sex", `${p.age} · ${p.sex === "F" ? "Female" : "Male"}`],
                 ["Phone", p.phone],
+                ["Emergency", p.emergency && `${p.emergency.name}, ${p.emergency.phone}`],
                 ["Email", p.email],
                 ["Guardian", p.guardian],
                 ["Language", p.language],

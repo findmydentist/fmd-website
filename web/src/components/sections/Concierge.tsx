@@ -184,7 +184,7 @@ export default function Concierge() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   // name/contactValue stay null until typed, so they fall back to the signed-in account's details
-  const [f, setF] = useState({ name: null as string | null, contactMethod: "phone" as Config["contactMethods"][number], contactValue: null as string | null, need: "", area: "", timing: "This week", notes: "", consent: false });
+  const [f, setF] = useState({ name: null as string | null, contactMethod: "phone" as Config["contactMethods"][number], contactValue: null as string | null, altPhone: "", need: "", area: "", timing: "This week", notes: "", consent: false });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((s) => ({ ...s, [k]: v }));
 
   useEffect(() => {
@@ -419,6 +419,10 @@ export default function Concierge() {
                           </select>
                         </label>
                       </div>
+                      <label className="block">
+                        <span className="mb-1.5 block text-[12px] text-ink-3">Alternate number (optional, only if we can&apos;t reach you)</span>
+                        <input value={f.altPhone} onChange={(e) => set("altPhone", e.target.value)} type="tel" inputMode="tel" autoComplete="off" maxLength={20} placeholder="98765 43210" className={field} />
+                      </label>
                       <label className="flex items-start gap-3 text-[12.5px] leading-relaxed text-ink-2">
                         {/* required: the button stays live and inviting; pressing it without consent, the browser points to this box */}
                         <input type="checkbox" required checked={f.consent} onChange={(e) => set("consent", e.target.checked)} className="mt-1 accent-[var(--edge-gold)]" />

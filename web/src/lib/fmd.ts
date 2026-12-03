@@ -22,6 +22,9 @@ export type User = {
   year_of_birth: number | null;
   gender: string | null;
   city: string | null;
+  /** whom a clinic calls when the patient can't be reached; the backend wants both or neither */
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
   created_at: string;
 };
 
@@ -138,6 +141,8 @@ export type ProfileUpdate = {
   year_of_birth: number | null;
   gender: "female" | "male" | "other" | "undisclosed" | null;
   city: string | null;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
 };
 
 /**
@@ -145,7 +150,7 @@ export type ProfileUpdate = {
  * phone; changing the password and turning two-step off need the current password.
  */
 export const account = {
-  updateProfile: (p: ProfileUpdate) => fmd<Me>("/me", { method: "PATCH", body: p }),
+  updateProfile: (p: Partial<ProfileUpdate> & { full_name: string }) => fmd<Me>("/me", { method: "PATCH", body: p }),
   /** the backend signs every device out afterwards, this one included */
   changePassword: (current_password: string, new_password: string) => fmd<void>("/me/password", { body: { current_password, new_password } }),
   /** a new email, or (with the code from startEmailChange) one replacing a verified email; then a code goes to it */
@@ -220,6 +225,20 @@ const RULES: [RegExp, string][] = [
   [/[^A-Za-z0-9]/, "a special character"],
 ];
 export const passwordRules = (pw: string) => RULES.map(([re, label]) => ({ label, ok: re.test(pw) }));
+
+/** "98765 43210", "+91 98765-43210" or "098765 43210" → "+919876543210"; null when it isn't an Indian mobile number */
+export const indianMobile = (s: string) => {
+  const d = s.replace(/[\s()-]/g, "").replace(/^(\+91|91(?=\d{10}$)|0)/, "");
+  return /^[6-9]\d{9}$/.test(d) ? `+91${d}` : null;
+};
+
+/** What's wrong with an emergency contact, or null. Required wherever a patient's profile is made; `own` is their own number. */
+export function emergencyProblem(name: string, phone: string, own: string): string | null {
+  if (!name.trim()) return "Enter the name of your emergency contact.";
+  const n = indianMobile(phone);
+  if (!n) return "Enter a 10-digit Indian mobile number for your emergency contact.";
+  return n === indianMobile(own) ? "The emergency number must be different from the main mobile number." : null;
+}
 
 /** "+919876543210" → "+91 98765 43210"; other numbers as stored */
 export const fmtPhone = (p: string) => p.replace(/^\+91(\d{5})(\d{5})$/, "+91 $1 $2");

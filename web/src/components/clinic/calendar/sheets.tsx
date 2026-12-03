@@ -78,6 +78,14 @@ export function ApptSheet({ appt, clinicId, base, onClose, onChanged }: { appt: 
           <>
             <dt className="text-ink-3">Phone</dt>
             <dd className="text-ink">{patient.phone}</dd>
+            {patient.emergency && (
+              <>
+                <dt className="text-ink-3">Emergency</dt>
+                <dd className="text-ink">
+                  {patient.emergency.name}, {patient.emergency.phone}
+                </dd>
+              </>
+            )}
           </>
         )}
       </dl>
