@@ -37,6 +37,23 @@ const quietLink = "text-[13px] font-semibold text-[var(--accent)] underline-offs
 const primaryBtn = "inline-flex h-10 items-center rounded-full bg-[var(--button-primary)] px-5 text-[14px] font-semibold text-[var(--button-primary-fg)] transition-[filter,transform] duration-150 hover:brightness-110 active:scale-[0.98]";
 const secondaryBtn = "inline-flex h-10 items-center rounded-full border border-line-strong px-5 text-[14px] font-semibold text-ink transition-colors duration-150 hover:bg-[var(--surface-glass)]";
 
+/** A colour per subject, in a fixed order so a subject keeps its colour everywhere; the name is always shown beside it. */
+const SUBJECT_ORDER = ["Endodontics", "Cariology", "Operative dentistry", "Oral surgery and pharmacology", "Periodontics"];
+const subjectColor = (s: string) => (SUBJECT_ORDER.includes(s) ? `var(--subj-${SUBJECT_ORDER.indexOf(s) + 1})` : "var(--accent)");
+
+/** A score as a ring, the number inside it. */
+function Ring({ value, color }: { value: number; color: string }) {
+  return (
+    <svg width="48" height="48" viewBox="0 0 36 36" className="shrink-0 text-ink" role="img" aria-label={`${value}%`}>
+      <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" strokeWidth="3.2" />
+      {value > 0 && <circle cx="18" cy="18" r="15" fill="none" stroke={color} strokeWidth="3.2" strokeLinecap="round" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - value / 100)} transform="rotate(-90 18 18)" />}
+      <text x="18" y="21" textAnchor="middle" fontSize="9" fontWeight="700" fill="currentColor">
+        {value}
+      </text>
+    </svg>
+  );
+}
+
 /** One-time intro: what Scholar is, and isn't. Quiet, under the greeting, so the student's day still comes first. */
 function Intro({ userId }: { userId: string }) {
   const k = `fmd-demo:scholar-intro:${userId}`;
@@ -283,7 +300,11 @@ export function ScholarHome() {
             title={plan ? `Today's plan · ${plan.day.topics.join(", ")}` : "Today's plan"}
             action={
               plan && planTopic ? (
-                <span className={`shrink-0 text-[12.5px] tabular-nums ${ticks.length === TASKS.length ? "font-semibold text-[var(--accent)]" : "text-ink-4"}`}>
+                <span className={`inline-flex shrink-0 items-center gap-2 text-[12.5px] tabular-nums ${ticks.length === TASKS.length ? "font-semibold text-[var(--accent)]" : "text-ink-4"}`}>
+                  <svg width="18" height="18" viewBox="0 0 36 36" aria-hidden>
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="var(--border)" strokeWidth="6" />
+                    {ticks.length > 0 && <circle cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" strokeWidth="6" strokeDasharray="94.2" strokeDashoffset={94.2 * (1 - ticks.length / TASKS.length)} transform="rotate(-90 18 18)" />}
+                  </svg>
                   {ticks.length === TASKS.length ? "All done today" : `${ticks.length} of ${TASKS.length} done`}
                 </span>
               ) : undefined
@@ -324,7 +345,7 @@ export function ScholarHome() {
             ) : <p className="text-[14px] leading-relaxed text-ink-3">Nothing here yet. Your questions, quizzes, vivas and presentations will appear here.</p>}
           </Section>
 
-          <Section title={`Question of the day · ${qotdTopic.subject}`}>
+          <Section title={<span className="inline-flex items-center gap-2"><i aria-hidden className="size-2 rounded-full" style={{ background: subjectColor(qotdTopic.subject) }} />{`Question of the day · ${qotdTopic.subject}`}</span>}>
             {qotd.q.image && (
               <div className="mb-3">
                 <QuestionImage image={qotd.q.image} />
@@ -418,16 +439,21 @@ export function ScholarHome() {
 
           <Section title="Where you're strong and weak">
             {mastery.length ? (
-              <ul className="grid gap-2.5">
-                {mastery.map((m) => (
-                  <li key={m.topic_id} className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_40px] items-center gap-3 text-[13.5px]">
-                    <span className="truncate text-ink-2">{m.title}</span>
-                    <span className="h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-                      <i className={`block h-full rounded-full ${m.score < 50 ? "bg-[var(--sch-amber)]" : "bg-[var(--accent)]"}`} style={{ width: `${m.score}%` }} />
-                    </span>
-                    <span className="text-right tabular-nums text-ink-3">{m.score}%</span>
-                  </li>
-                ))}
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-4">
+                {mastery.map((m) => {
+                  const subject = topicById(m.topic_id)?.subject ?? "";
+                  return (
+                    <li key={m.topic_id} title={`${m.title}: ${m.score}% (${subject})`}>
+                      <Link href={`/scholar/study/quiz?topic=${m.topic_id}`} className="flex items-center gap-2.5 rounded-xl">
+                        <Ring value={m.score} color={subjectColor(subject)} />
+                        <span className="min-w-0 text-[13px] leading-tight">
+                          <span className="line-clamp-2 text-ink-2">{m.title}</span>
+                          <span className="block truncate text-[12px] text-ink-4">{subject}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
             ) : (
               <p className="text-[14px] leading-relaxed text-ink-3">Finish a quiz or rate yourself after a viva, and your strong and weak topics show here.</p>

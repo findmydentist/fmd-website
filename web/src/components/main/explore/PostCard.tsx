@@ -52,7 +52,8 @@ function SlideFace({ s, cover, first }: { s: Slide; cover?: string; first: boole
 }
 
 /** Swipeable media: photos, a slides post, or a clip. Scroll-snap does the swiping; arrows and dots follow it. */
-function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
+function Media({ p, onDouble, first }: { p: FeedItem; onDouble: () => void; first: boolean }) {
+  const [near, setNear] = useState(false); // the clip and its picture load only once the post is close
   const track = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [i, setI] = useState(0);
@@ -64,8 +65,10 @@ function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
     const v = video.current;
     if (!v) return;
     const io = new IntersectionObserver(([e]) => (e!.isIntersecting ? v.play().catch(() => undefined) : v.pause()), { threshold: 0.6 });
+    const close = new IntersectionObserver(([e]) => e!.isIntersecting && (setNear(true), close.disconnect()), { rootMargin: "600px 0px" });
     io.observe(v);
-    return () => io.disconnect();
+    close.observe(v);
+    return () => (io.disconnect(), close.disconnect());
   }, []);
 
   const tall = p.kind === "video" && p.media[0]?.kind !== "video";
@@ -74,7 +77,7 @@ function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
   return (
     <div className={`post-media relative ${ratio} lg:aspect-auto select-none overflow-hidden bg-[var(--background-secondary)]`} onDoubleClick={onDouble}>
       {p.kind === "video" && p.media[0]?.kind === "video" ? (
-        <video ref={video} muted loop playsInline controls preload="metadata" poster={p.media[0].poster} className="size-full bg-black object-contain" aria-label={p.media[0].alt}>
+        <video ref={video} muted loop playsInline controls preload={near ? "metadata" : "none"} poster={near ? p.media[0].poster : undefined} className="size-full bg-black object-contain" aria-label={p.media[0].alt}>
           <source src={p.media[0].src} type="video/mp4" />
           {p.media[0].src === FMD_FILM.src && <track kind="captions" srcLang="en" label="English" src={captionsUrl(FMD_FILM_CAPTIONS)} default />}
           {p.media[0].captions && <track kind="captions" srcLang="en" label="English" src={p.media[0].captions} default />}
@@ -95,7 +98,7 @@ function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
                 <div key={m.key + n} className={`relative size-full shrink-0 snap-center`} aria-roledescription="slide" aria-label={`${n + 1} of ${pages}`}>
                   {/* laptops: the whole photo fits the screen, over a soft blur of itself */}
                   <Image src={m.src} alt="" aria-hidden fill sizes="80px" className="hidden scale-125 object-cover opacity-60 blur-2xl lg:block" />
-                  <Image src={m.src} alt={m.alt} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover lg:object-contain" priority={false} />
+                  <Image src={m.src} alt={m.alt} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover lg:object-contain" priority={first && n === 0} />
                 </div>
               ))}
         </div>
@@ -154,7 +157,7 @@ function Poll({ p, viewer, onChange, act }: { p: FeedItem; viewer: Viewer | null
 
 /* ---------------- the card ---------------- */
 
-export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: FeedItem; viewer: Viewer | null; onChange: () => void; full?: boolean; onTalk?: () => void }) {
+export function PostCard({ p, viewer, onChange, full = false, first = false, onTalk }: { first?: boolean; p: FeedItem; viewer: Viewer | null; onChange: () => void; full?: boolean; onTalk?: () => void }) {
   const router = useRouter();
   const [more, setMore] = useState(full);
   const [menu, setMenu] = useState(false);
@@ -248,7 +251,7 @@ export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: Fee
         <Poll p={p} viewer={viewer} onChange={onChange} act={act} />
       ) : (
         <div className="relative">
-          <Media p={p} onDouble={doubleTap} />
+          <Media p={p} onDouble={doubleTap} first={first} />
           {pop > 0 && (
             <span key={pop} aria-hidden className="fmd-appreciate-pop pointer-events-none absolute inset-0 grid place-items-center text-white" onAnimationEnd={() => setPop(0)}>
               <Appreciate size={104} filled className="drop-shadow-[0_8px_24px_rgb(0_0_0/0.3)]" />

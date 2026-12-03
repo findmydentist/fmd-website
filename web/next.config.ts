@@ -21,6 +21,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const forever = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
     return [
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       { source: "/:path*.glb", headers: forever },
       { source: "/models/:path*", headers: forever },
       { source: "/img/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },

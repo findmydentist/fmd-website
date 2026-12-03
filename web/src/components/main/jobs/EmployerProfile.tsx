@@ -5,6 +5,7 @@ import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/app/kit";
+import { Cover } from "@/components/main/CoverPhoto";
 import { Verified } from "@/components/main/explore/icons";
 import { CREATORS } from "@/sample/creators";
 import { employerById, employerJobs, type Job } from "@/sample/jobs";
@@ -38,11 +39,9 @@ export function EmployerProfile() {
         ← FMD Jobs
       </Link>
       <header className="card overflow-hidden">
-        {photos[0] && (
-          <span className="relative block h-44 sm:h-60">
-            <Image src={photos[0].src} alt={photos[0].alt} fill priority sizes="(min-width: 1280px) 1240px, 100vw" className="object-cover" />
-          </span>
-        )}
+        <span className="relative block h-44 sm:h-60">
+          {photos[0] ? <Image src={photos[0].src} alt={photos[0].alt} fill priority sizes="(min-width: 1280px) 1240px, 100vw" className="object-cover" /> : <Cover who={e.id} />}
+        </span>
         <div className="flex flex-wrap items-center gap-5 p-6 sm:p-8">
           <EmployerLogo e={e} size={76} />
           <div className="min-w-0 flex-1 basis-[240px]">

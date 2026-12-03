@@ -6,9 +6,14 @@ import { useId, useState, type ReactNode } from "react";
 
 /**
  * The wide picture behind a profile's photo, as on Facebook and LinkedIn. `src` is a picture's URL (a dentist's, or
- * your own as a data URL); without one, a quiet default. Fills its parent, which sets the height.
+ * your own as a data URL); without one, a default picture under an FMD-blue wash. Fills its parent, which sets the height.
  */
-export function Cover({ src, children }: { src?: string | null; children?: ReactNode }) {
+// plain dental pictures (no faces), so nobody's default looks like a photo of them
+const DEFAULTS = ["/media/clinics/lab-desk.webp", "/media/feed/toothbrush.webp"];
+/** The same person always gets the same default. */
+const defaultCover = (who: string) => DEFAULTS[[...who].reduce((n, ch) => n + ch.charCodeAt(0), 0) % DEFAULTS.length];
+
+export function Cover({ src, who = "", children }: { src?: string | null; who?: string; children?: ReactNode }) {
   return (
     <div className="relative size-full overflow-hidden">
       {src ? (
@@ -19,7 +24,10 @@ export function Cover({ src, children }: { src?: string | null; children?: React
           <Image src={src} alt="" fill sizes="(min-width: 1128px) 1128px, 100vw" className="object-cover" priority />
         )
       ) : (
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_140%_at_15%_0%,rgb(56_189_248/0.22),transparent_60%),radial-gradient(90%_120%_at_100%_100%,rgb(56_189_248/0.14),transparent_60%)]" />
+        <>
+          <Image src={defaultCover(who)} alt="" fill sizes="(min-width: 1128px) 1128px, 100vw" className="object-cover" priority />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(105deg,rgb(10_27_80/0.72),rgb(22_71_189/0.3)_60%,rgb(22_71_189/0.12))]" />
+        </>
       )}
       {children}
     </div>

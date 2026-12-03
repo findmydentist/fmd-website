@@ -125,8 +125,8 @@ export function ExplorePage({ first, rings }: { first: FeedItem[]; rings: StoryR
         ) : (
           // not clickable until the visitor is known, or a tap would send a signed-in person to log in
           <div className="grid gap-6" inert={!ready}>
-            {items.map((p) => (
-              <PostCard key={p.id} p={p} viewer={viewer ?? null} onChange={load} />
+            {items.map((p, n) => (
+              <PostCard key={p.id} first={n === 0} p={p} viewer={viewer ?? null} onChange={load} />
             ))}
           </div>
         )}

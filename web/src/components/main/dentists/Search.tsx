@@ -219,7 +219,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
       {/* both open on the tap itself; until the dentist's details are in, they show a skeleton */}
       <DentistPreview open={!!preview} p={preview && shown?.id === preview ? shown : null} last={shown} onClose={() => setPreview(null)} />
       <DentistSheet open={!!preview} p={preview && shown?.id === preview ? shown : null} last={shown} onClose={() => setPreview(null)} />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="jewel-light jewel grid grid-cols-[minmax(0,1fr)] gap-4">
         <div>
           <h1 className="text-[26px] font-semibold text-ink sm:text-[30px]">Find a dentist</h1>
           <p className="mt-1 text-[14.5px] text-ink-3">Search by problem, treatment, dentist or clinic. Suggestions are based on what you search for; they are not a diagnosis.</p>
@@ -229,7 +229,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
         <form
           onSubmit={submit}
           role="search"
-          className="relative flex flex-col rounded-2xl border border-line bg-[var(--surface-elevated)] shadow-[0_6px_28px_var(--shadow)] sm:h-14 sm:flex-row sm:items-center"
+          className="jewel-white relative flex flex-col rounded-2xl border border-line bg-[var(--surface-elevated)] shadow-[0_6px_28px_var(--shadow)] sm:h-14 sm:flex-row sm:items-center"
         >
           <div
             className="relative flex h-14 items-center gap-2 border-b border-line px-4 sm:h-full sm:w-[36%] sm:border-b-0 sm:border-r"

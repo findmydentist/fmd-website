@@ -42,6 +42,7 @@ export function HybridLayout({ v }: { v: AccountView }) {
       <HybridHeader
         trust={trust}
         cover={v.cover}
+        who={me.id}
         coverEdit={<CoverEdit has={!!v.cover} onPick={v.pickCover} onRemove={v.dropCover} />}
         photo={<span className="grid size-[112px] place-items-center rounded-full bg-[linear-gradient(145deg,#0a1b50,#1647bd_60%,#6f9bff)] text-[36px] font-semibold text-white sm:size-[144px] sm:text-[44px]">{initials(me.full_name)}</span>}
         title={<h2 className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">{me.full_name}</h2>}

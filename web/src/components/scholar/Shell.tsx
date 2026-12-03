@@ -99,8 +99,8 @@ export function ScholarShell({ children }: { children: ReactNode }) {
     getScholarAccess(userId).then(async (x) => {
       // the demo student (Rhea Kapoor) is a paid student from the start: no checkout or ID upload to click through
       if (demoStudent && !canCreate(x) && x.status !== "read_only") {
-        await demoMakeStudent(userId);
-        setTimeout(() => setSettled((n) => n + 1), WEBHOOK_MS + 200);
+        await demoMakeStudent(userId, Date.now() - WEBHOOK_MS - 200); // dated back, so the demo payment has already settled
+        setSettled((n) => n + 1);
         return;
       }
       setAccess(x);

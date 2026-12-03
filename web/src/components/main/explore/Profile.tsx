@@ -12,6 +12,7 @@ import { bookHref, creatorByHandle, creatorById, type Creator } from "@/sample/c
 import { MessagesOff, openThread, partyOf } from "@/sample/messages";
 import { getSaved } from "@/sample/saved";
 import { storyById, storyRail, type StoryRing } from "@/sample/stories";
+import { Cover } from "../CoverPhoto";
 import { ExploreNav } from "./ExploreNav";
 import { Appreciate, Clips, Keep, Talk, Verified } from "./icons";
 import { MomentViewer } from "./Moments";
@@ -93,7 +94,10 @@ function CreatorProfile({ c, viewer }: { c: Creator; viewer: Viewer | null }) {
 
   return (
     <div className="grid gap-6">
-      <section className="card grid gap-5 p-5 sm:p-7">
+      <section className="card grid gap-5 overflow-hidden p-5 sm:p-7">
+        <div className="-mx-5 -mt-5 h-28 sm:-mx-7 sm:-mt-7 sm:h-44">
+          <Cover who={c.id} />
+        </div>
         <div className="flex flex-wrap items-center gap-5 sm:gap-7">
           {ring ? (
             <button type="button" onClick={() => setViewing(ring)} aria-label={`${c.name}'s moments`}>

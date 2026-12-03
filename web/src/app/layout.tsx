@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import CursorFx from "@/components/CursorFx";
 import { PageTransition } from "@/components/PageTransition";
+import ServiceWorker from "@/components/ServiceWorker";
 import { SITE } from "@/lib/site";
 import { noFlashScript } from "@/lib/themes";
 import { LIVE_HOSTS } from "@/toggle";
@@ -113,6 +114,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh">
         <PageTransition>{children}</PageTransition>
         <CursorFx />
+        <ServiceWorker />
       </body>
     </html>
   );

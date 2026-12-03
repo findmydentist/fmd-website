@@ -47,6 +47,7 @@ function TrustRing({ trust, children }: { trust: Trust; children: ReactNode }) {
 export function HybridHeader({
   photo,
   cover,
+  who,
   coverEdit,
   trust,
   title,
@@ -62,6 +63,8 @@ export function HybridHeader({
   photo: ReactNode;
   /** the wide picture behind the photo (none: a quiet default), and on your own profile its change controls */
   cover?: string | null;
+  /** picks which default cover they get, so it stays the same */
+  who?: string;
   coverEdit?: ReactNode;
   trust: Trust;
   title: ReactNode;
@@ -80,7 +83,7 @@ export function HybridHeader({
       <header className="-mx-4 overflow-hidden bg-[var(--surface)] sm:mx-0 sm:rounded-2xl sm:border sm:border-line">
         {/* the cover: their picture, or a quiet default; 4 : 1 like LinkedIn's on wide screens */}
         <div className="relative h-[128px] sm:h-[220px]">
-          <Cover src={cover}>{coverEdit}</Cover>
+          <Cover src={cover} who={who}>{coverEdit}</Cover>
         </div>
         <div className="px-4 pb-5 sm:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">

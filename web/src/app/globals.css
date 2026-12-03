@@ -1868,7 +1868,8 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
 /* ---------------- Light look: "daylight" (Dec 2026) ----------------
    White cards float on a page lit by sapphire and ice; depth comes from blue-tinted shadow, never from drawn outlines.
    One deep sapphire panel per app (.jewel) carries the dark look's richness into the light one. */
-:root { --side-panel: rgb(0 0 0 / 0.2); }
+:root { --side-panel: rgb(0 0 0 / 0.2); --subj-1: #5b8cff; --subj-2: #d08a2e; --subj-3: #22a584; --subj-4: #c06be0; --subj-5: #e5637a; }
+:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) { --subj-1: #1e4fd6; --subj-2: #b45309; --subj-3: #0f8a6c; --subj-4: #a21caf; --subj-5: #c2334d; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) { --side-panel: #f2f6fe; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) body { background: transparent; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) body::before {
@@ -1950,6 +1951,23 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
   }
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) header.jewel { border-radius: 26px; padding: 28px; }
 
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel-light { border-radius: 26px; padding: clamp(18px, 2.4vw, 28px); }
+  /* a white control on the sapphire panel: the page's own colours again */
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel .jewel-white {
+    --surface-elevated: #ffffff;
+    --surface-glass: #f2f6fe;
+    --border: rgb(16 42 110 / 0.1);
+    --text-primary: #0f1b3d;
+    --text-secondary: #33415f;
+    --text-muted: #55627f;
+    --text-faint: #5f6b86;
+    --accent: #1e4fd6;
+    --button-primary: #1e4fd6;
+    --button-primary-fg: #ffffff;
+    border-color: transparent;
+    color: var(--text-primary);
+  }
+
   /* Apple-style glass for small floating panels (notifications) */
   .glossy {
     border-radius: 26px;
@@ -1996,5 +2014,7 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
    and short feedback stay. */
 html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { backdrop-filter: none !important; }
 html[data-lite] :is(.mascot-float, .fmd-slow-pan > img, .edge-panel, .fmd-glass-pane)  { animation: none !important; }
+/* anything that loops plays once, except what says "loading" */
+html[data-lite] :not(.fmd-sk, .animate-spin, .animate-pulse), html[data-lite] :not(.fmd-sk, .animate-spin, .animate-pulse)::before, html[data-lite] :not(.fmd-sk)::after { animation-iteration-count: 1 !important; }
 html[data-lite]::view-transition-group(*), html[data-lite]::view-transition-old(*), html[data-lite]::view-transition-new(*) { animation-duration: 1ms !important; }
 html[data-lite] .glossy { background: var(--surface) !important; }
