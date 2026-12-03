@@ -1,11 +1,12 @@
 "use client";
 
-import { BadgeCheck, Bookmark, Briefcase, Building2, Check, ChevronRight, GraduationCap, HeartPulse, LayoutGrid, Mail, MapPin, Smartphone, SquarePlay, Stethoscope, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Briefcase, Building2, Check, ChevronRight, GraduationCap, HeartPulse, LayoutGrid, Siren, Mail, MapPin, Smartphone, SquarePlay, Stethoscope, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Tag } from "@/components/app/kit";
 import { fmtPhone, initials, type Me } from "@/lib/fmd";
 import type { AccountType } from "@/sample/onboarding";
 import type { FeedItem } from "@/sample/content";
+import { Keep } from "../../explore/icons";
 import type { Story } from "../../explore/Stories";
 import { PostGrid } from "../../PostGrid";
 import { STATUS, VerifyStatus } from "../Dentist";
@@ -15,7 +16,7 @@ import type { AccountView } from "./useAccountProfile";
 
 /** cards and buttons (the Intro and Following cards) */
 export const fbCard = "rounded-xl border border-line bg-[var(--surface)] p-4";
-export const fbGrey = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white/[0.1] px-3 text-[14.5px] font-semibold text-ink hover:bg-white/[0.15]";
+export const fbGrey = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-ink/[0.1] px-3 text-[14.5px] font-semibold text-ink hover:bg-ink/[0.15]";
 export const fbBlue = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-[#1877f2] px-3 text-[14.5px] font-semibold text-white hover:bg-[#166fe5]";
 
 /** Demo highlights: little saved stories from a patient's dental year, opened in the story viewer. */
@@ -104,10 +105,10 @@ export function SavedPanel({ posts }: { posts: FeedItem[] | null }) {
   return (
     <div className="grid justify-items-center gap-3 py-12 text-center">
       <span className="grid size-16 place-items-center rounded-3xl bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
-        <Bookmark className="size-7" strokeWidth={1.5} />
+        <Keep className="size-7" strokeWidth={1.5} />
       </span>
       <p className="text-[20px] font-semibold text-ink">Save posts</p>
-      <p className="text-[14px] text-ink-3">Tap the bookmark on a post in Explore to keep it here. Only you can see what you save.</p>
+      <p className="text-[14px] text-ink-3">Tap Save (the tooth) on a post in Explore to keep it here. Only you can see what you save.</p>
       <Link href="/explore" className="text-[14px] font-medium text-[var(--accent)] hover:underline">
         Go to Explore
       </Link>
@@ -141,6 +142,19 @@ export function Intro({ v }: { v: AccountView }) {
         )}
         <li className="flex items-center gap-3">
           <Smartphone className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> {fmtPhone(me.phone)}
+        </li>
+        <li className="flex items-center gap-3">
+          <Siren className="size-5 shrink-0 text-[var(--tone-bad)]" strokeWidth={1.75} />
+          {me.emergency_contact_phone ? (
+            <span>
+              Emergency: <b className="font-semibold text-ink">{fmtPhone(me.emergency_contact_phone)}</b>
+              {me.emergency_contact_name && ` (${me.emergency_contact_name})`}
+            </span>
+          ) : (
+            <Link href="/account/settings" className="font-semibold text-[var(--accent)] hover:underline">
+              Add an emergency number
+            </Link>
+          )}
         </li>
         {me.email && (
           <li className="flex items-center gap-3 break-all">
@@ -178,7 +192,7 @@ export function FollowingCard({ v }: { v: AccountView }) {
       ) : (
         <p className="text-[14px] text-ink-3">
           Follow dentists from{" "}
-          <Link href="/explore" className="font-semibold text-[#4599ff] hover:underline">
+          <Link href="/explore" className="font-semibold text-[var(--accent)] hover:underline">
             Explore
           </Link>{" "}
           to see them here.
@@ -191,11 +205,11 @@ export function FollowingCard({ v }: { v: AccountView }) {
 /* ---------------- the role tags under the name ---------------- */
 
 const ROLE_LOOK: Record<string, { label: string; Icon: LucideIcon; cls: string }> = {
-  owner: { label: "Clinic owner", Icon: Building2, cls: "border-violet-400/40 bg-violet-500/15 text-violet-200" },
+  owner: { label: "Clinic owner", Icon: Building2, cls: "border-violet-400/40 bg-violet-500/15 text-role-violet" },
   dentist: { label: "Dentist", Icon: Stethoscope, cls: "border-[rgb(var(--accent-rgb)/0.4)] bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--headline-accent)]" },
-  student: { label: "Dental student", Icon: GraduationCap, cls: "border-amber-400/40 bg-amber-500/15 text-amber-200" },
-  company: { label: "Dental company", Icon: Briefcase, cls: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200" },
-  patient: { label: "Patient", Icon: HeartPulse, cls: "border-rose-400/40 bg-rose-500/15 text-rose-200" },
+  student: { label: "Dental student", Icon: GraduationCap, cls: "border-amber-400/40 bg-amber-500/15 text-role-amber" },
+  company: { label: "Dental company", Icon: Briefcase, cls: "border-emerald-400/40 bg-emerald-500/15 text-role-emerald" },
+  patient: { label: "Patient", Icon: HeartPulse, cls: "border-rose-400/40 bg-rose-500/15 text-role-rose" },
 };
 
 /** who this account is, as clear pills: a clinic owner who is also a dentist gets both */
@@ -312,15 +326,15 @@ export function GetVerified({ me, accountType, certificate }: { me: Me; accountT
             </span>
             {status && <Tag tone={STATUS[status].tone}>{STATUS[status].tag}</Tag>}
           </div>
-          <span className="block h-1.5 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Verification steps done">
+          <span className="block h-1.5 overflow-hidden rounded-full bg-ink/[0.08]" role="progressbar" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={done} aria-label="Verification steps done">
             <span className="block h-full rounded-full bg-[var(--accent)] transition-[width] duration-500" style={{ width: `${(done / steps.length) * 100}%` }} />
           </span>
         </div>
         <ol className="grid gap-2 sm:grid-cols-3">
           {steps.map(([label, line, isDone, isNow], i) => (
-            <li key={label} className={`flex gap-3 rounded-xl border p-3 ${isNow ? "border-[rgb(var(--accent-rgb)/0.5)] bg-[rgb(var(--accent-rgb)/0.06)]" : "border-line bg-white/[0.02]"}`}>
+            <li key={label} className={`flex gap-3 rounded-xl border p-3 ${isNow ? "border-[rgb(var(--accent-rgb)/0.5)] bg-[rgb(var(--accent-rgb)/0.06)]" : "border-line bg-ink/[0.02]"}`}>
               <span
-                className={`grid size-7 shrink-0 place-items-center rounded-full text-[12.5px] font-bold ${isDone ? "bg-emerald-500 text-white" : isNow ? "bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white" : "bg-white/[0.08] text-ink-3"}`}
+                className={`grid size-7 shrink-0 place-items-center rounded-full text-[12.5px] font-bold ${isDone ? "bg-emerald-500 text-white" : isNow ? "bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white" : "bg-ink/[0.08] text-ink-3"}`}
               >
                 {isDone ? <Check className="size-4" strokeWidth={3} /> : i + 1}
               </span>

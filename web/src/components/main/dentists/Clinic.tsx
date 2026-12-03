@@ -50,7 +50,7 @@ export function ClinicView() {
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-[26px] font-semibold text-ink sm:text-[30px]">{c.name}</h1>
           <Tag tone="muted">Demo</Tag>
-          <span className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${c.live ? "bg-emerald-500/15 text-emerald-300" : "bg-white/[0.06] text-ink-2"}`}>
+          <span className={`inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold ${c.live ? "bg-emerald-500/15 text-emerald-300" : "bg-ink/[0.06] text-ink-2"}`}>
             <CalendarClock aria-hidden className="size-4" strokeWidth={1.9} />
             {c.live ? "Books online" : "Confirms times by request"}
           </span>

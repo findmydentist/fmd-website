@@ -48,7 +48,7 @@ function Chips({ items }: { items: string[] }) {
   return (
     <ul className="mt-1 flex flex-wrap gap-1.5">
       {items.map((x) => (
-        <li key={x} className="rounded-lg bg-white/[0.06] px-2.5 py-1 text-[14px] text-ink">
+        <li key={x} className="rounded-lg bg-ink/[0.06] px-2.5 py-1 text-[14px] text-ink">
           {x}
         </li>
       ))}
@@ -74,7 +74,7 @@ function LiSection({ id, title, children }: { id: string; title: string; childre
 function Entry({ tile, title, lines, extra }: { tile: ReactNode; title: ReactNode; lines: ReactNode[]; extra?: ReactNode }) {
   return (
     <li className="flex gap-3.5 border-t border-line pt-4 first:border-t-0 first:pt-0">
-      <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-white/[0.07] text-ink-2">{tile}</span>
+      <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-ink/[0.07] text-ink-2">{tile}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[15.5px] font-semibold text-ink">{title}</p>
         {lines.map((l, i) => (
@@ -276,7 +276,7 @@ function Reviews({ dentistId }: { dentistId: string }) {
                   <div key={a} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
                     <dt className="text-[14px] text-ink-2">{ASPECTS[a]}</dt>
                     <dd className="text-[14px] font-medium tabular-nums text-ink">{data.averages[a]?.toFixed(1)} / 5</dd>
-                    <span aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-white/[0.08]">
+                    <span aria-hidden className="col-span-2 h-1.5 overflow-hidden rounded-full bg-ink/[0.08]">
                       <span className="block h-full rounded-full bg-[var(--accent)]" style={{ width: `${((data.averages[a] ?? 0) / 5) * 100}%` }} />
                     </span>
                   </div>
@@ -302,7 +302,7 @@ function Reviews({ dentistId }: { dentistId: string }) {
               <Stars n={r.ratings.overall} />
               {r.comment && <p className="max-w-[68ch] text-[15px] leading-relaxed text-ink-2">{r.comment}</p>}
               {r.response && (
-                <p className="rounded-xl bg-white/[0.04] px-3.5 py-2.5 text-[14px] text-ink-2">
+                <p className="rounded-xl bg-ink/[0.04] px-3.5 py-2.5 text-[14px] text-ink-2">
                   <span className="font-semibold text-ink">The clinic replied: </span>
                   {r.response.text}
                 </p>
@@ -377,7 +377,7 @@ function Book({ v }: { v: DentistView }) {
                       type="button"
                       aria-pressed={on}
                       onClick={() => (setDay(i), setSlot(null))}
-                      className={`relative grid min-w-[104px] shrink-0 gap-0.5 border-r border-line px-4 py-3 text-left transition-colors last:border-r-0 hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                      className={`relative grid min-w-[104px] shrink-0 gap-0.5 border-r border-line px-4 py-3 text-left transition-colors last:border-r-0 hover:bg-ink/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)] ${
                         on ? "bg-[rgb(var(--accent-rgb)/0.15)] after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-[var(--accent)]" : ""
                       }`}
                     >
@@ -499,7 +499,7 @@ function Book({ v }: { v: DentistView }) {
             </li>
           )}
         </ul>
-        <p className="flex gap-2 rounded-xl bg-white/[0.04] px-3 py-2.5 text-[13px] text-ink-3">
+        <p className="flex gap-2 rounded-xl bg-ink/[0.04] px-3 py-2.5 text-[13px] text-ink-3">
           <Info aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
           Fees are typical ranges (demo estimates), not quotes.
         </p>

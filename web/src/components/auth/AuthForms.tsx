@@ -69,7 +69,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
           </div>
           {/* what FMD looks like inside: a dentist as patients see them, and FMD AI */}
           <div aria-hidden className="relative hidden h-[236px] max-w-[540px] [@media(min-height:880px)]:block">
-            <div className="absolute left-0 top-0 w-[290px] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--surface-elevated)_92%,transparent)] p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+            <div className="absolute left-0 top-0 w-[290px] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--surface-elevated)_92%,transparent)] p-3.5 shadow-[0_24px_60px_var(--shadow)]">
               <div className="flex items-center gap-3">
                 <span className="relative size-12 shrink-0 overflow-hidden rounded-xl">
                   <Image src="/dentists-pics/aditi-sharma.jpg" alt="" fill sizes="48px" className="object-cover object-[center_20%]" />
@@ -86,11 +86,11 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
                 <span className="rounded-md bg-[rgb(var(--accent-rgb)/0.15)] px-2 py-1 text-[var(--accent)]">Next: today, 4:30 pm</span>
               </div>
             </div>
-            <div className="absolute bottom-0 right-0 w-[280px] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--surface-elevated)_92%,transparent)] p-3.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+            <div className="absolute bottom-0 right-0 w-[280px] rounded-2xl border border-white/10 bg-[color-mix(in_srgb,var(--surface-elevated)_92%,transparent)] p-3.5 shadow-[0_24px_60px_var(--shadow)]">
               <p className="flex items-center gap-2 text-[12.5px] font-semibold text-[var(--accent)]">
                 <Image src="/img/hero/mascot-512.webp" alt="" width={24} height={24} className="size-6" /> FMD AI
               </p>
-              <p className="mt-2 rounded-xl rounded-tl-sm bg-white/[0.06] px-3 py-2 text-[12.5px] leading-snug text-ink-2">
+              <p className="mt-2 rounded-xl rounded-tl-sm bg-ink/[0.06] px-3 py-2 text-[12.5px] leading-snug text-ink-2">
                 Sensitive teeth? Here&apos;s what often causes it, what helps at home, and when it&apos;s worth seeing a dentist.
               </p>
             </div>
@@ -105,7 +105,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
             <Link href="/" aria-label="FindMyDentist home" className="lg:invisible">
               <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} priority className="h-9 w-auto" />
             </Link>
-            <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] text-ink-3 hover:bg-white/[0.05] hover:text-ink">
+            <Link href="/" className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] text-ink-3 hover:bg-ink/[0.05] hover:text-ink">
               <ArrowLeft className="size-4" strokeWidth={1.75} /> Back to home
             </Link>
           </div>
@@ -135,7 +135,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
     );
   return (
     <div className="app-glow relative grid min-h-dvh place-items-center px-4 py-10">
-      <Link href="/" className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] text-ink-3 hover:bg-white/[0.05] hover:text-ink sm:left-6 sm:top-6">
+      <Link href="/" className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] text-ink-3 hover:bg-ink/[0.05] hover:text-ink sm:left-6 sm:top-6">
         <ArrowLeft className="size-4" strokeWidth={1.75} /> Home
       </Link>
       <div className={`grid w-full items-center gap-12 ${wide ? "max-w-[640px]" : "max-w-[440px]"}`}>
@@ -143,7 +143,7 @@ export function AuthCard({ title, text, children, footer, wide = false, brand = 
           <Link href="/" aria-label="FindMyDentist home" className="mx-auto mb-6 block w-fit">
             <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} priority className="h-11 w-auto" />
           </Link>
-          <Panel className="p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)] sm:p-8">
+          <Panel className="p-6 shadow-[0_20px_60px_var(--shadow)] sm:p-8">
             <h1 className="text-[24px] font-semibold tracking-[-0.01em] text-ink">{title}</h1>
             {text && <p className="mt-1.5 text-[14.5px] text-ink-3">{text}</p>}
             <div className="mt-6">{children}</div>
@@ -309,7 +309,7 @@ export function PasswordInput({ value, onChange, autoComplete, required = true }
 export function PasswordRules({ password }: { password: string }) {
   return (
     <Collapse open={!!password} gap="">
-    <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-xl bg-white/[0.03] p-3 text-[12.5px]" aria-label="Password needs">
+    <ul className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1.5 rounded-xl bg-ink/[0.03] p-3 text-[12.5px]" aria-label="Password needs">
       {passwordRules(password).map((r) => (
         <li key={r.label} className={`flex items-center gap-1.5 ${r.ok ? "text-[var(--tone-ok)]" : "text-ink-3"}`}>
           {r.ok ? <Check className="size-3.5 shrink-0" strokeWidth={2} /> : <X className="size-3.5 shrink-0" strokeWidth={2} />}
@@ -384,7 +384,7 @@ export function OtpStep({
               key={i}
               aria-hidden
               className={`grid h-14 place-items-center rounded-xl border text-[22px] font-semibold text-ink transition-colors ${
-                i === code.length && code.length < 6 ? "border-[var(--accent)] bg-[var(--accent-soft)]" : code[i] ? "border-line-strong bg-white/[0.06]" : "border-line bg-[var(--surface-glass)]"
+                i === code.length && code.length < 6 ? "border-[var(--accent)] bg-[var(--accent-soft)]" : code[i] ? "border-line-strong bg-ink/[0.06]" : "border-line bg-[var(--surface-glass)]"
               }`}
             >
               {code[i] ?? ""}
@@ -562,10 +562,10 @@ export function LoginForm() {
             <Step id="form" dir={dir}>
               <div className="grid gap-5">
                 {/* how to log in: a code by text, or a password; the highlight slides between them */}
-                <div role="tablist" aria-label="How to log in" className="relative grid grid-cols-2 rounded-xl border border-line bg-white/[0.03] p-1">
+                <div role="tablist" aria-label="How to log in" className="relative grid grid-cols-2 rounded-xl border border-line bg-ink/[0.03] p-1">
                   <span
                     aria-hidden
-                    className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-[var(--surface-elevated)] shadow-[0_2px_10px_rgba(0,0,0,0.35)] ring-1 ring-white/10 transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${pw ? "translate-x-full" : ""}`}
+                    className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-[var(--surface-elevated)] shadow-[0_2px_10px_var(--shadow)] ring-1 ring-white/10 transition-transform duration-[380ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${pw ? "translate-x-full" : ""}`}
                   />
                   {(["otp", "password"] as const).map((m) => (
                     <button
@@ -712,7 +712,7 @@ export function RegisterForm() {
             const on = (step === "form" ? 0 : 1) >= i;
             return (
               <li key={label} className="grid gap-1.5">
-                <span className="relative h-1 overflow-hidden rounded-full bg-white/[0.1]">
+                <span className="relative h-1 overflow-hidden rounded-full bg-ink/[0.1]">
                   <span className={`absolute inset-0 origin-left rounded-full bg-[var(--accent)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "scale-x-100" : "scale-x-0"}`} />
                 </span>
                 <span className={on ? "text-ink" : "text-ink-3"}>
@@ -769,7 +769,7 @@ export function RegisterForm() {
                 </p>
               )}
             </div>
-            <fieldset className="grid gap-1 rounded-xl bg-white/[0.03] p-2 text-[14px] text-ink-2">
+            <fieldset className="grid gap-1 rounded-xl bg-ink/[0.03] p-2 text-[14px] text-ink-2">
               <legend className="sr-only">Agreements</legend>
               <Check2 checked={f.adult} onChange={(v) => set("adult", v)}>
                 I am 18 or older.
@@ -833,7 +833,7 @@ export function RegisterForm() {
 
 function Check2({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-white/[0.04]">
+    <label className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2 hover:bg-ink/[0.04]">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-[var(--accent)]" />
       <span>{children}</span>
     </label>

@@ -30,7 +30,7 @@ export const short = (x: string) => x.split(/\s+/).map((w) => w[0]).slice(0, 2).
 
 /** cards and buttons */
 export const fbCard = "rounded-xl border border-line bg-[var(--surface)] p-4";
-export const fbGrey = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white/[0.1] px-3 text-[14.5px] font-semibold text-ink hover:bg-white/[0.15]";
+export const fbGrey = "inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-ink/[0.1] px-3 text-[14.5px] font-semibold text-ink hover:bg-ink/[0.15]";
 
 /* ---------------- by the name and under it ---------------- */
 
@@ -126,7 +126,7 @@ export function Treatments({ v }: { v: DentistView }) {
     <section className={`grid gap-3 ${fbCard}`}>
       <div className="flex items-center justify-between">
         <h2 className="text-[20px] font-bold text-ink">Treatments</h2>
-        <button type="button" onClick={() => pickTab("book")} className="rounded-md px-2 py-1 text-[15px] text-[#4599ff] hover:bg-white/[0.06]">
+        <button type="button" onClick={() => pickTab("book")} className="rounded-md px-2 py-1 text-[15px] text-[#4599ff] hover:bg-ink/[0.06]">
           See fees
         </button>
       </div>

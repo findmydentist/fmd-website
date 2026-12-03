@@ -65,7 +65,7 @@ export function Home() {
   if (!home || key !== want) return <Loading />;
 
   return (
-    <div className="gold-home flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <Reveal y={12}>
         <AiBriefing home={home} user={user} clinicId={clinic.id} onTask={putTask} />
       </Reveal>

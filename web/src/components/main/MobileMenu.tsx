@@ -2,7 +2,6 @@
 
 import {
   Bell,
-  Bookmark,
   Briefcase,
   CircleHelp,
   Compass,
@@ -16,20 +15,21 @@ import {
   Sparkles,
   UserRound,
   X,
-  type LucideIcon,
   Building2,
   GraduationCap,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { fmtPhone, initials } from "@/lib/fmd";
 import { logout, useMe } from "@/lib/me";
 import { useDemoUser } from "@/lib/useDemoUser";
+import { Keep } from "./explore/icons";
 import { workspacesOf } from "@/lib/workspaces";
 
-type Entry = [href: string, label: string, Icon: LucideIcon];
+type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
+type Entry = [href: string, label: string, Icon: Icon];
 const GO: Entry[] = [
   ["/", "Home", House],
   ["/assistant", "Ask FMD AI", Sparkles],
@@ -41,7 +41,7 @@ const GO: Entry[] = [
 const YOU: Entry[] = [
   ["/account", "Your profile", UserRound],
   ["/notifications", "Notifications", Bell],
-  ["/saved", "Saved", Bookmark],
+  ["/saved", "Saved", Keep],
   ["/concierge/enquiries", "FMD Edge requests", Sparkles],
   ["/account/settings", "Settings", Settings],
   ["/help", "Help", CircleHelp],
@@ -101,13 +101,13 @@ export function MobileMenu({
       setErr("Couldn't log out. Check your connection and try again.");
     }
   };
-  const item = (href: string, label: string, Icon: LucideIcon) => (
+  const item = (href: string, label: string, Icon: Icon) => (
     <Link
       key={href}
       href={href}
       onClick={close}
       aria-current={on(href) ? "page" : undefined}
-      className={`flex items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] transition-colors ${on(href) ? "bg-sky-500/15 font-semibold text-sky-300" : "text-ink-2 hover:bg-white/[0.06] hover:text-ink"}`}
+      className={`flex items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] transition-colors ${on(href) ? "bg-[var(--accent-soft)] font-semibold text-[var(--headline-accent)]" : "text-ink-2 hover:bg-ink/[0.06] hover:text-ink"}`}
     >
       <Icon className="size-5" strokeWidth={1.75} /> {label}
     </Link>
@@ -120,7 +120,7 @@ export function MobileMenu({
         onClick={() => setOpen(true)}
         aria-label="Menu"
         aria-expanded={open}
-        className="grid size-11 place-items-center rounded-full border border-line bg-[var(--surface-glass)] text-ink hover:bg-white/[0.08]"
+        className="grid size-11 place-items-center rounded-full border border-line bg-[var(--surface-glass)] text-ink hover:bg-ink/[0.08]"
       >
         <Menu className="size-5" strokeWidth={1.75} />
       </button>
@@ -137,8 +137,8 @@ export function MobileMenu({
         />
         <nav
           aria-label="Menu"
-          className={`fixed inset-y-0 right-0 z-[71] flex w-[86%] max-w-[340px] flex-col border-l border-line bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] shadow-[-20px_0_60px_rgba(0,0,0,0.5)] transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-            open ? "translate-x-0" : "translate-x-full"
+          className={`fixed inset-y-0 right-0 z-[71] flex w-[86%] max-w-[340px] flex-col border-l border-line bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] transition-[translate] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            open ? "translate-x-0 shadow-[-20px_0_60px_var(--shadow)]" : "translate-x-full"
           }`}
         >
           {/* who's signed in */}
@@ -154,7 +154,7 @@ export function MobileMenu({
             ) : (
               <span className="flex-1 text-[17px] font-semibold text-ink">Menu</span>
             )}
-            <button type="button" onClick={close} aria-label="Close menu" className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/[0.06] hover:text-ink">
+            <button type="button" onClick={close} aria-label="Close menu" className="grid size-10 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
               <X className="size-5" strokeWidth={1.75} />
             </button>
           </div>
@@ -165,7 +165,7 @@ export function MobileMenu({
                 <p className="px-3 pb-1.5 pt-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">On this page</p>
                 <div className="mb-4 grid gap-0.5">
                   {sections.map((x) => (
-                    <a key={x.href} href={x.href} onClick={close} className="flex items-center rounded-xl px-3 py-3 text-[15px] text-ink-2 transition-colors hover:bg-white/[0.06] hover:text-ink">
+                    <a key={x.href} href={x.href} onClick={close} className="flex items-center rounded-xl px-3 py-3 text-[15px] text-ink-2 transition-colors hover:bg-ink/[0.06] hover:text-ink">
                       {x.label}
                     </a>
                   ))}
@@ -179,7 +179,7 @@ export function MobileMenu({
                 <p className="px-3 pb-1.5 pt-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-ink-3">Your workspaces</p>
                 <div className="mb-4 grid gap-0.5">
                   {workspacesOf(me, demo).map((w) => (
-                    <Link key={w.href} href={w.href} onClick={close} className="flex items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] text-ink transition-colors hover:bg-white/[0.06]">
+                    <Link key={w.href} href={w.href} onClick={close} className="flex items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] text-ink transition-colors hover:bg-ink/[0.06]">
                       {w.kind === "clinic" ? <Building2 className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /> : <GraduationCap className="size-5 shrink-0 text-[var(--accent)]" strokeWidth={1.75} />}
                       <span className="min-w-0">
                         <span className="block font-medium">{w.title}</span>
@@ -206,7 +206,7 @@ export function MobileMenu({
           <div data-staging className="border-t border-line p-3">
             {err && <p role="alert" className="px-3 pb-2 text-[12.5px] text-ink-2">{err}</p>}
             {me ? (
-              <button type="button" onClick={signOut} className="flex w-full items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] font-medium text-[var(--tone-bad)] hover:bg-white/[0.06]">
+              <button type="button" onClick={signOut} className="flex w-full items-center gap-3.5 rounded-xl px-3 py-3 text-[15px] font-medium text-[var(--tone-bad)] hover:bg-ink/[0.06]">
                 <LogOut className="size-5" strokeWidth={1.75} /> Log out
               </button>
             ) : (

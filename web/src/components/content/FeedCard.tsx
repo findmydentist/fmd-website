@@ -1,6 +1,7 @@
 "use client";
 
-import { Bookmark, Flag, Heart, Info, MessageCircle, UserPlus } from "lucide-react";
+import { Keep } from "@/components/main/explore/icons";
+import { Flag, Heart, Info, MessageCircle, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { REPORT_CATEGORIES } from "@/lib/catalog";
@@ -147,7 +148,7 @@ export function FeedCard({ item, me, onChange }: { item: FeedItem; me: Me | null
           <MessageCircle className="size-4" strokeWidth={1.5} /> {it.comments}
         </Btn>
         <Btn onClick={() => react("save")} pressed={it.saved} label={it.saved ? "Saved" : "Save"}>
-          <Bookmark className="size-4" strokeWidth={1.5} fill={it.saved ? "currentColor" : "none"} />
+          <Keep size={18} filled={it.saved} /> {it.saved ? "Saved" : "Save"}
         </Btn>
         <Btn onClick={() => (signedIn ? setPanel(panel === "report" ? "" : "report") : need())} pressed={panel === "report"} label="Report" className="ml-auto">
           <Flag className="size-4" strokeWidth={1.5} />

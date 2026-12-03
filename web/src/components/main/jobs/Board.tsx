@@ -99,10 +99,12 @@ export function JobsLanding() {
         </h2>
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {FEATURED_EMPLOYERS.map((e) => (
-            <li key={e.id} className="card grid justify-items-center gap-3 px-4 py-6 text-center">
-              <EmployerLogo e={e} size={56} />
-              <span className="text-[13.5px] font-bold leading-tight text-ink">{e.name}</span>
-              <span className="text-[12px] text-ink-3">{e.city}</span>
+            <li key={e.id} className="flex">
+              <Link href={`/jobs/employers/${e.id}`} className="card grid w-full content-start justify-items-center gap-3 px-4 py-6 text-center transition-shadow duration-300 hover:shadow-[var(--shadow-lift)]">
+                <EmployerLogo e={e} size={56} />
+                <span className="text-[13.5px] font-bold leading-tight text-ink">{e.name}</span>
+                <span className="text-[12px] text-ink-3">{e.city}</span>
+              </Link>
             </li>
           ))}
         </ul>

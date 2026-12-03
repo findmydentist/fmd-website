@@ -246,7 +246,7 @@ export function DentistSearch() {
         <form
           onSubmit={submit}
           role="search"
-          className="relative flex flex-col rounded-2xl border border-line bg-[var(--surface-elevated)] shadow-[0_6px_28px_rgba(0,0,0,0.35)] sm:h-14 sm:flex-row sm:items-center"
+          className="relative flex flex-col rounded-2xl border border-line bg-[var(--surface-elevated)] shadow-[0_6px_28px_var(--shadow)] sm:h-14 sm:flex-row sm:items-center"
         >
           <div
             className="relative flex h-14 items-center gap-2 border-b border-line px-4 sm:h-full sm:w-[36%] sm:border-b-0 sm:border-r"
@@ -274,7 +274,7 @@ export function DentistSearch() {
               <ChevronDown className={`size-5 transition-transform ${locOpen ? "rotate-180" : ""}`} strokeWidth={1.75} />
             </button>
             {locOpen && (
-              <ul id="fmd-places" className="fmd-enter absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border border-line bg-[var(--surface-elevated)] py-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.5)]">
+              <ul id="fmd-places" className="fmd-enter absolute inset-x-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-xl border border-line bg-[var(--surface-elevated)] py-1.5 shadow-[0_12px_40px_var(--shadow)]">
                 <li>
                   <button type="button" onClick={locate} disabled={locating} className="flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[var(--surface-glass)]">
                     {locating ? <LoaderCircle className="mt-0.5 size-5 animate-spin text-[var(--accent)]" strokeWidth={1.75} /> : <LocateFixed className="mt-0.5 size-5 text-[var(--accent)]" strokeWidth={1.75} />}
@@ -562,7 +562,7 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
       <div className="flex flex-wrap gap-1.5">
         <VerifiedBadge v={d.verification} />
         {d.sponsored && <SponsoredBadge />}
-        <span className="rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[12px] text-ink-3">Demo</span>
+        <span className="rounded-md bg-ink/[0.08] px-1.5 py-0.5 text-[12px] text-ink-3">Demo</span>
       </div>
       <dl className="grid gap-2.5 text-[13.5px]">
         <div className="flex items-start gap-2.5">
@@ -606,7 +606,7 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
     </div>
 
     <div className="grid shrink-0 grid-cols-2 gap-2 border-t border-line p-3">
-      <Link href={`/dentists/${d.id}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-white/[0.08] text-[13.5px] font-semibold text-ink hover:bg-white/[0.12]">
+      <Link href={`/dentists/${d.id}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-ink/[0.08] text-[13.5px] font-semibold text-ink hover:bg-ink/[0.12]">
         Full profile
       </Link>
       <Link href={`/book/${d.id}`} className="inline-flex h-10 items-center justify-center rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-[13.5px] font-semibold text-white hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)]">
@@ -619,10 +619,10 @@ function PreviewContent({ d, onClose, photo = "aspect-[4/3]" }: { d: ProviderPro
 
 /** The mini profile's shape while the details load: the panel and the sheet open on the tap, never waiting. */
 function PreviewSkeleton({ photo = "aspect-[4/3]", onClose }: { photo?: string; onClose: () => void }) {
-  const bar = "animate-pulse rounded-md bg-white/[0.08]";
+  const bar = "animate-pulse rounded-md bg-ink/[0.08]";
   return (
     <div aria-busy aria-label="Loading the dentist's details" className="flex min-h-0 flex-1 flex-col">
-      <div className={`relative ${photo} shrink-0 animate-pulse bg-white/[0.06]`}>
+      <div className={`relative ${photo} shrink-0 animate-pulse bg-ink/[0.06]`}>
         <button type="button" onClick={onClose} aria-label="Close preview" className="absolute right-3 top-3 grid size-9 place-items-center rounded-full bg-black/55 text-white backdrop-blur hover:bg-black/70">
           <X className="size-5" strokeWidth={2} />
         </button>
@@ -661,7 +661,7 @@ function DentistPreview({ open: want, p, last, onClose }: { open: boolean; p: Pr
       aria-label={d ? `${d.name}, preview` : "Dentist preview"}
       aria-hidden={!open}
       inert={!open}
-      className={`fixed right-5 top-[92px] z-30 hidden max-h-[calc(100dvh-110px)] w-[340px] flex-col overflow-hidden rounded-2xl border border-line bg-[var(--surface)] shadow-[0_16px_50px_rgba(0,0,0,0.5)] transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none min-[115rem]:flex ${
+      className={`fixed right-5 top-[92px] z-30 hidden max-h-[calc(100dvh-110px)] w-[340px] flex-col overflow-hidden rounded-2xl border border-line bg-[var(--surface)] shadow-[0_16px_50px_var(--shadow)] transition-[opacity,translate] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none min-[115rem]:flex ${
         open ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-8 opacity-0"
       }`}
     >
@@ -731,7 +731,7 @@ function DentistSheet({ open: want, p, last, onClose }: { open: boolean; p: Prov
           borderRadius: expanded ? 0 : undefined,
           transitionDuration: dragging ? "0ms" : expanded ? "480ms" : undefined,
         }}
-        className="fixed inset-x-0 bottom-0 z-[61] flex flex-col overflow-hidden rounded-t-[28px] border-t border-line-strong bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] shadow-[0_-20px_60px_rgba(0,0,0,0.6)] transition-[translate,height,border-radius] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[translate,height] motion-reduce:transition-none"
+        className="fixed inset-x-0 bottom-0 z-[61] flex flex-col overflow-hidden rounded-t-[28px] border-t border-line-strong bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] shadow-[0_-20px_60px_var(--shadow)] transition-[translate,height,border-radius] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[translate,height] motion-reduce:transition-none"
       >
         {/* the grab handle: drag down to close, up to open the full profile */}
         <div onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="grid shrink-0 cursor-grab touch-none place-items-center py-2.5 active:cursor-grabbing">
@@ -785,7 +785,7 @@ export const DentistCard = memo(function DentistCard({ p, selected = false, onSe
   };
   return (
     <section
-      className={`group relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-3xl p-3 transition-[background-color,box-shadow,translate] duration-300 hover:-translate-y-0.5 hover:bg-[var(--surface-elevated)] hover:shadow-[0_10px_36px_rgba(0,0,0,0.45)] ${
+      className={`group relative grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2.5 rounded-3xl p-3 transition-[background-color,box-shadow,translate] duration-300 hover:-translate-y-0.5 hover:bg-[var(--surface-elevated)] hover:shadow-[0_10px_36px_var(--shadow)] ${
         selected ? "bg-[var(--surface-elevated)] ring-2 ring-[rgb(var(--accent-rgb)/0.7)]" : ""
       }`}
     >

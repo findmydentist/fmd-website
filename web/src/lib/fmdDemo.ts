@@ -17,7 +17,7 @@ const verified = (registration_no: string, specialisation: string): DentistProfi
 });
 
 export const DEMO_ACCOUNTS: Me[] = [
-  { ...base, id: "demo-patient", full_name: "Priya Sharma", phone: "+919000000001", email: "patient@demo.fmd.test" },
+  { ...base, id: "demo-patient", full_name: "Priya Sharma", phone: "+919000000001", email: "patient@demo.fmd.test", emergency_contact_name: "Rahul Sharma", emergency_contact_phone: "+919000000091" },
   { ...base, id: "demo-dentist", full_name: "Dr. Karthik Iyer", phone: "+919000000002", email: "dentist@demo.fmd.test", dentist_profile: verified("KSDC-A-12345", "Endodontics") },
   {
     ...base, id: "demo-owner", full_name: "Dr. Ananya Rao", phone: "+919000000003", email: "owner@demo.fmd.test",

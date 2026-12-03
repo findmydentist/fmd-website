@@ -1,10 +1,11 @@
 "use client";
 
-import { Bookmark, LayoutGrid, Pencil, Settings, SquarePlay, SquarePen, UserRound } from "lucide-react";
+import { LayoutGrid, Pencil, Settings, SquarePlay, SquarePen, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { initials } from "@/lib/fmd";
+import { Keep } from "../../explore/icons";
 import { PostFeed } from "../../explore/Explore";
 import { ConsultAppointments } from "../../jobs/Consult";
 import { CoverEdit } from "../../CoverPhoto";
@@ -18,7 +19,7 @@ import type { AccountView, Grid } from "./useAccountProfile";
 const TABS = [
   ["posts", "Posts", LayoutGrid],
   ["reels", "Videos", SquarePlay],
-  ["saved", "Saved", Bookmark],
+  ["saved", "Saved", Keep],
   ["about", "About", UserRound],
 ] as const;
 type Tab = (typeof TABS)[number][0];
@@ -42,7 +43,7 @@ export function HybridLayout({ v }: { v: AccountView }) {
         trust={trust}
         cover={v.cover}
         coverEdit={<CoverEdit has={!!v.cover} onPick={v.pickCover} onRemove={v.dropCover} />}
-        photo={<span className="grid size-[112px] place-items-center rounded-full bg-[var(--surface-elevated)] text-[36px] font-semibold text-ink sm:size-[144px] sm:text-[44px]">{initials(me.full_name)}</span>}
+        photo={<span className="grid size-[112px] place-items-center rounded-full bg-[linear-gradient(145deg,#0a1b50,#1647bd_60%,#6f9bff)] text-[36px] font-semibold text-white sm:size-[144px] sm:text-[44px]">{initials(me.full_name)}</span>}
         title={<h2 className="text-[28px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[30px]">{me.full_name}</h2>}
         role={<RoleTags me={me} accountType={accountType} />}
         headline={[me.dentist_profile?.specialisation, clinic?.clinic_name, me.city].filter(Boolean).join(", ") || headline} // the role is in its pill above

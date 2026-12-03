@@ -93,7 +93,7 @@ function savedDraft(id: string, resume: string | null): Draft | null {
 /* ---------------- the booking page's pieces ---------------- */
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400";
-const primary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 text-[15.5px] font-semibold text-white transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-white/[0.08] disabled:text-ink-3 ${focus}`;
+const primary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-600 px-6 text-[15.5px] font-semibold text-white transition-colors hover:bg-sky-500 disabled:cursor-not-allowed disabled:bg-ink/[0.08] disabled:text-ink-3 ${focus}`;
 const card = "rounded-2xl border border-line bg-[var(--surface)] p-5 sm:p-6";
 /** a day with this few times left is marked "Few left" */
 const FEW = 4;
@@ -397,7 +397,7 @@ export function BookPage() {
               <p className="font-mono text-[22px] font-semibold tracking-wider text-ink">{done.ref}</p>
             </div>
             {done.status === "confirmed" && (
-              <button type="button" onClick={() => addToCalendar(done)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-white/[0.08] px-4 text-[14.5px] font-semibold text-ink hover:bg-white/[0.13] ${focus}`}>
+              <button type="button" onClick={() => addToCalendar(done)} className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[14.5px] font-semibold text-ink hover:bg-ink/[0.13] ${focus}`}>
                 <CalendarPlus aria-hidden className="size-[18px]" strokeWidth={1.9} /> Add to calendar
               </button>
             )}
@@ -530,7 +530,7 @@ export function BookPage() {
                 }`}
               >
                 <input type="radio" name="type" className="sr-only" checked={on} onChange={() => set({ type: t })} />
-                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${on ? "bg-sky-600 text-white" : "bg-white/[0.06] text-ink-2"}`}>
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${on ? "bg-sky-600 text-white" : "bg-ink/[0.06] text-ink-2"}`}>
                   <I aria-hidden className="size-5" strokeWidth={1.9} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -550,7 +550,7 @@ export function BookPage() {
         <h2 id="who-h" className="text-[18px] font-semibold text-ink">
           Who is it for?
         </h2>
-        <div role="radiogroup" aria-labelledby="who-h" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.05] p-1 sm:w-fit">
+        <div role="radiogroup" aria-labelledby="who-h" className="grid grid-cols-2 gap-1 rounded-2xl bg-ink/[0.05] p-1 sm:w-fit">
           {[false, true].map((other) => {
             const on = f.other === other;
             const I = other ? Users : UserRound;
@@ -591,7 +591,7 @@ export function BookPage() {
 
       {/* the summary bar: what's chosen so far, the fee, and the one way on (above the phone tab bar) */}
       <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-30 px-3 lg:bottom-4">
-        <div className="mx-auto flex max-w-[860px] items-center gap-3 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] p-3 shadow-[0_-8px_30px_rgba(0,0,0,0.45)] backdrop-blur sm:p-4">
+        <div className="mx-auto flex max-w-[860px] items-center gap-3 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] p-3 shadow-[0_-8px_30px_var(--shadow)] backdrop-blur sm:p-4">
           <div className="min-w-0 flex-1 leading-tight" aria-live="polite">
             {picked ? (
               <>

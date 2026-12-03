@@ -209,7 +209,7 @@ export function AssistantPage() {
   const newChat = () => (setConv(null), setErr(null), setLive(null), setListOpen(false));
   const shown = list.filter((c) => c.title.toLowerCase().includes(find.trim().toLowerCase()));
   const disclaimer = `${!userId ? "Not saved: log in to keep chats." : historyOn ? "Saved to your chats. You can delete them any time." : "Not saved: turn on chat history in Privacy and data."} FMD AI never books, messages or pays for you.`;
-  const row = "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[14px] text-ink hover:bg-white/[0.06]";
+  const row = "flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-[14px] text-ink hover:bg-ink/[0.06]";
 
   /* the sidebar, full width: chats, tools, you */
   const side = (
@@ -217,10 +217,10 @@ export function AssistantPage() {
       <div className="flex items-center gap-2 px-2 pb-2 pt-1">
         <Image src="/img/hero/mascot-512.webp" alt="" width={28} height={28} className="size-7" />
         <span className="mr-auto text-[15px] font-semibold text-ink">FMD AI</span>
-        <button type="button" onClick={() => setCollapsed(true)} aria-label="Close sidebar" title="Close sidebar" className="hidden size-9 place-items-center rounded-lg text-ink-3 hover:bg-white/[0.06] hover:text-ink lg:grid">
+        <button type="button" onClick={() => setCollapsed(true)} aria-label="Close sidebar" title="Close sidebar" className="hidden size-9 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink lg:grid">
           <PanelLeftClose className="size-5" strokeWidth={1.75} />
         </button>
-        <button type="button" onClick={() => setListOpen(false)} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-white/[0.06] hover:text-ink lg:hidden">
+        <button type="button" onClick={() => setListOpen(false)} aria-label="Close" className="grid size-9 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink lg:hidden">
           <X className="size-5" strokeWidth={1.75} />
         </button>
       </div>
@@ -228,7 +228,7 @@ export function AssistantPage() {
       <button type="button" onClick={newChat} className={row}>
         <SquarePen className="size-[18px]" strokeWidth={1.75} /> New chat
       </button>
-      <label className={`${row} focus-within:bg-white/[0.06]`}>
+      <label className={`${row} focus-within:bg-ink/[0.06]`}>
         <Search className="size-[18px] shrink-0" strokeWidth={1.75} />
         <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Search chats" aria-label="Search chats" className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none placeholder:text-ink" />
       </label>
@@ -276,7 +276,7 @@ export function AssistantPage() {
                     onClick={() => (setConv(c), setListOpen(false))}
                     aria-current={conv?.id === c.id ? "true" : undefined}
                     title={when(Date.parse(c.updated_at))}
-                    className={`w-full rounded-lg py-2 pl-2.5 pr-10 text-left ${conv?.id === c.id ? "bg-white/[0.09]" : "hover:bg-white/[0.06]"}`}
+                    className={`w-full rounded-lg py-2 pl-2.5 pr-10 text-left ${conv?.id === c.id ? "bg-ink/[0.09]" : "hover:bg-ink/[0.06]"}`}
                   >
                     <span className="block truncate text-[14px] text-ink">{c.title}</span>
                     <span className="block text-[11.5px] text-ink-3">{when(Date.parse(c.updated_at))}</span>
@@ -285,7 +285,7 @@ export function AssistantPage() {
                     type="button"
                     aria-label={`Delete chat: ${c.title}`}
                     onClick={() => remove(c.id)}
-                    className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-ink-3 opacity-100 hover:bg-white/[0.08] hover:text-ink focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                    className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-ink-3 opacity-100 hover:bg-ink/[0.08] hover:text-ink focus-visible:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                   >
                     <Trash2 className="size-4" strokeWidth={1.75} />
                   </button>
@@ -319,20 +319,20 @@ export function AssistantPage() {
   /* the collapsed sidebar: icons only */
   const rail = (
     <div className="flex h-full flex-col items-center gap-1 py-1">
-      <button type="button" onClick={() => setCollapsed(false)} aria-label="Open sidebar" title="Open sidebar" className="grid size-10 place-items-center rounded-lg text-ink-3 hover:bg-white/[0.06] hover:text-ink">
+      <button type="button" onClick={() => setCollapsed(false)} aria-label="Open sidebar" title="Open sidebar" className="grid size-10 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink">
         <PanelLeftOpen className="size-5" strokeWidth={1.75} />
       </button>
-      <button type="button" onClick={newChat} aria-label="New chat" title="New chat" className="grid size-10 place-items-center rounded-lg text-ink hover:bg-white/[0.06]">
+      <button type="button" onClick={newChat} aria-label="New chat" title="New chat" className="grid size-10 place-items-center rounded-lg text-ink hover:bg-ink/[0.06]">
         <SquarePen className="size-5" strokeWidth={1.75} />
       </button>
-      <button type="button" onClick={() => setCollapsed(false)} aria-label="Search chats" title="Search chats" className="grid size-10 place-items-center rounded-lg text-ink hover:bg-white/[0.06]">
+      <button type="button" onClick={() => setCollapsed(false)} aria-label="Search chats" title="Search chats" className="grid size-10 place-items-center rounded-lg text-ink hover:bg-ink/[0.06]">
         <Search className="size-5" strokeWidth={1.75} />
       </button>
       <span className="my-1 h-px w-6 bg-[var(--border)]" />
       {TOOLS.map(([href, label]) => {
         const Icon = TOOL_ICONS[href] ?? Wrench;
         return (
-          <Link key={href} href={href} aria-label={label} title={label} className="grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-white/[0.06] hover:text-ink">
+          <Link key={href} href={href} aria-label={label} title={label} className="grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
             <Icon className="size-5" strokeWidth={1.75} />
           </Link>
         );
@@ -374,16 +374,16 @@ export function AssistantPage() {
       <div className="flex items-end gap-2 sm:gap-3">
       {/* FMD AI's mascot, beside the box (as on the homepage); on a phone's new chat it sits mid-screen instead */}
       {!(phone && !conv && !pending) && <div className="relative h-[92px] w-[68px] shrink-0 translate-y-2 sm:h-32 sm:w-24 sm:translate-y-5">{mascot}</div>}
-      <form onSubmit={submit} className="min-w-0 flex-1 rounded-[28px] border border-line-strong bg-[var(--surface-elevated)] p-2.5 shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition-[border-color,box-shadow] duration-300 focus-within:border-sky-500/50 focus-within:shadow-[0_0_40px_-12px_rgba(56,189,248,0.6)]">
+      <form onSubmit={submit} className="min-w-0 flex-1 rounded-[28px] border border-line-strong bg-[var(--surface-elevated)] p-2.5 shadow-[0_8px_30px_var(--shadow)] transition-[border-color,box-shadow] duration-300 focus-within:border-sky-500/50 focus-within:shadow-[0_0_40px_-12px_rgba(56,189,248,0.6)]">
         {files.length > 0 && (
           <ul className="flex flex-wrap gap-1.5 px-1.5 pb-1.5 pt-0.5">
             {files.map((f, i) => (
-              <li key={i} className="inline-flex items-center gap-2 rounded-xl border border-line bg-white/[0.04] py-1.5 pl-2 pr-1.5 text-[13px] text-ink-2">
+              <li key={i} className="inline-flex items-center gap-2 rounded-xl border border-line bg-ink/[0.04] py-1.5 pl-2 pr-1.5 text-[13px] text-ink-2">
                 <span className="grid size-7 place-items-center rounded-lg bg-sky-600 text-white">
                   <Paperclip className="size-3.5" strokeWidth={2} />
                 </span>
                 <span className="max-w-[180px] truncate">{f.name}</span>
-                <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((x) => x.filter((_, j) => j !== i))} className="grid size-6 place-items-center rounded-full hover:bg-white/[0.08]">
+                <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((x) => x.filter((_, j) => j !== i))} className="grid size-6 place-items-center rounded-full hover:bg-ink/[0.08]">
                   <X className="size-3.5" strokeWidth={2} />
                 </button>
               </li>
@@ -409,15 +409,15 @@ export function AssistantPage() {
           className="block max-h-52 min-h-11 w-full resize-none bg-transparent px-3 py-2.5 text-[14.5px] leading-relaxed sm:text-[16px] text-ink outline-none [field-sizing:content] placeholder:text-ink-3"
         />
         <div className="flex items-center gap-1.5">
-          <label title="Attach a photo or document" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-ink-2 hover:bg-white/[0.06] hover:text-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
+          <label title="Attach a photo or document" className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-line text-ink-2 hover:bg-ink/[0.06] hover:text-ink has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-[var(--accent)]">
             <Plus className="size-5" strokeWidth={1.75} />
             <span className="sr-only">Attach a photo or document</span>
             <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => (attach(e.target.files), (e.target.value = ""))} />
           </label>
-          <button type="button" onClick={suggest} aria-label="Suggest a question" title="Suggest a question" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-white/[0.06] hover:text-ink">
+          <button type="button" onClick={suggest} aria-label="Suggest a question" title="Suggest a question" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
             <Lightbulb className="size-5" strokeWidth={1.5} />
           </button>
-          <label className="relative hidden h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink-2 hover:bg-white/[0.06] hover:text-ink sm:inline-flex">
+          <label className="relative hidden h-9 items-center gap-1.5 rounded-full border border-line px-3 text-[13px] text-ink-2 hover:bg-ink/[0.06] hover:text-ink sm:inline-flex">
             <Globe className="size-4" strokeWidth={1.75} />
             {LANGUAGES.find((l) => l.code === lang)?.label}
             <span className="sr-only">Reply language</span>
@@ -436,7 +436,7 @@ export function AssistantPage() {
               aria-pressed={listening}
               title={listening ? "Stop listening" : "Speak your question"}
               onClick={voice}
-              className={`grid size-9 place-items-center rounded-full hover:bg-white/[0.06] ${listening ? "bg-[color-mix(in_srgb,var(--tone-bad)_18%,transparent)] text-[var(--tone-bad)]" : "text-ink-2 hover:text-ink"}`}
+              className={`grid size-9 place-items-center rounded-full hover:bg-ink/[0.06] ${listening ? "bg-[color-mix(in_srgb,var(--tone-bad)_18%,transparent)] text-[var(--tone-bad)]" : "text-ink-2 hover:text-ink"}`}
             >
               {listening ? <MicOff className="size-5" strokeWidth={1.75} /> : <Mic className="size-5" strokeWidth={1.75} />}
             </button>
@@ -455,7 +455,7 @@ export function AssistantPage() {
   return (
     <div className="-mx-3 -mb-10 -mt-3 flex h-[calc(100dvh-9.25rem-env(safe-area-inset-bottom))] min-h-[460px] sm:h-[calc(100dvh-13.5rem-env(safe-area-inset-bottom))] overflow-hidden bg-transparent sm:bg-[var(--surface)] sm:mx-0 sm:mb-0 sm:mt-0 sm:rounded-2xl sm:border sm:border-line lg:h-[calc(100dvh-8.75rem)]">
       {/* desktop sidebar */}
-      <aside aria-label="Chats and tools" className={`hidden shrink-0 border-r border-line bg-black/20 p-2 transition-[width] duration-300 lg:block ${collapsed ? "w-[60px]" : "w-[272px]"}`}>
+      <aside aria-label="Chats and tools" className={`hidden shrink-0 border-r border-line bg-[var(--side-panel)] p-2 transition-[width] duration-300 lg:block ${collapsed ? "w-[60px]" : "w-[272px]"}`}>
         {collapsed ? rail : side}
       </aside>
 
@@ -469,12 +469,12 @@ export function AssistantPage() {
 
       <section className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-1 px-2 sm:px-3">
-          <button type="button" onClick={() => setListOpen(true)} aria-label="Chats and tools" className="grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-white/[0.06] hover:text-ink lg:hidden">
+          <button type="button" onClick={() => setListOpen(true)} aria-label="Chats and tools" className="grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-ink/[0.06] hover:text-ink lg:hidden">
             <Menu className="size-5" strokeWidth={1.75} />
           </button>
           {/* the model-picker spot: FMD AI and the reply language */}
           <h1 className="sr-only">FMD AI</h1>
-          <label className="relative inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-[17px] font-semibold text-ink hover:bg-white/[0.06]">
+          <label className="relative inline-flex h-10 items-center gap-1.5 rounded-lg px-2.5 text-[17px] font-semibold text-ink hover:bg-ink/[0.06]">
             FMD AI <span className="font-normal text-ink-3">{LANGUAGES.find((l) => l.code === lang)?.label}</span>
             <ChevronDown className="size-4 text-ink-3" strokeWidth={2} />
             <span className="sr-only">Language</span>
@@ -487,7 +487,7 @@ export function AssistantPage() {
             </select>
           </label>
           <Tag tone="muted">Demo</Tag>
-          <button type="button" onClick={newChat} aria-label="New chat" title="New chat" className={`ml-auto grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-white/[0.06] hover:text-ink ${collapsed ? "" : "lg:hidden"}`}>
+          <button type="button" onClick={newChat} aria-label="New chat" title="New chat" className={`ml-auto grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-ink/[0.06] hover:text-ink ${collapsed ? "" : "lg:hidden"}`}>
             <SquarePen className="size-5" strokeWidth={1.75} />
           </button>
         </header>
@@ -515,7 +515,7 @@ export function AssistantPage() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     whileTap={{ scale: 0.95 }}
                     transition={{ duration: 0.5, delay: 0.15 + i * 0.07, ease: EASE }}
-                    className="rounded-full border border-line px-3.5 py-2 text-[13.5px] text-ink-2 transition-[translate,color,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-sky-500/40 hover:bg-white/[0.06] hover:text-ink"
+                    className="rounded-full border border-line px-3.5 py-2 text-[13.5px] text-ink-2 transition-[translate,color,border-color,background-color] duration-300 hover:-translate-y-0.5 hover:border-sky-500/40 hover:bg-ink/[0.06] hover:text-ink"
                   >
                     {s}
                   </motion.button>
@@ -575,11 +575,11 @@ function UserBubble({ m }: { m: Message }) {
   return (
     <div className="ml-auto grid max-w-[80%] justify-items-end gap-1.5">
       {m.attachments?.map((a) => (
-        <p key={a.name} className="inline-flex items-center gap-2 rounded-xl border border-line bg-white/[0.04] px-3 py-2 text-[13px] text-ink-2">
+        <p key={a.name} className="inline-flex items-center gap-2 rounded-xl border border-line bg-ink/[0.04] px-3 py-2 text-[13px] text-ink-2">
           <Paperclip className="size-3.5" strokeWidth={1.75} /> {a.name}
         </p>
       ))}
-      {m.text && <p className="whitespace-pre-line rounded-3xl bg-white/[0.09] px-4 py-2.5 text-[14px] leading-relaxed text-ink sm:text-[15.5px]">{m.text}</p>}
+      {m.text && <p className="whitespace-pre-line rounded-3xl bg-ink/[0.09] px-4 py-2.5 text-[14px] leading-relaxed text-ink sm:text-[15.5px]">{m.text}</p>}
     </div>
   );
 }
@@ -617,7 +617,7 @@ function Reply({ m, live, onRate }: { m: Message; live: boolean; onRate: (helpfu
       // clipboard blocked: nothing to do
     }
   };
-  const act = "grid size-8 place-items-center rounded-lg text-ink-3 hover:bg-white/[0.06] hover:text-ink";
+  const act = "grid size-8 place-items-center rounded-lg text-ink-3 hover:bg-ink/[0.06] hover:text-ink";
   return (
     <motion.div variants={answer} initial="hidden" animate="show" className="grid gap-3" aria-busy={live}>
       <motion.p variants={piece} className="flex items-center gap-2 text-[13px] font-semibold text-ink">

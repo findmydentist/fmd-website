@@ -6,7 +6,7 @@ import { LayoutGrid, Rows3 } from "lucide-react";
 export type PostView = "grid" | "list";
 export function ViewToggle({ value, onChange }: { value: PostView; onChange: (v: PostView) => void }) {
   return (
-    <div role="group" aria-label="Show posts as" className="flex rounded-lg bg-white/[0.06] p-0.5">
+    <div role="group" aria-label="Show posts as" className="flex rounded-lg bg-ink/[0.06] p-0.5">
       {(
         [
           ["grid", "Grid", LayoutGrid],
@@ -20,7 +20,7 @@ export function ViewToggle({ value, onChange }: { value: PostView; onChange: (v:
           aria-label={label}
           title={label}
           onClick={() => onChange(v)}
-          className={`grid size-8 place-items-center rounded-md transition-colors ${value === v ? "bg-white/[0.14] text-ink" : "text-ink-3 hover:text-ink"}`}
+          className={`grid size-8 place-items-center rounded-md transition-colors ${value === v ? "bg-ink/[0.14] text-ink" : "text-ink-3 hover:text-ink"}`}
         >
           <Icon className="size-4" strokeWidth={1.9} />
         </button>

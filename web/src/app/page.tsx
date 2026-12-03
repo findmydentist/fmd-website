@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DiscoveryProvider } from "@/components/discovery";
 import Hero from "@/components/hero/Hero";
+import HomeTheme from "@/components/HomeTheme";
 import ModelPreloader from "@/components/ModelPreloader";
 import { TabBar } from "@/components/main/MainShell";
 import Navbar from "@/components/nav/Navbar";
@@ -29,6 +30,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <DiscoveryProvider>
+      <HomeTheme />
       <ModelPreloader />
       <Navbar />
       <main>

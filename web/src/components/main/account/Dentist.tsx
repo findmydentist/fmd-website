@@ -285,7 +285,7 @@ function VerificationForm({ me, doc, onDoc, api }: { me: Me; doc: VerificationDo
               </button>
             )}
             {reg && (
-              <button type="button" onClick={() => demo("/demo/reset-dentist")} className="inline-flex h-9 items-center rounded-lg bg-white/[0.08] px-3.5 text-[13px] font-semibold text-ink hover:bg-white/[0.12]">
+              <button type="button" onClick={() => demo("/demo/reset-dentist")} className="inline-flex h-9 items-center rounded-lg bg-ink/[0.08] px-3.5 text-[13px] font-semibold text-ink hover:bg-ink/[0.12]">
                 Start over (demo)
               </button>
             )}
@@ -586,8 +586,8 @@ function PublicSection({ me, initial, verification }: { me: Me; initial: PublicP
       {saved && <Notice kind="success">Public profile saved in this browser.</Notice>}
 
       {/* save bar: stays in reach at the bottom of the screen (above the phone's tab bar) */}
-      <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex items-center gap-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur lg:bottom-4">
-        <button type="button" onClick={() => setPreview(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-white/[0.06] hover:text-ink">
+      <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex items-center gap-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] p-2 shadow-[0_8px_30px_var(--shadow)] backdrop-blur lg:bottom-4">
+        <button type="button" onClick={() => setPreview(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-ink/[0.06] hover:text-ink">
           <Eye className="size-4" strokeWidth={1.75} /> Preview<span className="hidden sm:inline">&nbsp;as a patient</span>
         </button>
         <div className="ml-auto flex items-center gap-3">
@@ -695,7 +695,7 @@ function PatientView({ me, p }: { me: Me; p: PublicProfile }) {
           <ul className="grid gap-2.5">
             {p.experience.map((x, i) => (
               <li key={i} className="flex gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-ink-2">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-ink/[0.06] text-ink-2">
                   <Briefcase className="size-5" strokeWidth={1.75} />
                 </span>
                 <span className="text-[14px] leading-snug">

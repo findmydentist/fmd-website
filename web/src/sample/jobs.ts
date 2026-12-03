@@ -237,6 +237,10 @@ export async function cardsForJobs(userId: string, ids: string[], now = Date.now
 export const employerById = (id: string): Employer | undefined => E[id];
 export const FEATURED_EMPLOYERS: Employer[] = [E["smile-studio"]!, E.skt!, E.bjh!, E.bnd!, E.kor!, E.aligner!];
 
+
+/** An employer's open listings, newest first. */
+export const employerJobs = async (id: string) => (await searchJobs(null, {})).items.filter((j) => j.employer.id === id);
+
 /* ---------------- posting ---------------- */
 
 export type JobInput = Pick<Job, "title" | "role" | "type" | "city" | "area" | "description" | "min_years" | "salary" | "qualification"> & {

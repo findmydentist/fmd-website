@@ -181,7 +181,7 @@ export function ScholarHome() {
 
   return (
     <div className="mx-auto grid max-w-[1000px] gap-7">
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+      <header className="jewel flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div>
           <h1 className="sch-serif text-[28px] font-semibold leading-[1.1] tracking-[-0.015em] text-ink [text-wrap:balance] sm:text-[34px]">
             {greeting(istHour())}, {s.me.full_name.split(" ")[0]}.

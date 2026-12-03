@@ -2,7 +2,7 @@
 
 import { BadgeCheck, Clock3, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type ComponentType } from "react";
 import { Cover } from "./CoverPhoto";
 
 /**
@@ -14,8 +14,8 @@ import { Cover } from "./CoverPhoto";
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
 export const hy = {
   primary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] ${focus}`,
-  secondary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white/[0.08] px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-white/[0.13] ${focus}`,
-  icon: `grid size-11 shrink-0 place-items-center rounded-xl bg-white/[0.08] text-ink transition-colors hover:bg-white/[0.13] ${focus}`,
+  secondary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
+  icon: `grid size-11 shrink-0 place-items-center rounded-xl bg-ink/[0.08] text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
   card: "rounded-2xl border border-line bg-[var(--surface)] p-5",
   focus,
 };
@@ -156,7 +156,7 @@ export function Highlights({ label, items }: { label: string; items: { key: stri
  * up, a row of icon + label. `right` (the grid/list switch) sits at its end from tablets up; on phones the page shows it
  * by the content instead.
  */
-export function HybridTabs<T extends string>({ tabs, value, onChange, right }: { tabs: readonly (readonly [T, string, LucideIcon])[]; value: T; onChange: (t: T) => void; right?: ReactNode }) {
+export function HybridTabs<T extends string>({ tabs, value, onChange, right }: { tabs: readonly (readonly [T, string, ComponentType<{ className?: string; strokeWidth?: number }>])[]; value: T; onChange: (t: T) => void; right?: ReactNode }) {
   // pinned under the header yet? only then, on phones, a plain strip fills the space above it (behind the floating
   // header), so the page doesn't show around the header; before that, the strip would cover the profile card
   const bar = useRef<HTMLDivElement>(null);

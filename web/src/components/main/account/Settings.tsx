@@ -48,11 +48,11 @@ function Group({ id, title, children }: { id?: string; title: string; children: 
   );
 }
 
-const rowCls = "flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-white/[0.04]";
+const rowCls = "flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-ink/[0.04]";
 function RowBody({ icon: Icon, label, sub, tag, tone = "" }: { icon: LucideIcon; label: string; sub?: ReactNode; tag?: ReactNode; tone?: string }) {
   return (
     <>
-      <span className={`grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.06] ${tone || "text-ink-2"}`}>
+      <span className={`grid size-10 shrink-0 place-items-center rounded-full bg-ink/[0.06] ${tone || "text-ink-2"}`}>
         <Icon className="size-5" strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
@@ -78,7 +78,7 @@ function ExpandRow({ open, onToggle, children, ...body }: { open: boolean; onTog
         <RowBody {...body} />
         <ChevronDown className={`size-5 shrink-0 text-ink-3 transition-transform duration-300 ${open ? "rotate-180" : ""}`} strokeWidth={1.75} />
       </button>
-      {open && <div className="fmd-enter border-t border-line bg-white/[0.02]">{children}</div>}
+      {open && <div className="fmd-enter border-t border-line bg-ink/[0.02]">{children}</div>}
     </div>
   );
 }
@@ -122,7 +122,7 @@ export function AccountSettings() {
       </div>
 
       {/* who's signed in */}
-      <Link href="/account" className="flex items-center gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 transition-colors hover:bg-white/[0.04]">
+      <Link href="/account" className="flex items-center gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 transition-colors hover:bg-ink/[0.04]">
         <Ring>
           <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[17px] font-semibold text-ink">{initials(me.full_name)}</span>
         </Ring>

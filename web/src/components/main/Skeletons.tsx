@@ -130,9 +130,9 @@ export function DentistCardSkeleton() {
   return (
     <div className="grid gap-2.5 p-3">
       <div className={`${sk} relative aspect-[4/3] rounded-2xl`}>
-        <span className="absolute left-2.5 top-2.5 h-5 w-11 rounded-md bg-white/[0.08]" />
-        <span className="absolute bottom-2.5 left-2.5 h-6 w-48 max-w-[70%] rounded-md bg-white/[0.08]" />
-        <span className="absolute bottom-2.5 right-2.5 h-6 w-11 rounded-md bg-white/[0.08]" />
+        <span className="absolute left-2.5 top-2.5 h-5 w-11 rounded-md bg-ink/[0.08]" />
+        <span className="absolute bottom-2.5 left-2.5 h-6 w-48 max-w-[70%] rounded-md bg-ink/[0.08]" />
+        <span className="absolute bottom-2.5 right-2.5 h-6 w-11 rounded-md bg-ink/[0.08]" />
       </div>
       <div className="flex items-center justify-between gap-3 pt-1">
         <span className={`${sk} h-5 w-40 rounded`} />

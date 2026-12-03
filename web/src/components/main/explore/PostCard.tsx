@@ -66,8 +66,9 @@ function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
 
   const tall = p.kind === "video" && p.media[0]?.kind !== "video";
   const ratio = tall || (p.media[0] && p.media[0].h > p.media[0].w) ? "aspect-[4/5]" : p.kind === "video" ? "aspect-video" : "aspect-[4/5]";
+  // on laptops .post-media sets a height that fits the screen instead
   return (
-    <div className={`relative ${ratio} select-none overflow-hidden bg-[var(--background-secondary)]`} onDoubleClick={onDouble}>
+    <div className={`post-media relative ${ratio} lg:aspect-auto select-none overflow-hidden bg-[var(--background-secondary)]`} onDoubleClick={onDouble}>
       {p.kind === "video" && p.media[0]?.kind === "video" ? (
         <video ref={video} muted loop playsInline controls preload="metadata" poster={p.media[0].poster} className="size-full bg-black object-contain" aria-label={p.media[0].alt}>
           <source src={p.media[0].src} type="video/mp4" />
@@ -88,7 +89,9 @@ function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
               ))
             : p.media.map((m, n) => (
                 <div key={m.key + n} className={`relative size-full shrink-0 snap-center ${tall ? "fmd-slow-pan" : ""}`} aria-roledescription="slide" aria-label={`${n + 1} of ${pages}`}>
-                  <Image src={m.src} alt={m.alt} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover" priority={false} />
+                  {/* laptops: the whole photo fits the screen, over a soft blur of itself */}
+                  <Image src={m.src} alt="" aria-hidden fill sizes="80px" className="hidden scale-125 object-cover opacity-60 blur-2xl lg:block" />
+                  <Image src={m.src} alt={m.alt} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover lg:object-contain" priority={false} />
                 </div>
               ))}
         </div>
@@ -180,7 +183,7 @@ export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: Fee
   };
 
   return (
-    <article className="card overflow-hidden" aria-labelledby={`t-${p.id}`}>
+    <article className="card scroll-mt-24 overflow-hidden" aria-labelledby={`t-${p.id}`}>
       <header className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
         <Link href={`/explore/u/${p.author.handle}`} className="shrink-0">
           <Monogram name={p.author.name} size={42} />
@@ -274,19 +277,25 @@ export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: Fee
           type="button"
           onClick={() => act(() => toggleSaved(viewer!.id, "post", p.id))}
           aria-pressed={p.saved}
-          aria-label={p.saved ? "Kept" : "Keep"}
-          className={`ml-auto grid size-11 place-items-center rounded-full hover:bg-[var(--background)] ${p.saved ? "text-[var(--accent)]" : "text-ink"}`}
+          className={`ml-auto inline-flex h-11 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold hover:bg-[var(--background)] ${p.saved ? "text-[var(--accent)]" : "text-ink"}`}
         >
-          <Keep size={24} filled={p.saved} />
+          <Keep size={24} filled={p.saved} /> {p.saved ? "Saved" : "Save"}
         </button>
       </div>
 
-      <div className="grid gap-1.5 px-5 pb-5 pt-1">
-        <p className="text-[14px] font-bold text-ink">{count(p.likes)} appreciations</p>
+      <div className="grid gap-1.5 px-5 pb-5 pt-1 lg:pb-4">
+        <p className="flex items-center justify-between gap-3 text-[14px] font-bold text-ink">
+          {count(p.likes)} appreciations
+          {p.comments > 0 && (
+            <button type="button" onClick={() => (onTalk ? onTalk() : setTalking(true))} className="text-[13.5px] font-normal text-ink-3 hover:text-ink">
+              View all {p.comments} comments
+            </button>
+          )}
+        </p>
         <h3 id={`t-${p.id}`} className="sr-only">
           {p.title}
         </h3>
-        <p className={`text-[14.5px] leading-[1.55] text-ink ${more ? "" : "line-clamp-2"}`}>
+        <p className={`text-[14.5px] leading-[1.55] text-ink ${more ? "" : "line-clamp-2 lg:line-clamp-1"}`}>
           <Link href={`/explore/u/${p.author.handle}`} className="font-bold text-ink">
             {p.author.handle}
           </Link>{" "}
@@ -305,11 +314,6 @@ export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: Fee
               </Link>
             ))}
           </p>
-        )}
-        {p.comments > 0 && (
-          <button type="button" onClick={() => (onTalk ? onTalk() : setTalking(true))} className="w-fit text-[13.5px] text-ink-3 hover:text-ink">
-            View all {p.comments} comments
-          </button>
         )}
         {why && p.reason && (
           <p className="mt-1 rounded-[14px] bg-[var(--background)] px-3.5 py-2.5 text-[13px] text-ink-2">

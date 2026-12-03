@@ -150,7 +150,7 @@ export function StoryViewer({ stories, start, onClose, onSeen }: { stories: Stor
           ) : (
             <div className={`grid size-full content-center justify-items-center gap-6 bg-gradient-to-br ${slide.tone ?? "from-sky-500/40 via-indigo-500/25"} to-neutral-950 p-8 text-center`}>
               {slide.image && (
-                <span className="relative block aspect-[4/3] w-[62%] overflow-hidden rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+                <span className="relative block aspect-[4/3] w-[62%] overflow-hidden rounded-2xl shadow-[0_20px_50px_var(--shadow)]">
                   <Image src={slide.image} alt="" fill sizes="320px" className="object-cover" />
                 </span>
               )}

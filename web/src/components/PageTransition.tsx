@@ -8,6 +8,22 @@ import { SLOW_GPU } from "@/lib/device";
 // check for the API and simply swap without it). An own property shadows the browser's method; nothing is deleted.
 if (SLOW_GPU) Object.defineProperty(document, "startViewTransition", { value: undefined, configurable: true });
 
+// Chrome now ends its "invalid state" message with a reason ("Document hidden"), which React doesn't recognise and reports
+// as an error when a tab is hidden during a page change. Give React the wording it knows, so it skips the animation quietly.
+else if (typeof document !== "undefined" && "startViewTransition" in document && !("fmdQuiet" in document)) {
+  const start = document.startViewTransition.bind(document);
+  Object.assign(document, { fmdQuiet: true });
+  document.startViewTransition = (arg) => {
+    const t = start(arg);
+    const ready = t.ready.catch((e: DOMException) => {
+      throw e.name === "InvalidStateError" ? new DOMException("Transition was aborted because of invalid state", e.name) : e;
+    });
+    ready.catch(() => undefined);
+    Object.defineProperty(t, "ready", { value: ready });
+    return t;
+  };
+}
+
 /** the sign-in pages, in order: going right slides forward, going left slides back */
 const AUTH: Record<string, number> = { "/login": 0, "/register": 1, "/forgot-password": 1 };
 

@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { available, setLang, useT, type Lang, type MessageKey } from "@/lib/i18n";
 import { useMe } from "@/lib/me";
+import { ThemeToggle } from "@/components/nav/ThemeSwitcher";
 import { SHOW_ACCOUNT } from "@/toggle";
 import { AccountMenu } from "./AccountMenu";
 import { MobileMenu } from "./MobileMenu";
@@ -172,13 +173,15 @@ export function MainShell({ children }: { children: ReactNode }) {
           )}
           {/* desktop: profile, notifications and the account menu; phones and tablets: one ☰ that opens a sidebar */}
           <div className="ml-auto hidden items-center gap-2 lg:flex">
+            <ThemeToggle />
             {SHOW_ACCOUNT && <ProfileButton />}
             {SHOW_ACCOUNT && <ChatsLink />}
             {SHOW_ACCOUNT && <NotificationsBell />}
             {SHOW_ACCOUNT && <AccountMenu />}
           </div>
           {SHOW_ACCOUNT && (
-            <div className="ml-auto lg:hidden">
+            <div className="ml-auto flex items-center gap-2 lg:hidden">
+              <ThemeToggle className="!size-11" />
               <MobileMenu />
             </div>
           )}

@@ -78,7 +78,7 @@ function Frame({ tool, title, intro, label, children }: { tool: string; title: s
             key={slug}
             href={`/assistant/tools/${slug}`}
             aria-current={tool === slug ? "page" : undefined}
-            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${tool === slug ? "bg-sky-500/20 text-sky-300" : "bg-white/[0.06] text-ink-2 hover:bg-white/[0.1] hover:text-ink"}`}
+            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors ${tool === slug ? "bg-sky-500/20 text-sky-300" : "bg-ink/[0.06] text-ink-2 hover:bg-ink/[0.1] hover:text-ink"}`}
           >
             <Icon className="size-4" strokeWidth={1.75} /> {l}
           </Link>
@@ -123,7 +123,7 @@ function AddButton({ onClick, children, disabled = false }: { onClick: () => voi
 /** the actions, kept in reach at the bottom of the screen (above the phone's tab bar) */
 function SaveBar({ children }: { children: ReactNode }) {
   return (
-    <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] p-2 shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur lg:bottom-4">
+    <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-10 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] p-2 shadow-[0_8px_30px_var(--shadow)] backdrop-blur lg:bottom-4">
       {children}
     </div>
   );
@@ -183,7 +183,7 @@ function BudgetTool({ me }: { me: Me }) {
           {journeys
             .filter((j) => j.status === "in_progress")
             .map((j) => (
-              <button key={j.id} type="button" onClick={() => fromPlan(j)} className="h-8 rounded-full bg-white/[0.08] px-3.5 text-[13px] font-semibold text-ink hover:bg-white/[0.14]">
+              <button key={j.id} type="button" onClick={() => fromPlan(j)} className="h-8 rounded-full bg-ink/[0.08] px-3.5 text-[13px] font-semibold text-ink hover:bg-ink/[0.14]">
                 {j.title.split(",")[0]}
               </button>
             ))}
@@ -193,7 +193,7 @@ function BudgetTool({ me }: { me: Me }) {
       <Card title="Items" note={b.source ? `From: ${b.source}` : `${b.lines.length} ${b.lines.length === 1 ? "item" : "items"}`}>
         {b.lines.length === 0 && <p className="text-[14px] text-ink-3">No items yet.</p>}
         {b.lines.map((l) => (
-          <div key={l.id} className="grid items-end gap-2 rounded-xl border border-line bg-white/[0.02] p-3 sm:grid-cols-[1fr_80px_130px_auto]">
+          <div key={l.id} className="grid items-end gap-2 rounded-xl border border-line bg-ink/[0.02] p-3 sm:grid-cols-[1fr_80px_130px_auto]">
             <Field label="Item">
               <input className={input} value={l.label} onChange={(e) => line(l.id, { label: e.target.value })} maxLength={120} />
             </Field>
@@ -249,7 +249,7 @@ function BudgetTool({ me }: { me: Me }) {
         <button
           type="button"
           onClick={() => download(new Blob([budgetCsv(b)], { type: "text/csv" }), `fmd-budget-${istDate(Date.now())}.csv`)}
-          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-white/[0.06] hover:text-ink"
+          className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-ink-2 hover:bg-ink/[0.06] hover:text-ink"
         >
           <Download className="size-4" strokeWidth={1.75} /> Download<span className="hidden sm:inline">&nbsp;(CSV)</span>
         </button>
@@ -306,14 +306,14 @@ function InsuranceTool({ me }: { me: Me }) {
       </Card>
 
       <Card title="What a claim usually needs" note={`${ready} of ${CLAIM_CHECKLIST.length} ready`}>
-        <span className="block h-2 overflow-hidden rounded-full bg-white/[0.08]" role="progressbar" aria-valuemin={0} aria-valuemax={CLAIM_CHECKLIST.length} aria-valuenow={ready} aria-label="Claim papers ready">
+        <span className="block h-2 overflow-hidden rounded-full bg-ink/[0.08]" role="progressbar" aria-valuemin={0} aria-valuemax={CLAIM_CHECKLIST.length} aria-valuenow={ready} aria-label="Claim papers ready">
           <span className="block h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-[width] duration-500" style={{ width: `${(ready / CLAIM_CHECKLIST.length) * 100}%` }} />
         </span>
         <p className="-mt-1 text-[13.5px] text-ink-3">General guidance. Your insurer&apos;s own list always wins. Ticks are saved for you.</p>
         <ul className="grid gap-1">
           {CLAIM_CHECKLIST.map((c, i) => (
             <li key={c}>
-              <label className={`flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-[14.5px] transition-colors hover:bg-white/[0.04] ${ticks[i] ? "text-ink-3 line-through decoration-ink-3/60" : "text-ink"}`}>
+              <label className={`flex cursor-pointer items-start gap-3 rounded-xl px-3 py-2.5 text-[14.5px] transition-colors hover:bg-ink/[0.04] ${ticks[i] ? "text-ink-3 line-through decoration-ink-3/60" : "text-ink"}`}>
                 <input type="checkbox" checked={ticks[i]} onChange={(e) => tick(i, e.target.checked)} className="mt-0.5 size-[18px] shrink-0 accent-sky-500" />
                 {c}
               </label>
@@ -340,7 +340,7 @@ function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
   return (
     <label className="relative inline-flex shrink-0 cursor-pointer items-center">
       <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} aria-label={label} className="peer sr-only" />
-      <span className="h-7 w-12 rounded-full bg-white/[0.15] transition-colors peer-checked:bg-sky-500 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)]" />
+      <span className="h-7 w-12 rounded-full bg-ink/[0.15] transition-colors peer-checked:bg-sky-500 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--accent)]" />
       <span className="absolute left-0.5 top-0.5 size-6 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
     </label>
   );
@@ -381,7 +381,7 @@ function RemindersTool({ me }: { me: Me }) {
           <ul className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-line">
             {list.map((r) => (
               <li key={r.id} className="flex items-center gap-3 px-4 py-3">
-                <span className={`grid size-10 shrink-0 place-items-center rounded-full ${r.on ? "bg-sky-500/15 text-sky-400" : "bg-white/[0.06] text-ink-3"}`}>
+                <span className={`grid size-10 shrink-0 place-items-center rounded-full ${r.on ? "bg-sky-500/15 text-sky-400" : "bg-ink/[0.06] text-ink-3"}`}>
                   <Bell className="size-5" strokeWidth={1.75} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -404,7 +404,7 @@ function RemindersTool({ me }: { me: Me }) {
       <Card title="Add one">
         <div className="flex flex-wrap gap-2">
           {TEMPLATES.filter((t) => t.every !== "once").map((t) => (
-            <button key={t.title} type="button" onClick={() => add(t)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white/[0.07] px-3.5 text-[13.5px] font-medium text-ink hover:bg-white/[0.12]">
+            <button key={t.title} type="button" onClick={() => add(t)} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-ink/[0.07] px-3.5 text-[13.5px] font-medium text-ink hover:bg-ink/[0.12]">
               <Plus className="size-4" strokeWidth={1.75} /> {t.title}
             </button>
           ))}
@@ -492,7 +492,7 @@ function HistoryTool({ me }: { me: Me }) {
     <>
       <Card title="Past treatments" note={`${h.treatments.length} added`}>
         {h.treatments.map((t) => (
-          <div key={t.id} className="grid items-end gap-2 rounded-xl border border-line bg-white/[0.02] p-3 sm:grid-cols-[1fr_120px_1fr_auto]">
+          <div key={t.id} className="grid items-end gap-2 rounded-xl border border-line bg-ink/[0.02] p-3 sm:grid-cols-[1fr_120px_1fr_auto]">
             <Field label="What">
               <input className={input} value={t.what} onChange={(e) => tr(t.id, { what: e.target.value })} maxLength={120} placeholder="e.g. Filling" />
             </Field>
@@ -531,7 +531,7 @@ function HistoryTool({ me }: { me: Me }) {
 
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <SaveBar>
-        <button type="button" onClick={() => setConfirm(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-[var(--tone-bad)] hover:bg-white/[0.06]">
+        <button type="button" onClick={() => setConfirm(true)} className="inline-flex h-10 items-center gap-1.5 rounded-lg px-3 text-[14px] font-medium text-[var(--tone-bad)] hover:bg-ink/[0.06]">
           <Trash2 className="size-4" strokeWidth={1.75} /> <span className="sm:hidden">Delete</span>
           <span className="hidden sm:inline">Delete my dental history</span>
         </button>
