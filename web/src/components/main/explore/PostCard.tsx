@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Viewer } from "@/lib/viewer";
@@ -88,7 +88,7 @@ function Media({ p, onDouble }: { p: FeedItem; onDouble: () => void }) {
                 </div>
               ))
             : p.media.map((m, n) => (
-                <div key={m.key + n} className={`relative size-full shrink-0 snap-center ${tall ? "fmd-slow-pan" : ""}`} aria-roledescription="slide" aria-label={`${n + 1} of ${pages}`}>
+                <div key={m.key + n} className={`relative size-full shrink-0 snap-center`} aria-roledescription="slide" aria-label={`${n + 1} of ${pages}`}>
                   {/* laptops: the whole photo fits the screen, over a soft blur of itself */}
                   <Image src={m.src} alt="" aria-hidden fill sizes="80px" className="hidden scale-125 object-cover opacity-60 blur-2xl lg:block" />
                   <Image src={m.src} alt={m.alt} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover lg:object-contain" priority={false} />
@@ -183,7 +183,7 @@ export function PostCard({ p, viewer, onChange, full = false, onTalk }: { p: Fee
   };
 
   return (
-    <article className="card scroll-mt-24 overflow-hidden" aria-labelledby={`t-${p.id}`}>
+    <article className={`card scroll-mt-24 overflow-hidden ${full ? "" : "post-lazy"}`} aria-labelledby={`t-${p.id}`}>
       <header className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
         <Link href={`/explore/u/${p.author.handle}`} className="shrink-0">
           <Monogram name={p.author.name} size={42} />

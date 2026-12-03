@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, Plus, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/Page";
 import { addOwnTopic, coverage, getSyllabus, removeOwnTopic, setOwnDone, setYear, YEARS, type SubjectCoverage, type SyllabusState, type Year } from "@/sample/scholar/syllabus";

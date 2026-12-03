@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { rigPath, SLOW_GPU } from "@/lib/device";
+import { rigPath, SLOW_GPU, WEAK } from "@/lib/device";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Contain from "./Contain";
@@ -56,13 +56,11 @@ const IOS =
   typeof navigator !== "undefined" &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1));
 // …and so do computers drawing in software (lib/device.ts), where live 3D would freeze the page
-export const VIDEOS = typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || SLOW_GPU) && !IOS;
+export const VIDEOS = typeof window !== "undefined" && (window.matchMedia("(pointer: coarse)").matches || SLOW_GPU || WEAK) && !IOS;
 // served from web/public (not uploaded to Cloudinary, unlike the models)
 const videoOf = (model: string) => `/models/videos/${model.split("/").pop()!.split("?")[0].replace(".glb", ".webm")}?v=${VIDEO_V}`;
 const playsVideo = (url?: string) => VIDEOS && !!url;
-// Each box on the page registers its video; the loading screen fetches them all whole (loadVideos), so a box plays its
-// video from memory the moment it scrolls in: no buffering, no poster flash. A box that mounts later joins straight away.
-const wanted = new Set<string>();
+// A box fetches its video whole as it scrolls near and plays it from memory; its still stands in until then.
 const fetched = new Map<string, Promise<string>>(); // video url → object URL of the whole file (the url if that failed)
 export const fetchVideo = (u: string) => {
   let p = fetched.get(u);
@@ -74,24 +72,7 @@ export const fetchVideo = (u: string) => {
   }
   return p;
 };
-let videosStarted = false;
-/** a video the page will play: the loading screen fetches it (or, once that has started, it is fetched now) */
-export function wantVideo(u: string) {
-  wanted.add(u);
-  if (videosStarted) void fetchVideo(u);
-}
-/** how many videos the loading screen will fetch (registered by the boxes on the page) */
-export const videoCount = () => wanted.size;
-export function loadVideos(onProgress: (fraction: number) => void = () => {}) {
-  videosStarted = true;
-  const list = [...wanted];
-  let done = 0;
-  return Promise.all(list.map((u) => fetchVideo(u).then(() => onProgress(++done / list.length)))).then(() => {});
-}
 const noSubscribe = () => () => {};
-
-/** every model the page can show (and the walkthrough's mirrored guide): the loading screen fetches them up front */
-export const MODEL_URLS = [...new Set([...Object.values(MODELS).map((a) => a.model), M("guide-left")])].filter((u) => !playsVideo(u));
 
 /**
  * Live canvases: once a model has appeared its canvas stays (paused while off screen), so coming back to it is instant.
@@ -99,13 +80,14 @@ export const MODEL_URLS = [...new Set([...Object.values(MODELS).map((a) => a.mod
  * is released; its box then shows a snapshot of its own last frame until it is needed again (no visible change).
  */
 // phones allow far fewer WebGL contexts than desktops (Android Chrome caps a page at 8 and kills the oldest past it,
-// painting a white "sad face" box); the hero and assistant hold two more, so 5 + 2 leaves one spare. A released canvas
+// painting a white "sad face" box); the hero and assistant hold two more, so keep few. A released canvas
 // keeps showing a snapshot of its last frame, so nothing visibly changes
 // ponytail: fixed cap; if low-end phones still lose contexts, scale it by navigator.deviceMemory
-const LIVE = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches ? 5 : 9;
+const LIVE = typeof window !== "undefined" && (WEAK || window.matchMedia("(pointer: coarse)").matches) ? 2 : 3;
 const live = new Map<number, { seen: number; visible: boolean; key: string; release: () => void }>();
 const snapshots = new Map<string, string>();
 let nextId = 0;
+let moving: (() => void) | null = null; // pauses the one model that is animating
 
 function claim(id: number, key: string, visible: boolean, release: () => void) {
   live.set(id, { seen: performance.now(), visible, key, release });
@@ -117,44 +99,6 @@ function claim(id: number, key: string, visible: boolean, release: () => void) {
     live.get(oldest[0])!.release();
     live.delete(oldest[0]);
   }
-}
-
-/*
- * Warm-up, behind the loading screen: every box creates its canvas in turn (one at a time: canvases are heavy to set
- * up), renders its first frames and keeps a snapshot, so no model is set up while the visitor scrolls. Hidden boxes
- * (another breakpoint's layout) and models already snapped elsewhere are skipped; a box that never renders is given
- * up on after WARM_STEP.
- */
-const WARM_STEP = 6000;
-const queue: (() => void)[] = [];
-let warming = false;
-let warmTotal = 0;
-let warmDone = 0;
-let waiters: ((fraction: number) => void)[] = [];
-let ended: (() => void)[] = [];
-function warmNext() {
-  const next = queue.shift();
-  if (next) {
-    warming = true;
-    next();
-    return;
-  }
-  warming = false;
-  ended.forEach((f) => f());
-  ended = [];
-  waiters = [];
-}
-function warmStep() {
-  warmDone += 1;
-  waiters.forEach((f) => f(warmDone / Math.max(warmTotal, 1)));
-}
-/** Resolves once every box on the page has its model set up (or skipped); reports the fraction done. */
-export function warmedUp(onProgress: (fraction: number) => void = () => {}) {
-  return new Promise<void>((resolve) => {
-    if (!warming && !queue.length) return resolve();
-    waiters.push(onProgress);
-    ended.push(resolve);
-  });
 }
 
 type Props = {
@@ -181,15 +125,9 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
   const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState<string | null>(null);
   const [, snapped] = useState(0); // re-render once a snapshot exists
-  const warmTurn = useRef<(() => void) | null>(null); // set while this box is the one warming up
   const lost = useRef<() => void>(() => {}); // the browser killed this box's canvas: drop it, its picture shows
   const videos = useSyncExternalStore(noSubscribe, () => playsVideo(url), () => false);
   const vid = useRef<HTMLVideoElement>(null);
-
-  // phones: register this box's video for the loading screen (module flag: right from the first effect)
-  useEffect(() => {
-    if (playsVideo(url)) wantVideo(videoOf(url!));
-  }, [url]);
 
   // phones: the video plays while near the screen, from memory (waiting for its fetch if that is still running: never a
   // second, streamed copy), pauses once scrolled away; the still stays as its poster until the first frame, and for good
@@ -204,7 +142,7 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
       ([e]) => {
         near = e.isIntersecting;
         if (!near) return v.pause();
-        void (fetched.get(src) ?? Promise.resolve(src)).then((use) => {
+        void fetchVideo(src).then((use) => {
           if (!alive || !near) return;
           if (v.getAttribute("src") !== use) v.src = use;
           v.play().catch(() => {});
@@ -223,7 +161,6 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
     if (!url || !box.current || playsVideo(url)) return;
     const id = nextId++;
     const el = box.current;
-    let alive = true;
     const release = () => {
       setMounted(false);
       setReady(null);
@@ -231,30 +168,9 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
     lost.current = () => {
       live.delete(id);
       release();
-      warmTurn.current?.();
     };
-    // the warm-up turn: mount the canvas off screen (paused), move on once its snapshot is taken
-    warmTotal += 1;
-    queue.push(() => {
-      const done = () => {
-        if (warmTurn.current !== done) return;
-        warmTurn.current = null;
-        warmStep();
-        requestAnimationFrame(warmNext);
-      };
-      if (!alive || live.has(id) || snapshots.has(key) || el.getBoundingClientRect().width === 0) {
-        warmStep();
-        return warmNext();
-      }
-      warmTurn.current = done;
-      setMounted(true);
-      claim(id, key, false, release);
-      setTimeout(done, WARM_STEP);
-    });
-    if (!warming) warmNext();
     const io = new IntersectionObserver(
       ([e]) => {
-        setVisible(e.isIntersecting);
         const entry = live.get(id);
         if (e.isIntersecting) {
           if (entry) {
@@ -272,11 +188,27 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
       { rootMargin: "600px 0px" },
     );
     io.observe(el);
+    // only one model moves at a time: the box that last reached the middle of the screen
+    const middle = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          if (moving !== pause) moving?.();
+          moving = pause;
+          setVisible(true);
+        } else if (moving === pause) {
+          pause();
+          moving = null;
+        }
+      },
+      { rootMargin: "-30% 0px -30% 0px" },
+    );
+    const pause = () => setVisible(false);
+    middle.observe(el);
     return () => {
-      alive = false;
       io.disconnect();
+      middle.disconnect();
+      if (moving === pause) moving = null;
       live.delete(id);
-      warmTurn.current?.();
     };
   }, [url, key]);
 
@@ -332,7 +264,6 @@ export default function MascotArt({ src, model, sizes, className = "object-conta
             onSnapshot={(d) => {
               snapshots.set(key, d);
               snapped((n) => n + 1);
-              warmTurn.current?.();
             }}
           />
           </Contain>

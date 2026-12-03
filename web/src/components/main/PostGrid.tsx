@@ -2,7 +2,7 @@
 
 import { BarChart3, Film, ThumbsUp, MessageSquare, SquarePlay } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { FeedItem } from "@/sample/content";
 import { coverOf } from "./explore/Explore";
 

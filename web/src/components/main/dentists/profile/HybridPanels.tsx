@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck, Building2, CalendarClock, Check, Clock3, Sparkles, ExternalLink, Flag, GraduationCap, Info, Languages, MapPin, PhoneOff, ShieldCheck, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Tag } from "@/components/app/kit";
 import { Verification } from "@/components/providers";

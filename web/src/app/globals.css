@@ -1609,7 +1609,7 @@ header > .nav-matte { view-transition-name: site-nav; }
   border-color: #0e1a33 !important;
 }
 
-/* Explore: an Appreciate (double tap) pops a smile over the photo; the button bounces; Clips drift slowly.
+/* Explore: an Appreciate (double tap) pops a smile over the photo; the button bounces; the playing Clip drifts slowly.
    All off under reduced motion. */
 @keyframes fmd-appreciate-pop {
   0% { transform: scale(0.35); opacity: 0; }
@@ -1768,25 +1768,6 @@ html[data-samsung] .edge-shimmer {
 html[data-samsung] .btn-primary {
   --button-primary: #2563eb;
   --button-primary-fg: #ffffff;
-}
-
-/* Explore: an Appreciate (double tap) pops a smile over the photo; the button bounces; Clips drift slowly.
-   All off under reduced motion. */
-@keyframes fmd-appreciate-pop {
-  0% { transform: scale(0.35); opacity: 0; }
-  22% { transform: scale(1.12); opacity: 1; }
-  40% { transform: scale(0.96); }
-  72% { transform: scale(1); opacity: 1; }
-  100% { transform: scale(1.06); opacity: 0; }
-}
-.fmd-appreciate-pop > * { animation: fmd-appreciate-pop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-@keyframes fmd-bounce { 30% { transform: scale(1.25); } 60% { transform: scale(0.92); } }
-.fmd-bounce { animation: fmd-bounce 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
-@keyframes fmd-slow-pan { from { transform: scale(1.04) translateY(1.5%); } to { transform: scale(1.12) translateY(-1.5%); } }
-.fmd-slow-pan > img { animation: fmd-slow-pan 9s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) {
-  .fmd-appreciate-pop > *, .fmd-bounce, .fmd-slow-pan > img { animation: none; }
-  .fmd-appreciate-pop { display: none; }
 }
 
 /* ---------------- reading type and frosted cards (notifications, chats) ----------------
@@ -2105,3 +2086,13 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .text-role-amber { color: #854d0e; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .text-role-emerald { color: #065f46; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .text-role-rose { color: #be123c; }
+
+/* Explore's feed: posts off screen aren't laid out or painted until they are scrolled near */
+.post-lazy { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+
+/* weak devices (layout.tsx marks the page): no frosted glass, no endless decoration, no page-open zoom. Loading sweeps
+   and short feedback stay. */
+html[data-lite] *, html[data-lite] *::before, html[data-lite] *::after { backdrop-filter: none !important; }
+html[data-lite] :is(.mascot-float, .fmd-slow-pan > img, .edge-panel, .fmd-glass-pane)  { animation: none !important; }
+html[data-lite]::view-transition-group(*), html[data-lite]::view-transition-old(*), html[data-lite]::view-transition-new(*) { animation-duration: 1ms !important; }
+html[data-lite] .glossy { background: var(--surface) !important; }

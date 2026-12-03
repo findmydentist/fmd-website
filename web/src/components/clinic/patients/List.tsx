@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button, Empty, Panel, Tag } from "@/components/app/kit";
 import { EmergencyFields } from "@/components/app/EmergencyFields";

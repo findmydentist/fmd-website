@@ -7,6 +7,10 @@ export const LIGHT_DEVICE =
   typeof window !== "undefined" &&
   (window.matchMedia("(max-width: 767px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
 
+/** A weak phone or laptop (little memory, few cores, or data saver): no live 3D, less blur (html[data-lite], layout.tsx).
+ *  ponytail: browsers hide the real speed, so this is a guess from what they do report. Same rule as layout.tsx's script. */
+export const WEAK = typeof document !== "undefined" && document.documentElement.dataset.lite !== undefined;
+
 /** A section mascot's path under web/public: the phone build on light devices. */
 export const rigPath = (name: string) => `/models/${LIGHT_DEVICE ? "rig-mobile" : "rig"}/${name}.glb`;
 

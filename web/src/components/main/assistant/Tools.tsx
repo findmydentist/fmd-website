@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Bell, Download, FileClock, FileUp, Info, Plus, ShieldCheck, Sparkles, Trash2, Wallet, X, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button, ButtonLink, Chips, IconButton, Panel, Tag } from "@/components/app/kit";

@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck, Clock3, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState, type ReactNode, type ComponentType } from "react";
 import { Cover } from "./CoverPhoto";
 

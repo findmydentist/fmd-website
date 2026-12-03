@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Bell, CalendarDays, CreditCard, Megaphone, MessageSquareText, Search, ShieldCheck, Sparkles } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink, IconButton, Panel, Tag, type Tone } from "@/components/app/kit";

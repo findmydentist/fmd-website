@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { Notice } from "@/components/Page";
 import { NOTICE_VERSION } from "@/sample/privacy";

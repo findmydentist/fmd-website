@@ -1,7 +1,7 @@
 "use client";
 
 import { BadgeCheck, Briefcase, Building2, Check, ChevronRight, GraduationCap, HeartPulse, LayoutGrid, Siren, Mail, MapPin, Smartphone, SquarePlay, Stethoscope, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Tag } from "@/components/app/kit";
 import { fmtPhone, initials, type Me } from "@/lib/fmd";
 import type { AccountType } from "@/sample/onboarding";

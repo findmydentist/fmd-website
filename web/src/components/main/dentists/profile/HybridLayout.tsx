@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark, BookmarkCheck, Building2, CalendarClock, Film, LayoutGrid, Languages, Plus, Stethoscope } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { Tag } from "@/components/app/kit";
 import { Avatar } from "@/components/providers";

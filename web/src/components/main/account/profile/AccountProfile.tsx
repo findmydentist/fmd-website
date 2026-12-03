@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Sheet } from "@/components/app/Sheet";
 import { initials } from "@/lib/fmd";
 import { Ring } from "../../explore/Explore";

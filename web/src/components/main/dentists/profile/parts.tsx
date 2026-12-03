@@ -1,7 +1,7 @@
 "use client";
 
 import { Building2, CalendarClock, Clock3, GraduationCap, Info, Languages, LayoutGrid, MapPin, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useId, useState, type FormEvent } from "react";
 import { Button, ButtonLink, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";

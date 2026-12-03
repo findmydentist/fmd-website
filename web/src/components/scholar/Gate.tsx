@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/app/kit";
 import { WEBHOOK_MS } from "@/sample/billing";

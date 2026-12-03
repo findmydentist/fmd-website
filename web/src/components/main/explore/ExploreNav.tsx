@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { Viewer } from "@/lib/viewer";
 import { canCreate } from "@/lib/viewer";
 import { Chats, Clips, Create, Discover, HomeMark, Me } from "./icons";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Bell, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconButton } from "@/components/app/kit";
 import { listNotices, markNoticesRead, type Notice } from "@/sample/clinic";

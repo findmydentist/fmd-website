@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ChevronDown, ChevronRight, CreditCard, KeyRound, Pencil, Lock, LogOut, Mail, Monitor, ShieldCheck, SlidersHorizontal, Smartphone, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
 import { EmergencyFields } from "@/components/app/EmergencyFields";

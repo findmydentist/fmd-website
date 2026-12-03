@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ExternalLink, GraduationCap, Languages, MapPin, Navigation, Phone, Clock, Wallet, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/me";
 import { Avatar, Verification, type ProviderProfile } from "../providers";

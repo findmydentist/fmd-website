@@ -365,10 +365,10 @@ function Earth({
       style={{ aspectRatio: `${IMG_W} / ${IMG_H}`, opacity: fade, bottom: "var(--eb)" }}
     >
       {/* unlit planet */}
-      <Image src="/img/hero/earth-4320.webp" alt="" fill quality={92} sizes="max(100vw, 135vh)" priority className="hero-earth opacity-[0.38]" />
+      <Image src="/img/hero/earth-4320.webp" alt="" fill quality={92} sizes="(max-width: 767px) 640px, max(100vw, 135vh)" priority className="hero-earth opacity-[0.38]" />
       {/* lit planet + horizon light, revealed outward from the centre */}
       <motion.div className="absolute inset-0" style={{ WebkitMaskImage: mask, maskImage: mask }}>
-        <Image src="/img/hero/earth-4320.webp" alt="" fill quality={92} sizes="max(100vw, 135vh)" loading="eager" className="hero-earth" />
+        <Image src="/img/hero/earth-4320.webp" alt="" fill quality={92} sizes="(max-width: 767px) 640px, max(100vw, 135vh)" loading="eager" className="hero-earth" />
         <motion.svg
           viewBox={`0 0 ${IMG_W} ${IMG_H}`}
           className="absolute inset-0 size-full"
@@ -440,6 +440,9 @@ function getSpeech(): SpeechCtor | null {
 
 /** `active`: on screen (the cinematic hero shows it only once its scroll story reaches the assistant) */
 function HeroAssistantStage({ active }: { active: boolean }) {
+  // its model loads once the chat is first reached
+  const [seen, setSeen] = useState(active);
+  if (active && !seen) setSeen(true);
   const [text, setText] = useState("");
   const [listening, setListening] = useState(false);
   const rec = useRef<InstanceType<SpeechCtor> | null>(null);
@@ -715,7 +718,7 @@ function HeroAssistantStage({ active }: { active: boolean }) {
       <motion.div style={{ x: fx, y: fy, width: fw, height: fh }} className="pointer-events-none absolute left-0 top-0 z-20">
         {/* eslint-disable-next-line @next/next/no-img-element -- the fallback is a versioned still, cached forever */}
         <Contain fallback={<img src="/models/stills/guide.webp?v=3" alt="" decoding="async" className="size-full object-contain object-bottom" />}>
-          <AssistantMascot mood={mood} active={active} />
+          {seen && <AssistantMascot mood={mood} active={active} />}
         </Contain>
       </motion.div>
     </div>

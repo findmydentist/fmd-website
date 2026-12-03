@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, BadgeCheck, Copy, Flag, Star } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Chips, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";

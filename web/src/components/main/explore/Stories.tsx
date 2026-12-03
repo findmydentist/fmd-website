@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Pause, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { initials } from "@/lib/fmd";
 

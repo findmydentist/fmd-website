@@ -2,7 +2,7 @@
 
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, Mail, MessageSquareText, ShieldCheck, Sparkles, UserRound, X, type LucideIcon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ButtonLink, Panel } from "@/components/app/kit";

@@ -2,7 +2,7 @@
 
 import { ArrowLeft, BadgeCheck, Briefcase, CircleAlert, Check, Clock3, Eye, GraduationCap, Plus, Upload, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Chips, IconButton, Panel, Tag, type Tone } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Inter, Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
+import { Geist_Mono, Inter, Plus_Jakarta_Sans } from "next/font/google";
 import CursorFx from "@/components/CursorFx";
 import { PageTransition } from "@/components/PageTransition";
 import { SITE } from "@/lib/site";
@@ -9,11 +9,9 @@ import "./globals.css";
 
 // brand face: Plus Jakarta Sans, variable (200–800), self-hosted by next/font
 const brandSans = Plus_Jakarta_Sans({ variable: "--font-brand", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false });
 // reading face for dense, everyday text (notifications, chats): Inter with optical sizing, the closest open match to SF Pro
-const readSans = Inter({ variable: "--font-read", subsets: ["latin"], axes: ["opsz"] });
-// FMD Scholar reading face (answers, questions, slide titles); only Scholar uses it
-const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
+const readSans = Inter({ variable: "--font-read", subsets: ["latin"], axes: ["opsz"], preload: false });
 
 // what search engines and social networks show for the site; the share image is app/opengraph-image.png, the icons
 // app/icon.png, app/apple-icon.png and app/favicon.ico (all picked up by file name)
@@ -96,10 +94,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-theme="obsidian-royal"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${brandSans.variable} ${geistMono.variable} ${readSans.variable} ${serif.variable} antialiased`}
+      className={`${brandSans.variable} ${geistMono.variable} ${readSans.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+        {/* weak devices: mark the page before paint (lib/device.ts WEAK, globals.css [data-lite]) */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(n){var c=n.connection||{};if((n.deviceMemory||8)<=4||(n.hardwareConcurrency||8)<=4||c.saveData||/2g/.test(c.effectiveType||""))document.documentElement.dataset.lite=""})(navigator)` }} />
         {/* Samsung Internet's dark mode darkens gradients, including the ones gradient text shows through: see globals.css */}
         <script dangerouslySetInnerHTML={{ __html: `if(/SamsungBrowser/.test(navigator.userAgent))document.documentElement.dataset.samsung=""` }} />
         {/* production: mark the page so the staging-only parts (data-staging) hide before paint, and drop any old demo sign-in */}

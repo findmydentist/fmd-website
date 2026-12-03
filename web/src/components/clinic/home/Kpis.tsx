@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ClinicHome } from "@/sample/clinic";
 
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;

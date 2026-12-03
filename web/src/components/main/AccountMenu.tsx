@@ -1,7 +1,7 @@
 "use client";
 
 import { Briefcase, Building2, Compass, GraduationCap, LogOut, Search, Sparkles, UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { useDismiss } from "@/components/clinic/dismiss";

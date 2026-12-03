@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/app/Sheet";
 import type { Viewer } from "@/lib/viewer";

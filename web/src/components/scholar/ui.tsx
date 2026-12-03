@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { ReactNode } from "react";
 import { track } from "@/lib/analytics";
 import type { QImage } from "@/sample/scholar/topics";

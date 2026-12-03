@@ -2,7 +2,7 @@
 
 import { Keep } from "@/components/main/explore/icons";
 import { Flag, Heart, Info, MessageCircle, UserPlus } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useState } from "react";
 import { REPORT_CATEGORIES } from "@/lib/catalog";
 import { api, type Me } from "@/lib/me";

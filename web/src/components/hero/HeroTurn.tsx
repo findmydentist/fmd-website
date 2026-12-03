@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useMotionValueEvent, type MotionValue } from "motion/react";
+import { WEAK } from "@/lib/device";
 
 /**
  * Touch devices: the hero's rising mascot as one full turn of frames, drawn into a plain 2D canvas and picked by the same
@@ -25,10 +26,24 @@ const blobs: (Blob | undefined)[] = [];
 const arrived = new Set<() => void>();
 const ORDER = [...new Set([24, 12, 6, 3, 1].flatMap((step) => Array.from({ length: STEPS / step }, (_, k) => k * step)))];
 let loading: Promise<void> | null = null;
-export function loadFrames(onProgress?: (fraction: number) => void) {
-  if (onProgress) arrived.add(() => onProgress(blobs.filter(Boolean).length / STEPS));
+const FIRST = 10; // enough for the loading screen: one every 36° or so; the rest keep arriving behind it
+/** Resolves once the first frames are in (or the download ended early), without waiting for the whole turn. */
+export function firstFrames(onProgress: (fraction: number) => void) {
+  return new Promise<void>((resolve) => {
+    const on = () => {
+      const n = blobs.filter(Boolean).length;
+      onProgress(Math.min(n / FIRST, 1));
+      if (n >= FIRST) done();
+    };
+    const done = () => (arrived.delete(on), resolve());
+    arrived.add(on);
+    void loadFrames().then(done);
+    on();
+  });
+}
+export function loadFrames() {
   loading ??= (async () => {
-    const queue = [...ORDER];
+    const queue = WEAK ? ORDER.slice(0, STEPS / 3) : [...ORDER]; // weak devices: one frame every 9°
     const worker = async () => {
       for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
         try {

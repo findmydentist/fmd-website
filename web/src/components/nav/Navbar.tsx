@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AccountMenu } from "@/components/main/AccountMenu";
 import { MobileMenu } from "@/components/main/MobileMenu";
 import { SHOW_ACCOUNT } from "@/toggle";

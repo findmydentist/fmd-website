@@ -2,7 +2,7 @@
 
 import { BookOpen, Briefcase, Compass, LogOut, MessageCircle, ChartNoAxesColumnIncreasing, FlaskConical, House, Layers, Library, ListChecks, MessageCircleQuestion, Mic, Plus, Presentation, Settings, UserRound, type LucideIcon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { IconButton } from "@/components/app/kit";

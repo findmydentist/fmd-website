@@ -5,7 +5,7 @@ import { ArrowRight, Check, Info, Mail, MessageCircle, Phone, Sparkles } from "l
 // import MascotArt from "@/components/MascotArt"; // the earlier butler, see below
 import { MascotLoop } from "@/components/MascotLoop";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, useMe } from "@/lib/me";
 import { Container, Reveal } from "../ui";

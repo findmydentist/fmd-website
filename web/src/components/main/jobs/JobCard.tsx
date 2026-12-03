@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Verified } from "@/components/main/explore/icons";
 import { MEDIA } from "@/sample/media";
 import { ROLES, TYPES, type Employer, type Job } from "@/sample/jobs";

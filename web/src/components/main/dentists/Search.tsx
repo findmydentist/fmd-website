@@ -2,7 +2,7 @@
 
 import { Baby, BadgeCheck, CalendarCheck, CalendarClock, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock3, Grid2x2, HeartPulse, Languages, LoaderCircle, LocateFixed, MapPin, Maximize2, Search as SearchIcon, ShieldQuestion, SlidersHorizontal, Smile, Sparkles, Stethoscope, X } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { memo, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink, Panel } from "@/components/app/kit";

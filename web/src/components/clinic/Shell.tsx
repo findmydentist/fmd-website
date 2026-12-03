@@ -7,7 +7,7 @@ import {
 import { ThemeToggle } from "@/components/nav/ThemeSwitcher";
 import { sectionHref } from "./sections";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, use, useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ButtonLink, IconButton, Panel } from "@/components/app/kit";

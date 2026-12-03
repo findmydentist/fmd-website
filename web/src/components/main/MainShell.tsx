@@ -3,7 +3,7 @@
 // CalendarDays and FolderLock come back with the Appointments and Records tabs
 import { Briefcase, Compass, House, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { available, setLang, useT, type Lang, type MessageKey } from "@/lib/i18n";

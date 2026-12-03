@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import type { Viewer } from "@/lib/viewer";
 import { inbox, type Thread } from "@/sample/messages";

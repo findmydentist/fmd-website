@@ -4,7 +4,7 @@ import { AnimatePresence, motion, type Variants } from "motion/react";
 import { AlertTriangle, ArrowUp, Bell, Check, ChevronDown, Copy, FileClock, Globe, Lightbulb, Menu, Mic, MicOff, PanelLeftClose, PanelLeftOpen, Paperclip, Plus, Search, ShieldCheck, SquarePen, ThumbsDown, ThumbsUp, Trash2, Wallet, Wrench, X, type LucideIcon } from "lucide-react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ButtonLink, Tag } from "@/components/app/kit";
 import Contain from "@/components/Contain";

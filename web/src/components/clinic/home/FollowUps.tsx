@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Empty, Panel, Tag } from "@/components/app/kit";
 import { sectionHref } from "../sections";
 import { toggleFollowUp, type FollowUp } from "@/sample/clinic";

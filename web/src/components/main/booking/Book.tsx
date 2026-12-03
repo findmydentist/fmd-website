@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, BadgeCheck, CalendarPlus, Check, ChevronDown, CircleCheck, Clock3, MapPin, Moon, Sparkles, Stethoscope, Sun, Sunset, UserRound, Users, Wrench } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ButtonLink, Panel, Tag } from "@/components/app/kit";

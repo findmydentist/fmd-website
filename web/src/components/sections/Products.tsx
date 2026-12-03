@@ -3,7 +3,7 @@
 import { ArrowRight, BadgeCheck, Bot, Building2, CalendarDays, CreditCard, GraduationCap, HeartPulse, LayoutDashboard, Search, Sparkles, Stethoscope, UsersRound } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import MascotArt from "@/components/MascotArt";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { SPECIALTIES } from "@/lib/catalog";
 import { Container, Reveal, SectionHeader } from "../ui";

@@ -2,7 +2,7 @@
 
 import { ChatTray } from "./ChatTray";
 import { ArrowLeft, Flag } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { ButtonLink, Panel } from "@/components/app/kit";

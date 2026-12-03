@@ -9,7 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { PHONE, PORCELAIN } from "../MascotModel";
-import { VIDEOS, fetchVideo, wantVideo } from "../MascotArt";
+import { VIDEOS, fetchVideo } from "../MascotArt";
 
 /**
  * FMD AI's mascot beside the search bar: the guide (web/public/models/assistant.glb, built by
@@ -29,7 +29,6 @@ export type Mood = "idle" | "listening" | "thinking" | "explaining";
 const MOODS: Mood[] = ["idle", "listening", "thinking", "explaining"];
 const MOOD_V = 1;
 const moodVideo = (m: Mood) => `/models/videos/assistant-${m}.webm?v=${MOOD_V}`;
-if (VIDEOS) MOODS.forEach((m) => wantVideo(moodVideo(m))); // the loading screen fetches them (preloadModels imports this)
 
 const FADE = 0.5;
 const FOV = 20;

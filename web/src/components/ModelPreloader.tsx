@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const SEEN = "fmd-models-ready";
-const MAX_WAIT = 25000;
+const MAX_WAIT = 6000;
 
 /**
- * Home page loading screen: shown (server-rendered) while every 3D model downloads, then while each mascot's canvas is
- * set up and rendered once behind it (MascotArt's warm-up), then fades out, so the mascots are all there as you scroll. Skipped for the rest of the session once everything is cached;
+ * Home page loading screen: shown (server-rendered) while the hero's mascot downloads, then fades out. The other
+ * mascots load as they are scrolled to, behind their still pictures. Skipped for the rest of the session once everything is cached;
  * never shows for more than MAX_WAIT.
  */
 export default function ModelPreloader() {
@@ -32,14 +32,8 @@ export default function ModelPreloader() {
     };
     if (seen) void Promise.resolve().then(finish); // cached already: drop the screen straight away
     const timer = setTimeout(finish, MAX_WAIT);
-    // downloads are the first 80% of the bar, setting up the canvases the rest
     const bar = (f: number) => setPct((p) => Math.max(p, f));
-    import("./preloadModels").then(({ preloadModels }) =>
-      preloadModels((f) => bar(0.8 * f))
-        .then(() => import("./MascotArt"))
-        .then(({ warmedUp }) => warmedUp((f) => bar(0.8 + 0.2 * f)))
-        .then(finish),
-    );
+    import("./preloadModels").then(({ preloadModels }) => preloadModels(bar)).then(finish, finish);
     return () => clearTimeout(timer);
   }, []);
 
