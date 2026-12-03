@@ -512,7 +512,7 @@ export function DentistSearch({ first }: { first: Results | null }) {
 function NextVisit({ userId }: { userId?: string }) {
   const [b, setB] = useState<Booking | null>(null);
   useEffect(() => {
-    if (userId && DEMO_MODE) void listBookings(userId).then((l) => setB(l.filter((x) => isUpcoming(x) && x.start).sort((x, y) => x.start! - y.start!)[0] ?? null));
+    if (userId) void listBookings(userId).then((l) => setB(l.filter((x) => isUpcoming(x) && x.start).sort((x, y) => x.start! - y.start!)[0] ?? null));
   }, [userId]);
   if (!userId || !b?.start) return null;
   const at = (o: Intl.DateTimeFormatOptions) => new Date(b.start!).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...o });
