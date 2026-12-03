@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "@/components/Link";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CITIES } from "@/lib/catalog";
@@ -11,7 +12,10 @@ import { MEDIA } from "@/sample/media";
 import { DENTIST_ROLES, EXPERIENCE, FEATURED_EMPLOYERS, searchJobs, spaceCounts, SPACES, TEAM_ROLES, TYPES, type Job, type Space } from "@/sample/jobs";
 import { openCaseCount } from "@/sample/consults";
 import { EmployerLogo, JobCard } from "./JobCard";
-import { JobPage } from "./JobPage";
+
+
+// the split view's panel: laptops only, so it loads after the list
+const JobPage = dynamic(() => import("./JobPage").then((m) => m.JobPage), { ssr: false, loading: () => <div className="card h-[520px] animate-pulse" /> });
 
 function JobsTopLinks() {
   const viewer = useViewer();
