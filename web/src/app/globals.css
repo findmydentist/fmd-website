@@ -1533,23 +1533,23 @@ header > .nav-matte { view-transition-name: site-nav; }
   /* Navy frame, light content. A cool light page with white cards, cool grey lines and deep navy text; the top bars
      are solid navy (the dark homepage's brand colour) so every page has a clear frame. Every text colour here is at
      least 4.5:1 on both the page and white. --border: dividers and card edges · --border-strong: selected and hover */
-  /* Calm and bright (2026-11 redesign): off-white page, white cards separated by space and soft shadow, near-black
-     text, one deep royal blue for actions only. No pale-blue surfaces. */
-  --background: #f5f5f7;
-  --background-secondary: #ececf0;
+  /* Porcelain (2026-12): a cool blue-grey page, white cards separated by space and soft shadow, near-black
+     text, one deep royal blue for actions only. Cards stay pure white. */
+  --background: #e9eef6;
+  --background-secondary: #dfe6f1;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.85);
-  --glass-tint: rgba(245, 245, 247, 0.6);
-  --border: #e6e6eb;
-  --border-strong: #d2d2d7;
-  --edge-hi: #e6e6eb;
-  --edge-lo: #ececf0;
+  --glass-tint: rgba(233, 238, 246, 0.6);
+  --border: #d9e0ec;
+  --border-strong: #bfcadc;
+  --edge-hi: #d9e0ec;
+  --edge-lo: #e3e9f3;
   --inner-hi: rgba(255, 255, 255, 0.9);
   --text-primary: #1d1d1f;
   --text-secondary: #424245;
-  --text-muted: #6e6e73;
-  --text-faint: #6e6e73;
+  --text-muted: #5b6270;
+  --text-faint: #5b6270;
   --headline-from: #1d1d1f;
   --headline-to: #424245;
   --headline-accent: #0a3fd1;
@@ -1563,6 +1563,14 @@ header > .nav-matte { view-transition-name: site-nav; }
   --button-secondary: rgba(0, 0, 0, 0.04);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -16px rgb(0 0 0 / 0.12);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 44px -18px rgb(0 0 0 / 0.18);
+}
+/* Light looks: the porcelain page carries one quiet wash of light at the top, royal blue on one side and champagne on
+   the other, and fades to the plain page colour. Not fixed to the screen, so scrolling stays cheap on phones. */
+:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) body {
+  background-image:
+    radial-gradient(900px 520px at 88% -120px, rgb(30 79 214 / 0.13), transparent 70%),
+    radial-gradient(760px 460px at 4% -100px, rgb(214 176 92 / 0.14), transparent 70%);
+  background-repeat: no-repeat;
 }
 /* light themes: the top bars (FMD Main's header, the site navbar) are solid navy. They re-declare the dark tokens so
    everything inside (links, icons, the theme switch, and the menus that open from them) reads light on navy. */
