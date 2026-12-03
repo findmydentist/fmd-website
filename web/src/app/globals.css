@@ -1448,11 +1448,11 @@ header > .nav-matte { view-transition-name: site-nav; }
      least 4.5:1 on both the page and white. --border: dividers and card edges · --border-strong: selected and hover */
   /* Porcelain (2026-12): a cool blue-grey page, white cards separated by space and soft shadow, near-black
      text, one deep royal blue for actions only. Cards stay pure white. */
-  --background: #f1f5fc;
-  --background-secondary: #e6edf8;
+  --background: #e8eef9;
+  --background-secondary: #dde6f5;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-glass: rgba(255, 255, 255, 0.85);
+  --surface-glass: rgba(255, 255, 255, 0.78);
   --glass-tint: rgba(241, 245, 252, 0.6);
   --border: #d9e0ec;
   --border-strong: #bfcadc;
@@ -1461,8 +1461,8 @@ header > .nav-matte { view-transition-name: site-nav; }
   --inner-hi: rgba(255, 255, 255, 0.9);
   --text-primary: #0c1733;
   --text-secondary: #36415c;
-  --text-muted: #5b6270;
-  --text-faint: #5b6270;
+  --text-muted: #525a6b;
+  --text-faint: #545c6c;
   --headline-from: #0c1733;
   --headline-to: #24418f;
   --headline-accent: #0a3fd1;
@@ -1471,11 +1471,11 @@ header > .nav-matte { view-transition-name: site-nav; }
   --accent-soft: rgba(10, 63, 209, 0.07);
   --accent-glow: rgba(10, 63, 209, 0.16);
   --shadow: rgba(16, 42, 110, 0.18);
-  --button-primary: #0b37b8;
+  --button-primary: #0b1636;
   --button-primary-fg: #ffffff;
   --button-secondary: rgba(13, 42, 120, 0.06);
-  --shadow-card: 0 0 0 1px rgb(16 42 110 / 0.05), 0 1px 2px rgb(16 42 110 / 0.05), 0 24px 48px -28px rgb(16 42 110 / 0.3);
-  --shadow-lift: 0 0 0 1px rgb(16 42 110 / 0.08), 0 2px 4px rgb(16 42 110 / 0.06), 0 32px 60px -28px rgb(16 42 110 / 0.42);
+  --shadow-card: inset 0 1px 0 #ffffff, inset 0 -1px 0 rgb(20 28 50 / 0.05), 0 1px 2px rgb(20 28 50 / 0.08), 0 22px 36px -24px rgb(20 28 50 / 0.45);
+  --shadow-lift: inset 0 1px 0 #ffffff, 0 2px 5px rgb(20 28 50 / 0.09), 0 32px 48px -24px rgb(20 28 50 / 0.5);
 }
 /* light themes: the top bars (FMD Main's header, the site navbar) are solid navy. They re-declare the dark tokens so
    everything inside (links, icons, the theme switch, and the menus that open from them) reads light on navy. */
@@ -1786,8 +1786,8 @@ html:has(.scholar) {
 }
 html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]):has(.scholar) {
   color-scheme: light;
-  --background: #f1f5fc;
-  --background-secondary: #eef1f8;
+  --background: #e8eef9;
+  --background-secondary: #dde6f5;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.8);
@@ -1795,12 +1795,12 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
   --border-strong: #cfd6e4;
   --text-primary: #11151d;
   --text-secondary: #374151;
-  --text-muted: #525b6b;
-  --text-faint: #5f6878;
+  --text-muted: #4c5565;
+  --text-faint: #525b6b;
   --accent: #0a3fd1;
   --accent-soft: rgba(10, 63, 209, 0.08);
   --headline-accent: #0a3fd1;
-  --button-primary: #0b37b8;
+  --button-primary: #0b1636;
   --button-primary-fg: #ffffff;
   --button-secondary: rgba(17, 21, 29, 0.04);
   --tone-warn: #7a4f0f;
@@ -1865,12 +1865,12 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
   }
 }
 
-/* ---------------- Light look: "daylight" (Dec 2026) ----------------
-   White cards float on a page lit by sapphire and ice; depth comes from blue-tinted shadow, never from drawn outlines.
-   One deep sapphire panel per app (.jewel) carries the dark look's richness into the light one. */
-:root { --side-panel: rgb(0 0 0 / 0.2); --subj-1: #5b8cff; --subj-2: #d08a2e; --subj-3: #22a584; --subj-4: #c06be0; --subj-5: #e5637a; }
+/* ---------------- Light look: "porcelain and midnight" (Dec 2026) ----------------
+   A pearl page, smooth raised white cards (a bright top edge, a soft shadow, no outlines) and one midnight panel per
+   page (.jewel). One blue; buttons are midnight. */
+:root { --midnight: #14234f; --porcelain: var(--surface); --side-panel: rgb(0 0 0 / 0.2); --subj-1: #5b8cff; --subj-2: #d08a2e; --subj-3: #22a584; --subj-4: #c06be0; --subj-5: #e5637a; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) { --subj-1: #1e4fd6; --subj-2: #b45309; --subj-3: #0f8a6c; --subj-4: #a21caf; --subj-5: #c2334d; }
-:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) { --side-panel: #f2f6fe; }
+:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) { --midnight: #0b1636; --porcelain: linear-gradient(165deg, #ffffff, #f2f4f9); --side-panel: #eef3fb; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) body { background: transparent; }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) body::before {
   content: "";
@@ -1879,10 +1879,8 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(1000px 620px at 88% -8%, rgb(96 143 255 / 0.3), transparent 68%),
-    radial-gradient(820px 560px at -6% 4%, rgb(150 190 255 / 0.28), transparent 66%),
-    radial-gradient(1100px 620px at 52% 112%, rgb(126 205 240 / 0.24), transparent 68%),
-    linear-gradient(180deg, #f8faff, #ecf2fb);
+    radial-gradient(50% 60% at 82% 18%, #ffffff, transparent),
+    linear-gradient(160deg, #dce6f6, #eef3fb 45%, #d7e2f4);
 }
 :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .scholar { background: transparent !important; }
 @layer components {
@@ -1891,14 +1889,12 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .app-panel,
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .app-panel.app-solid {
     border: 0;
-    background: linear-gradient(180deg, #ffffff, rgb(255 255 255 / 0.9));
-    box-shadow:
-      inset 0 1px 0 #ffffff,
-      0 0 0 1px rgb(16 42 110 / 0.06),
-      0 1px 2px rgb(16 42 110 / 0.05),
-      0 28px 56px -32px rgb(16 42 110 / 0.34);
+    background: var(--porcelain);
+    box-shadow: var(--shadow-card);
   }
-  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .app-panel.app-solid { background: #ffffff; }
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .app-panel.app-solid { background: linear-gradient(#ffffff, #f4f6fa); }
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .card { background: var(--porcelain); }
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) header > .app-panel nav [aria-current="page"] { background: var(--midnight) !important; color: #ffffff !important; }
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .app-panel::before { content: none; }
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) a.app-panel { transition: box-shadow 0.3s, translate 0.3s var(--ease-out-expo); }
   @media (hover: hover) {
@@ -1912,7 +1908,7 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
   }
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .app-panel .font-light { font-weight: 450; }
 
-  /* the sapphire panel */
+  /* the midnight panel */
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel {
     --surface: #10255f;
     --surface-elevated: #17317a;
@@ -1933,25 +1929,26 @@ html:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="wh
     --button-primary: #ffffff;
     --button-primary-fg: #0b2a86;
     --button-secondary: rgb(255 255 255 / 0.12);
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.16);
     --tone-ok: #7fe3b2;
     --tone-warn: #ffcb94;
     --tone-bad: #ffa3a8;
     color: var(--text-primary);
-    background:
-      radial-gradient(620px 340px at 92% -10%, rgb(110 160 255 / 0.75), transparent 70%),
-      radial-gradient(520px 320px at 30% 130%, rgb(64 190 235 / 0.32), transparent 70%),
-      linear-gradient(135deg, #0a1b50, #0d2f8f 62%, #1647bd);
+    border-radius: 28px;
+    background: radial-gradient(60% 110% at 82% 70%, #2450b8, transparent 72%), #0b1636;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 30px 60px -30px rgb(11 42 134 / 0.75);
+      0 30px 50px -26px rgb(11 22 54 / 0.8);
   }
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel .app-panel {
     background: rgb(255 255 255 / 0.1);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
   }
-  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) header.jewel { border-radius: 26px; padding: 28px; }
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) header.jewel { padding: clamp(22px, 3vw, 44px); }
 
-  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel-light { border-radius: 26px; padding: clamp(18px, 2.4vw, 28px); }
+  :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel-light { padding: clamp(18px, 3vw, 40px); }
+  /* parts only the light look has (the mascot, the next visit) */
+  :root:not(:is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"])) .light-only { display: none; }
   /* a white control on the sapphire panel: the page's own colours again */
   :is([data-theme="pearl-light"], [data-theme="silver-light"], [data-theme="white-royal"]) .jewel .jewel-white {
     --surface-elevated: #ffffff;

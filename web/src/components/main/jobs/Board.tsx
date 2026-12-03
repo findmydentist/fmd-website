@@ -11,6 +11,7 @@ import { MEDIA } from "@/sample/media";
 import { DENTIST_ROLES, EXPERIENCE, FEATURED_EMPLOYERS, searchJobs, spaceCounts, SPACES, TEAM_ROLES, TYPES, type Job, type Space } from "@/sample/jobs";
 import { openCaseCount } from "@/sample/consults";
 import { EmployerLogo, JobCard } from "./JobCard";
+import { JobPage } from "./JobPage";
 
 function JobsTopLinks() {
   const viewer = useViewer();
@@ -51,8 +52,7 @@ export function JobsLanding() {
   const hero = (k: string) => MEDIA[k]!.src;
   return (
     <div className="grid gap-[var(--space-section)] pb-10">
-      <header className="grid gap-5 pt-4 sm:pt-8">
-        <p className="text-[12.5px] font-bold uppercase tracking-[0.22em] text-[var(--accent)]">FMD Jobs</p>
+      <header className="jewel grid gap-5">
         <h1 className="type-display max-w-[760px]">Careers in dentistry, from India&apos;s most trusted clinics.</h1>
         <p className="max-w-[560px] text-[17px] leading-relaxed text-ink-2">Apply with one profile. Talk to the clinic before you decide. Every listing is free to apply to, always.</p>
         <JobsTopLinks />
@@ -154,11 +154,13 @@ export function SpaceBoard({ space }: { space: Space }) {
   const viewer = useViewer();
   const [typing, setTyping] = useState(false);
   const hidden = useHideOnScrollDown() && !typing;
-  const key = params.toString();
+  // which job is open is not a filter: choosing one must not search again
+  const key = JSON.stringify(f);
   useEffect(() => {
     searchJobs(viewer?.id ?? null, { space, ...f }).then((r) => setItems(r.items));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the query string is the input
   }, [key, space, viewer?.id]);
+  const open = items?.find((j) => j.id === params.get("job")) ?? items?.[0] ?? null;
   const set = (k: string, v: string) => {
     const p = new URLSearchParams(params);
     if (v) p.set(k, v);
@@ -169,14 +171,14 @@ export function SpaceBoard({ space }: { space: Space }) {
 
   return (
     <div className="grid gap-8 pb-10">
-      <header className="grid gap-3 pt-2">
+      <header className="jewel grid gap-3">
         <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← FMD Jobs
         </Link>
         <h1 className="type-display">{SPACES[space].title}</h1>
         <p className="max-w-[560px] text-[16px] text-ink-2">{SPACES[space].line}</p>
         {space === "dentist" && (
-          <p className="w-fit rounded-full bg-[#1d1d1f] px-4 py-2 text-[12.5px] font-semibold text-white">Only dentists verified by FMD can apply to these roles</p>
+          <p className="w-fit rounded-full bg-ink/10 px-4 py-2 text-[13px] font-semibold text-ink">Only dentists verified by FMD can apply to these roles</p>
         )}
       </header>
 
@@ -248,9 +250,9 @@ export function SpaceBoard({ space }: { space: Space }) {
       </div>
 
       {items === null ? (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy>
+        <div className="grid gap-4 sm:grid-cols-2 lg:max-w-[400px] lg:grid-cols-1" aria-busy>
           {[0, 1, 2].map((i) => (
-            <div key={i} className="card h-[330px] animate-pulse" />
+            <div key={i} className="card h-[168px] animate-pulse" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -265,13 +267,21 @@ export function SpaceBoard({ space }: { space: Space }) {
           <p className="text-[14px] text-ink-3">
             {items.length} open role{items.length > 1 ? "s" : ""}
           </p>
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {items.map((j) => (
-              <li key={j.id} className="flex">
-                <JobCard j={j} />
-              </li>
-            ))}
-          </ul>
+          {/* laptops: the list, and the chosen job in full beside it. Smaller screens: a card opens the job's own page */}
+          <div className="grid gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:items-start">
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+              {items.map((j) => (
+                <li key={j.id} className="flex">
+                  <JobCard j={j} active={j.id === open?.id} onPick={() => set("job", j.id)} />
+                </li>
+              ))}
+            </ul>
+            {open && (
+              <div className="sticky top-[204px] hidden max-h-[calc(100dvh-220px)] overflow-y-auto rounded-[var(--radius-card)] [scrollbar-width:thin] lg:block">
+                <JobPage key={open.id} jobId={open.id} />
+              </div>
+            )}
+          </div>
         </>
       )}
     </div>

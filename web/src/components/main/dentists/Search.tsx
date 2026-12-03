@@ -12,6 +12,7 @@ import { SponsoredBadge } from "@/components/badges";
 import { LANGUAGES, SERVICES, SPECIALTIES } from "@/lib/catalog";
 import { feeRange, when } from "@/lib/format";
 import { parseFilters } from "@/lib/dentistFilters";
+import { isUpcoming, listBookings, type Booking } from "@/sample/bookings";
 import { noteSearch } from "@/sample/content";
 import { useMe } from "@/lib/me";
 import { DentistCardsSkeleton } from "../Skeletons";
@@ -219,9 +220,15 @@ export function DentistSearch({ first }: { first: Results | null }) {
       {/* both open on the tap itself; until the dentist's details are in, they show a skeleton */}
       <DentistPreview open={!!preview} p={preview && shown?.id === preview ? shown : null} last={shown} onClose={() => setPreview(null)} />
       <DentistSheet open={!!preview} p={preview && shown?.id === preview ? shown : null} last={shown} onClose={() => setPreview(null)} />
-      <div className="jewel-light jewel grid grid-cols-[minmax(0,1fr)] gap-4">
-        <div>
-          <h1 className="text-[26px] font-semibold text-ink sm:text-[30px]">Find a dentist</h1>
+      <div className="find-top grid grid-cols-[minmax(0,1fr)] gap-4 lg:flex lg:items-stretch">
+      <div className="jewel-light jewel relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] content-center gap-5 lg:pr-[250px]">
+        {/* clipped by its own box: the list of places may hang below the panel */}
+        <div aria-hidden className="light-only pointer-events-none absolute inset-0 hidden overflow-hidden rounded-[28px] lg:block">
+          {/* eslint-disable-next-line @next/next/no-img-element -- already sized, optimised WebP */}
+          <img src="/models/stills/hero-sitting.webp?v=2" alt="" decoding="async" className="jewel-mascot absolute -right-[92px] bottom-0 h-[230px] w-auto max-w-none" />
+        </div>
+        <div className="relative">
+          <h1 className="text-[clamp(28px,4vw,48px)] font-medium leading-[1.06] tracking-[-0.035em] text-ink">Find a dentist</h1>
           <p className="mt-1 text-[14.5px] text-ink-3">Search by problem, treatment, dentist or clinic. Suggestions are based on what you search for; they are not a diagnosis.</p>
         </div>
 
@@ -297,6 +304,8 @@ export function DentistSearch({ first }: { first: Results | null }) {
             </button>
           </p>
         )}
+      </div>
+      <NextVisit userId={me?.id} />
       </div>
 
       {/* tabs */}
@@ -496,6 +505,27 @@ export function DentistSearch({ first }: { first: Results | null }) {
         </Sheet>
       )}
     </div>
+  );
+}
+
+/** The signed-in person's next visit, beside the search panel (light look; nothing when there is none) */
+function NextVisit({ userId }: { userId?: string }) {
+  const [b, setB] = useState<Booking | null>(null);
+  useEffect(() => {
+    if (userId && DEMO_MODE) void listBookings(userId).then((l) => setB(l.filter((x) => isUpcoming(x) && x.start).sort((x, y) => x.start! - y.start!)[0] ?? null));
+  }, [userId]);
+  if (!userId || !b?.start) return null;
+  const at = (o: Intl.DateTimeFormatOptions) => new Date(b.start!).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", ...o });
+  return (
+    <aside aria-label="Your next visit" className="next-visit light-only card flex shrink-0 flex-col gap-1 !rounded-[28px] p-6 lg:w-[248px]">
+      <p className="text-[14.5px] text-ink-3">Your next visit</p>
+      <p className="text-[30px] font-medium leading-tight tracking-[-0.03em] text-ink">{at({ weekday: "short", day: "numeric", month: "short" })}</p>
+      <p className="text-[18px] font-semibold text-ink">{at({ hour: "numeric", minute: "2-digit" })}</p>
+      <p className="text-[14.5px] text-ink-2">{b.dentist.name}</p>
+      <ButtonLink href={`/appointments/${b.id}`} className="mt-4 w-full lg:mt-auto">
+        View visit
+      </ButtonLink>
+    </aside>
   );
 }
 

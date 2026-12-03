@@ -1,8 +1,8 @@
-import Image from "next/image";
+import { BriefcaseBusiness, Clock3, MapPin, type LucideIcon } from "lucide-react";
+import type { MouseEvent, ReactNode } from "react";
 import Link from "@/components/Link";
 import { Verified } from "@/components/main/explore/icons";
-import { MEDIA } from "@/sample/media";
-import { ROLES, TYPES, type Employer, type Job } from "@/sample/jobs";
+import { QUALIFICATIONS, TYPES, type Employer, type Job } from "@/sample/jobs";
 
 export const rupees = (n: number) => `₹${n >= 100000 ? `${(n / 100000).toFixed(n % 100000 ? 1 : 0)}L` : `${Math.round(n / 1000)}k`}`;
 export const pay = (j: Pick<Job, "salary" | "role">) =>
@@ -17,7 +17,7 @@ export function EmployerLogo({ e, size = 52, dark = false }: { e: Pick<Employer,
   return (
     <span
       aria-hidden
-      className={`grid shrink-0 place-items-center font-extrabold tracking-[-0.02em] ${dark ? "bg-[#1d1d1f] text-white" : "bg-[var(--accent-soft)] text-[var(--accent)]"}`}
+      className={`grid shrink-0 place-items-center font-extrabold tracking-[-0.02em] ${dark ? "bg-[var(--midnight)] text-white" : "bg-[var(--accent-soft)] text-[var(--accent)]"}`}
       style={{ width: size, height: size, borderRadius: Math.round(size * 0.3), fontSize: Math.round(size * 0.34) }}
     >
       {e.logo}
@@ -25,51 +25,56 @@ export function EmployerLogo({ e, size = 52, dark = false }: { e: Pick<Employer,
   );
 }
 
-/** A listing on the board: a photo strip from the employer, the facts that decide a click, nothing else. */
-export function JobCard({ j }: { j: Job }) {
-  const photos = j.employer.photos.slice(0, 3).map((k) => MEDIA[k]).filter(Boolean);
-  const dentist = j.space === "dentist";
+/** "₹50,000 to ₹75,000" + "a month": the number leads. */
+export const payParts = (j: Pick<Job, "salary" | "role">): [string, string] =>
+  j.salary ? [`₹${j.salary.min.toLocaleString("en-IN")} to ₹${j.salary.max.toLocaleString("en-IN")}`, j.role === "locum" ? "a day" : "a month"] : ["Pay at interview", ""];
+
+/**
+ * A listing: who, how much, and the facts that decide a click. `onPick`: beside a split view, a plain click on a laptop
+ * opens the job there instead of on its own page.
+ */
+export function JobCard({ j, active, onPick }: { j: Job; active?: boolean; onPick?: () => void }) {
+  const [amount, per] = payParts(j);
+  const pick = (e: MouseEvent) => {
+    if (!onPick || e.metaKey || e.ctrlKey || e.shiftKey || !matchMedia("(min-width: 1024px)").matches) return;
+    e.preventDefault();
+    onPick();
+  };
   return (
-    <Link href={`/jobs/${j.id}`} className="card group flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-[var(--shadow-lift)]">
-      {photos.length > 0 && (
-        <span className="grid h-36 grid-cols-[2fr_1fr] gap-1 overflow-hidden">
-          <span className="relative">
-            <Image src={photos[0]!.src} alt="" fill sizes="(min-width: 1024px) 260px, 60vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-          </span>
-          <span className="grid gap-1">
-            {photos.slice(1).map((m) => (
-              <span key={m!.key} className="relative">
-                <Image src={m!.src} alt="" fill sizes="140px" className="object-cover" />
-              </span>
-            ))}
-          </span>
-        </span>
-      )}
-      <span className="flex flex-1 flex-col gap-3 p-5">
-        <span className="flex items-center gap-3">
-          <EmployerLogo e={j.employer} size={44} dark={dentist} />
-          <span className="min-w-0">
-            <span className="flex items-center gap-1.5 text-[13.5px] font-semibold text-ink-2">
-              <span className="truncate">{j.employer.name}</span>
-              {j.employer.verified && <Verified size={14} />}
-            </span>
-            <span className="block truncate text-[12.5px] text-ink-3">
-              {j.area}, {j.city}
-            </span>
+    <Link
+      href={`/jobs/${j.id}`}
+      onClick={pick}
+      aria-current={active ? "true" : undefined}
+      className={`card flex w-full flex-col gap-3 p-5 transition-shadow duration-300 hover:shadow-[var(--shadow-lift)] ${active ? "lg:outline lg:outline-2 lg:outline-[var(--accent)]" : ""}`}
+    >
+      <span className="flex items-center gap-3">
+        <EmployerLogo e={j.employer} size={48} dark />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[17px] font-semibold leading-snug tracking-[-0.01em] text-ink">{j.title}</span>
+          <span className="flex items-center gap-1.5 text-[14px] text-ink-3">
+            <span className="truncate">{j.employer.name}</span>
+            {j.employer.verified && <Verified size={14} />}
           </span>
         </span>
-        <span className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink">{j.title}</span>
-        <span className="flex flex-wrap gap-1.5 text-[12px] font-semibold">
-          <span className="rounded-full bg-[var(--background)] px-2.5 py-1 text-ink-2">{ROLES[j.role]}</span>
-          <span className="rounded-full bg-[var(--background)] px-2.5 py-1 text-ink-2">{TYPES[j.type]}</span>
-          {dentist && <span className="rounded-full bg-[#1d1d1f] px-2.5 py-1 text-white">{j.specialization ?? j.qualification}</span>}
-          <span className="rounded-full bg-[var(--background)] px-2.5 py-1 text-ink-2">{j.min_years ? `${j.min_years}+ years` : "Freshers welcome"}</span>
-        </span>
-        <span className="mt-auto flex items-end justify-between gap-3 pt-1">
-          <span className="text-[15px] font-bold text-ink">{pay(j)}</span>
-          <span className="text-[12px] text-ink-3">{postedAgo(j.posted_at)}</span>
-        </span>
+      </span>
+      <span className="text-[21px] font-bold leading-tight tracking-[-0.015em] text-ink">
+        {amount} {per && <span className="whitespace-nowrap text-[14px] font-normal tracking-normal text-ink-3">{per}</span>}
+      </span>
+      <span className="flex flex-wrap gap-x-4 gap-y-1.5 text-[14px] text-ink-2">
+        <Fact icon={MapPin}>{j.area}, {j.city}</Fact>
+        <Fact icon={BriefcaseBusiness}>{TYPES[j.type]}</Fact>
+        <Fact icon={Clock3}>{j.min_years ? `${j.min_years}+ years` : "Freshers welcome"}</Fact>
+      </span>
+      <span className="mt-auto flex flex-wrap justify-between gap-x-3 text-[13px] text-ink-3">
+        <span>{j.specialization ?? QUALIFICATIONS[j.qualification]}</span>
+        <span>{postedAgo(j.posted_at)}</span>
       </span>
     </Link>
   );
 }
+
+const Fact = ({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) => (
+  <span className="inline-flex items-center gap-1.5">
+    <Icon aria-hidden className="size-4 shrink-0 text-[var(--accent)]" strokeWidth={1.75} /> {children}
+  </span>
+);

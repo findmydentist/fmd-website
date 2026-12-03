@@ -1,5 +1,6 @@
 "use client";
 
+import { Hospital } from "lucide-react";
 import Link from "@/components/Link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
@@ -81,7 +82,7 @@ export function ConsultBoard() {
 
   return (
     <div className="type-read grid gap-8 pb-10">
-      <header className="grid gap-3 pt-2">
+      <header className="jewel grid gap-3">
         <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← FMD Jobs
         </Link>
@@ -148,7 +149,7 @@ export function ConsultBoard() {
       </div>
 
       {tab === "cases" ? (
-        <List items={cases} empty="No open cases match these filters">
+        <List rows items={cases} empty="No open cases match these filters">
           {(c: ConsultCase) => <CaseCard key={c.id} c={c} onOpen={() => setOpenCase(c)} />}
         </List>
       ) : (
@@ -178,17 +179,17 @@ export function ConsultBoard() {
   );
 }
 
-function List<T>({ items, empty, children }: { items: T[] | null; empty: string; children: (x: T) => ReactNode }) {
+function List<T>({ items, empty, rows, children }: { /** one per line, not a grid */ rows?: boolean; items: T[] | null; empty: string; children: (x: T) => ReactNode }) {
   if (!items)
     return (
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3" aria-busy>
+      <div className={rows ? "grid gap-4" : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"} aria-busy>
         {[0, 1, 2].map((i) => (
-          <div key={i} className="card h-[164px] animate-pulse" />
+          <div key={i} className="card h-[124px] animate-pulse" />
         ))}
       </div>
     );
   if (!items.length) return <p className="card px-6 py-14 text-center text-[16px] font-semibold text-ink">{empty}</p>;
-  return <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{items.map((x) => children(x))}</ul>;
+  return <ul className={rows ? "grid gap-4" : "grid gap-5 sm:grid-cols-2 xl:grid-cols-3"}>{items.map((x) => children(x))}</ul>;
 }
 
 /* The board shows only what decides a click: what, where, for how much. Everything else waits in the detail sheet. */
@@ -211,22 +212,36 @@ function Fee({ pay, size = 17 }: { pay: Pay; size?: number }) {
   );
 }
 
+/** One open case, read left to right: the specialty, what and where, when, how much. */
 function CaseCard({ c, onOpen }: { c: ConsultCase; onOpen: () => void }) {
+  const [fee, basis] = payParts(c.pay);
   return (
-    <li className="flex">
-      <button type="button" onClick={onOpen} className={cardBtn} aria-haspopup="dialog">
-        <span className="grid gap-1.5">
-          <span className="text-[17px] font-semibold leading-snug tracking-[-0.015em] text-ink [text-wrap:balance]">{c.procedure}</span>
-          <span className="truncate text-[14px] text-ink-3">
-            {c.clinic.name} · {c.area}
+    <li>
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        className="card group grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-4 p-4 text-left transition-[translate,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:grid-cols-[160px_minmax(0,1fr)_190px_140px_auto] lg:pr-6"
+      >
+        <span className="col-span-2 flex items-center justify-between gap-2 rounded-[14px] bg-[var(--midnight)] px-4 py-3 text-white lg:col-span-1 lg:min-h-[92px] lg:flex-col lg:items-start lg:justify-center lg:gap-1">
+          <span className="text-[15.5px] font-semibold leading-tight">{SPECIALTIES[c.specialty]}</span>
+          <span className="shrink-0 text-[13.5px] text-white/85">
+            {c.cases} case{c.cases > 1 ? "s" : ""}
           </span>
         </span>
-        <span className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
-          <Fee pay={c.pay} />
-          <span className="shrink-0 text-[13px] font-medium text-[var(--accent)]">
-            {SPECIALTIES[c.specialty]}
-            {c.cases > 1 && <span className="text-ink-3"> · {c.cases} cases</span>}
+        <span className="col-span-2 grid gap-1.5 lg:col-span-1">
+          <span className="text-[18px] font-semibold leading-snug tracking-[-0.015em] text-ink [text-wrap:balance]">{c.procedure}</span>
+          <span className="flex items-center gap-1.5 text-[14.5px] text-ink-3">
+            <Hospital aria-hidden className="size-4 shrink-0" strokeWidth={1.75} /> {c.clinic.name}, {c.area}
           </span>
+        </span>
+        <span className="text-[15px] font-medium leading-snug text-ink">{c.when || "Ask the clinic"}</span>
+        <span className="grid justify-items-end text-right">
+          <span className="text-[22px] font-bold leading-tight tabular-nums tracking-[-0.015em] text-ink">{fee}</span>
+          <span className="text-[14px] text-ink-3">{basis}</span>
+        </span>
+        <span className="col-span-2 grid min-h-11 place-items-center rounded-xl border-[1.5px] border-[var(--text-primary)] px-5 text-[15px] font-semibold text-ink transition-colors group-hover:bg-[var(--text-primary)] group-hover:text-[var(--surface)] lg:col-span-1">
+          View
         </span>
       </button>
     </li>

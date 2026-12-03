@@ -15,7 +15,7 @@ import { getJob, JOB_REPORTS, jobState, QUALIFICATIONS, reportJob, ROLES, SPACES
 import { MEDIA } from "@/sample/media";
 import { MessagesOff, openThread } from "@/sample/messages";
 import { getSaved, toggleSaved } from "@/sample/saved";
-import { EmployerLogo, pay, postedAgo } from "./JobCard";
+import { EmployerLogo, pay, payParts, postedAgo } from "./JobCard";
 
 function Gallery({ j }: { j: Job }) {
   const photos = j.employer.photos.map((k) => MEDIA[k]).filter((m): m is NonNullable<typeof m> => !!m);
@@ -169,9 +169,10 @@ function ReportJob({ userId, id, onClose, onDone }: { userId: string | null; id:
   );
 }
 
-/** /jobs/[id] */
-export function JobPage() {
-  const { id } = useParams<{ id: string }>();
+/** /jobs/[id]; with `jobId`, the same job as the split view's panel (Board) */
+export function JobPage({ jobId }: { jobId?: string }) {
+  const params = useParams<{ id: string }>();
+  const id = jobId ?? params.id;
   const router = useRouter();
   const viewer = useViewer();
   const [j, setJ] = useState<Job | null | undefined>(undefined);
@@ -215,6 +216,110 @@ export function JobPage() {
       setNote(e instanceof MessagesOff ? e.message : "Couldn't open a chat. Try again.");
     }
   };
+
+  const actions = (
+    <>
+          {mine ? (
+            <div className="grid gap-1 rounded-[16px] bg-[var(--accent-soft)] p-4">
+              <p className="text-[14.5px] font-bold text-ink">You applied · {STATUS_LABEL[mine.status]}</p>
+              <Link href="/jobs/applications" className="text-[13.5px] font-semibold">
+                See your applications
+              </Link>
+            </div>
+          ) : blocked ? (
+            <div className="grid gap-2 rounded-[16px] bg-[var(--background)] p-4">
+              <p className="text-[14.5px] font-bold text-ink">For verified dentists only</p>
+              <p className="text-[13.5px] text-ink-2">Dentist roles open once FMD has checked your registration.</p>
+              <Link href="/account/dentist" className="text-[13.5px] font-semibold">
+                Get verified
+              </Link>
+            </div>
+          ) : (
+            <Button onClick={() => (viewer ? setApplying(true) : login())} disabled={state !== "active"} className="w-full">
+              Apply with your FMD profile
+            </Button>
+          )}
+          <Button variant="secondary" onClick={message} className="w-full">
+            Message {j.employer.kind === "dentist" ? j.employer.name.split(" ").slice(0, 2).join(" ") : "the clinic"}
+          </Button>
+          <button
+            type="button"
+            onClick={() => (viewer ? toggleSaved(viewer.id, "job", j.id).then(setSaved) : login())}
+            aria-pressed={saved}
+            className={`flex h-11 items-center justify-center gap-2 rounded-full text-[14px] font-semibold ${saved ? "text-[var(--accent)]" : "text-ink-2 hover:text-ink"}`}
+          >
+            <Keep size={18} filled={saved} /> {saved ? "Kept" : "Keep for later"}
+          </button>
+          {note && (
+            <p role="status" className="text-[13px] text-ink-2">
+              {note}
+            </p>
+          )}
+    </>
+  );
+  const sheets = (
+    <>
+      {applying && viewer && (
+        <ApplySheet
+          j={j}
+          viewer={viewer}
+          onClose={() => setApplying(false)}
+          onDone={(a) => {
+            setApplying(false);
+            setMine(a);
+          }}
+        />
+      )}
+      {reporting && <ReportJob userId={viewer?.id ?? null} id={j.id} onClose={() => setReporting(false)} onDone={() => (setReporting(false), setNote("Thanks, FMD's team will review this job."))} />}
+    </>
+  );
+  const photo = MEDIA[j.employer.photos[0] ?? ""];
+  if (jobId)
+    return (
+      <article className="card overflow-hidden" aria-label={j.title}>
+        {photo && (
+          <div className="relative h-[180px]">
+            <Image src={photo.src} alt={photo.alt} fill sizes="820px" className="object-cover" />
+          </div>
+        )}
+        <div className="grid gap-6 p-7">
+          <header className="flex items-center gap-4">
+            <EmployerLogo e={j.employer} size={54} dark />
+            <div className="min-w-0">
+              <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-ink">{j.title}</h2>
+              <p className="flex flex-wrap items-center gap-1.5 text-[15px] text-ink-3">
+                {j.employer.name} {j.employer.verified ? <Verified size={15} /> : "(not yet checked by FMD)"} <span>in {j.area}, {j.city}</span>
+              </p>
+            </div>
+          </header>
+          <dl className="flex flex-wrap gap-x-10 gap-y-4 rounded-2xl bg-[var(--background)] px-5 py-4">
+            {([["Pay", payParts(j).join(" ")], ["Type", TYPES[j.type]], ["Experience", j.min_years ? `${j.min_years}+ years` : "Freshers welcome"]] as const).map(([k, v]) => (
+              <div key={k}>
+                <dt className="text-[14px] text-ink-3">{k}</dt>
+                <dd className="text-[17px] font-semibold text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="max-w-[65ch] text-[15.5px] leading-relaxed text-ink-2">{j.description}</p>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <List title="You need" items={j.requirements} />
+            <List title="You get" items={j.benefits} />
+          </div>
+          <List title="Day to day" items={j.day_to_day.filter((x) => x !== "-")} />
+          <div className="grid max-w-[420px] gap-3">{actions}</div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-ink-3">
+            <Link href={`/jobs/${j.id}`} className="font-semibold text-[var(--accent)]">
+              Open full page
+            </Link>
+            <button type="button" onClick={() => (viewer ? setReporting(true) : login())} className="min-h-9 font-semibold hover:text-ink">
+              Report this job
+            </button>
+            <span>A real employer never asks you to pay to apply.</span>
+          </div>
+        </div>
+        {sheets}
+      </article>
+    );
 
   return (
     <div className="grid gap-8 pb-10">
@@ -275,56 +380,10 @@ export function JobPage() {
 
         <aside className="card grid gap-4 p-6 lg:sticky lg:top-24">
           <p className="text-[24px] font-bold tracking-[-0.02em] text-ink">{pay(j)}</p>
-          {mine ? (
-            <div className="grid gap-1 rounded-[16px] bg-[var(--accent-soft)] p-4">
-              <p className="text-[14.5px] font-bold text-ink">You applied · {STATUS_LABEL[mine.status]}</p>
-              <Link href="/jobs/applications" className="text-[13.5px] font-semibold">
-                See your applications
-              </Link>
-            </div>
-          ) : blocked ? (
-            <div className="grid gap-2 rounded-[16px] bg-[var(--background)] p-4">
-              <p className="text-[14.5px] font-bold text-ink">For verified dentists only</p>
-              <p className="text-[13.5px] text-ink-2">Dentist roles open once FMD has checked your registration.</p>
-              <Link href="/account/dentist" className="text-[13.5px] font-semibold">
-                Get verified
-              </Link>
-            </div>
-          ) : (
-            <Button onClick={() => (viewer ? setApplying(true) : login())} disabled={state !== "active"} className="w-full">
-              Apply with your FMD profile
-            </Button>
-          )}
-          <Button variant="secondary" onClick={message} className="w-full">
-            Message {j.employer.kind === "dentist" ? j.employer.name.split(" ").slice(0, 2).join(" ") : "the clinic"}
-          </Button>
-          <button
-            type="button"
-            onClick={() => (viewer ? toggleSaved(viewer.id, "job", j.id).then(setSaved) : login())}
-            aria-pressed={saved}
-            className={`flex h-11 items-center justify-center gap-2 rounded-full text-[14px] font-semibold ${saved ? "text-[var(--accent)]" : "text-ink-2 hover:text-ink"}`}
-          >
-            <Keep size={18} filled={saved} /> {saved ? "Kept" : "Keep for later"}
-          </button>
-          {note && (
-            <p role="status" className="text-[13px] text-ink-2">
-              {note}
-            </p>
-          )}
+          {actions}
         </aside>
       </div>
-      {applying && viewer && (
-        <ApplySheet
-          j={j}
-          viewer={viewer}
-          onClose={() => setApplying(false)}
-          onDone={(a) => {
-            setApplying(false);
-            setMine(a);
-          }}
-        />
-      )}
-      {reporting && <ReportJob userId={viewer?.id ?? null} id={j.id} onClose={() => setReporting(false)} onDone={() => (setReporting(false), setNote("Thanks, FMD's team will review this job."))} />}
+      {sheets}
     </div>
   );
 }
