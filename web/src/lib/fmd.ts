@@ -24,23 +24,45 @@ export type User = {
   emergency_contact_name?: string | null;
   emergency_contact_phone?: string | null;
   created_at: string;
+  // personal details the backend keeps (absent in the frontend demo)
+  date_of_birth?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  landmark?: string | null;
+  /** a code from GET /reference/indian-states; state_name is its name */
+  state?: string | null;
+  state_name?: string | null;
+  postal_code?: string | null;
+  country?: string;
+  /** /api/v1/me/photo?v=…, or null */
+  photo_url?: string | null;
 };
 
-/** DentistProfileRead. Verification is set by FMD staff; changing council or registration number resets it to unverified. */
+/**
+ * DentistProfileRead in server/app/schemas/dentist_profile.py (the fields this site reads). `council` is a code from
+ * GET /reference/dental-councils (useCouncils in lib/me.ts has the names). Verification is set by FMD staff; changing
+ * council or registration number resets it to unverified. `specialties` are verified MDS specialties only.
+ */
 export type DentistProfile = {
-  council: string;
-  registration_no: string;
-  qualifications: string | null;
-  specialisation: string | null;
+  council: string | null;
+  registration_no: string | null;
+  registration_year: number | null;
   verification_status: "unverified" | "pending" | "verified" | "rejected";
+  specialties: string[];
 };
+
+/** DentistProfileWrite: the registration as the dentist claims it. */
+export type DentistRegistration = { council: string; registration_no: string; registration_year: number };
+
+/** DentalCouncil: GET /reference/dental-councils */
+export type Council = { code: string; name: string };
 
 /** MeRead: GET /auth/me */
 export type Me = User & {
   mfa_method: string | null;
   mfa_methods: string[];
   dentist_profile: DentistProfile | null;
-  workspaces: { clinic_id: string; clinic_name: string; role: "owner" | "dentist" | "receptionist" }[];
+  workspaces: { clinic_id: string; clinic_name: string; role: Role }[];
 };
 
 export type MfaChallenge = { mfa_required: true; challenge_token: string };
@@ -104,7 +126,7 @@ export type OtpPurpose = "signup" | "login" | "reset_password";
 
 export const auth = {
   sendOtp: (identifier: string, purpose: OtpPurpose) => fmd<void>("/auth/otp", { body: { identifier, purpose } }),
-  /** Non-production backends hand back the last OTP so the demo works without SMS. */
+  /** Frontend demo only (fmdDemo.ts): the last OTP, so the demo works without SMS. The FastAPI backend has no such route. */
   devOtp: () => fmd<{ code: string | null }>("/auth/otp/dev").then((r) => r.code, () => null),
   register: (b: { full_name: string; phone: string; password: string; otp: string; marketing_opt_in: boolean }) =>
     fmd<User>("/auth/register", { body: { ...b, accept_terms: true, age_confirmed: true } }),
@@ -134,14 +156,28 @@ export type Session = {
 };
 
 /** ProfileUpdateRequest: PATCH /me */
+/**
+ * ProfileUpdateRequest: the whole set of personal details, every time (fields left out are cleared). An address is
+ * all or nothing: flat/house, city, state and PIN code together.
+ */
 export type ProfileUpdate = {
   full_name: string;
   year_of_birth: number | null;
   gender: "female" | "male" | "other" | "undisclosed" | null;
   city: string | null;
-  emergency_contact_name: string | null;
-  emergency_contact_phone: string | null;
+  date_of_birth?: string | null;
+  address_line1?: string | null;
+  address_line2?: string | null;
+  landmark?: string | null;
+  state?: string | null;
+  postal_code?: string | null;
+  country?: string;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
 };
+
+/** PincodeInfo: GET /me/address/pincode/{pin} */
+export type Pincode = { postal_code: string; city: string; state: string | null; localities: string[] };
 
 /**
  * /me/*: account settings. Changing a verified email and removing an email are confirmed with a code texted to the
@@ -149,6 +185,14 @@ export type ProfileUpdate = {
  */
 export const account = {
   updateProfile: (p: Partial<ProfileUpdate> & { full_name: string }) => fmd<Me>("/me", { method: "PATCH", body: p }),
+  /** a JPEG, PNG or WebP photo; the backend re-encodes it (drops location data) */
+  setPhoto: (file: File) => upload<Me>("/me/photo", "PUT", { file }),
+  removePhoto: () => fmd<Me>("/me/photo", { method: "DELETE" }),
+  /** the city and state for an Indian PIN code */
+  pincode: (pin: string) => fmd<Pincode>(`/me/address/pincode/${encodeURIComponent(pin)}`),
+  /** what a location fills in (never the flat or house): GET /me/address/reverse */
+  reverse: (lat: number, lng: number) =>
+    fmd<{ country: string | null; state: string | null; city: string | null; address_line2: string | null; postal_code: string | null }>(`/me/address/reverse?lat=${lat.toFixed(5)}&lng=${lng.toFixed(5)}`),
   /** the backend signs every device out afterwards, this one included */
   changePassword: (current_password: string, new_password: string) => fmd<void>("/me/password", { body: { current_password, new_password } }),
   /** a new email, or (with the code from startEmailChange) one replacing a verified email; then a code goes to it */
@@ -165,14 +209,43 @@ export const account = {
   sessions: () => fmd<Session[]>("/me/sessions"),
   revokeSession: (id: string) => fmd<void>(`/me/sessions/${id}`, { method: "DELETE" }),
   /** 409 when the registration number belongs to another FMD account */
-  saveDentistProfile: (p: Omit<DentistProfile, "verification_status">) => fmd<DentistProfile>("/me/dentist-profile", { method: "PUT", body: p }),
+  saveDentistProfile: (r: DentistRegistration) => fmd<DentistProfile>("/me/dentist-profile", { method: "PUT", body: r }),
   /** 404 when there's none yet (GET /auth/me carries it too) */
   dentistProfile: () => fmd<DentistProfile>("/me/dentist-profile"),
 };
 
+/** /reference/*: fixed lists, public */
+export const reference = {
+  councils: () => fmd<Council[]>("/reference/dental-councils"),
+  states: () => fmd<{ code: string; name: string }[]>("/reference/indian-states"),
+  /** ISO 3166 codes the backend accepts for an address */
+  countries: () => fmd<string[]>("/reference/countries"),
+};
+
+/**
+ * A multipart upload (photos, verification documents) to the FastAPI backend. Not in the frontend demo. An expired
+ * session is renewed once, like fmd().
+ */
+export async function upload<T>(path: string, method: "POST" | "PUT", fields: Record<string, string | Blob>, retry = true): Promise<T> {
+  if (isDemo()) throw new ApiError("Uploads need the FMD backend; the frontend demo can't store files.", 501, "demo");
+  const body = new FormData();
+  for (const [k, v] of Object.entries(fields)) body.append(k, v);
+  let res: Response;
+  try {
+    res = await fetch(BASE + path, { method, body });
+  } catch {
+    throw new ApiError("Can't reach FMD right now. Check your connection and try again.", 0, "network");
+  }
+  const data = await res.json().catch(() => null);
+  const expired = res.status === 401 && (data as { error?: { message?: string } } | null)?.error?.message === EXPIRED;
+  if (expired && retry && (await refresh())) return upload<T>(path, method, fields, false);
+  if (!res.ok) throw new ApiError(errorMessage(res.status, data), res.status, (data as { error?: { code?: string } } | null)?.error?.code ?? "error");
+  return data as T;
+}
+
 /* ---------------- clinics and invitations: server/app/schemas/clinic.py ---------------- */
 
-export type Role = "owner" | "dentist" | "receptionist";
+export type Role = "owner" | "manager" | "dentist" | "receptionist";
 export type Clinic = {
   id: string;
   name: string;
@@ -183,28 +256,61 @@ export type Clinic = {
   timezone: string;
   status: string;
   created_at: string;
+  /** set up only: no patients, calendar or bills until its owner is a dentist FMD has verified */
+  awaiting_owner?: boolean;
 };
 export type ClinicWrite = { name: string; city: string; phone: string; email?: string | null; gstin?: string | null };
+export type Engagement = "associate" | "consultant";
+/** one person's link to the clinic: invited (not answered), requested (a dentist asked to join), active, or ended */
 export type Member = {
-  user: { id: string; full_name: string; phone: string; email: string | null };
+  user: { id: string; full_name: string; phone: string | null; email: string | null };
   role: Role;
-  status: "active" | "deactivated";
+  engagement: Engagement | null;
+  status: "invited" | "requested" | "active" | "ended";
   created_at: string;
+  started_at: string | null;
+  ended_at: string | null;
+  end_reason: string | null;
+  note?: string | null;
 };
-export type Invite = { id: string; email: string; role: Role; expires_at: string; created_at: string };
+/** a link invite sent by SMS to a mobile not on FMD yet (old email links still show) */
+export type Invite = {
+  id: string;
+  email: string | null;
+  phone?: string | null;
+  role: Role;
+  engagement?: Engagement | null;
+  expires_at: string;
+  created_at: string;
+  sms_status?: "sent" | "skipped" | "logged" | null;
+  sends?: number;
+  last_sent_at?: string | null;
+};
+export type InviteCreated = Invite & { url: string };
+/** in_app: they're on FMD and see it there (member, status invited); link: a link went to their mobile (invite) */
+export type InviteResult = { channel: "in_app" | "link"; sent_to: string; member: Member | null; invite: InviteCreated | null };
+export type InviteWrite = { phone?: string; dentist_id?: string; role: Role; engagement?: Engagement | null; note?: string | null };
 export type InvitePreview = { clinic_name: string; clinic_city: string; role: Role; email_hint: string; expires_at: string };
 
 /** /clinics/*: a clinic's workspace. Editing it, its members and its invitations is for the owner only. */
 export const clinics = {
-  create: (c: ClinicWrite) => fmd<Clinic>("/clinics", { body: c }),
+  create: (c: ClinicWrite & { role: "owner" | "manager"; clinic_type: string; postal_code: string; state: string; chairs: number }) => fmd<Clinic>("/clinics", { body: c }),
   /** the clinic, and your role in it */
   get: (id: string) => fmd<{ clinic: Clinic; role: Role }>(`/clinics/${id}`),
   update: (id: string, c: Partial<ClinicWrite>) => fmd<Clinic>(`/clinics/${id}`, { method: "PATCH", body: c }),
   members: (id: string) => fmd<Member[]>(`/clinics/${id}/members`),
-  updateMember: (id: string, userId: string, m: { role?: Role; status?: Member["status"] }) =>
+  updateMember: (id: string, userId: string, m: { role?: Role; engagement?: Engagement }) =>
     fmd<Member>(`/clinics/${id}/members/${userId}`, { method: "PATCH", body: m }),
-  invite: (id: string, email: string, role: Role) => fmd<Invite & { url: string }>(`/clinics/${id}/invitations`, { body: { email, role } }),
+  /** the dentist's future visits here, which ending their link cancels */
+  endPreview: (id: string, userId: string) => fmd<{ future_appointments: { id: string; starts_at: string; patient: { full_name: string; phone: string | null } }[] }>(`/clinics/${id}/members/${userId}/end-preview`),
+  endMember: (id: string, userId: string, reason: string) => fmd<Member>(`/clinics/${id}/members/${userId}/end`, { body: { reason } }),
+  restartMember: (id: string, userId: string) => fmd<Member>(`/clinics/${id}/members/${userId}/restart`, { method: "POST" }),
+  approveJoin: (id: string, userId: string, engagement: Engagement) => fmd<Member>(`/clinics/${id}/members/${userId}/approve`, { body: { engagement } }),
+  declineJoin: (id: string, userId: string, reason: string | null) => fmd<void>(`/clinics/${id}/members/${userId}/decline`, { body: { reason } }),
+  cancelMemberInvite: (id: string, userId: string) => fmd<void>(`/clinics/${id}/members/${userId}/invite`, { method: "DELETE" }),
+  invite: (id: string, b: InviteWrite) => fmd<InviteResult>(`/clinics/${id}/invitations`, { body: b }),
   invitations: (id: string) => fmd<Invite[]>(`/clinics/${id}/invitations`),
+  resendInvite: (id: string, inviteId: string) => fmd<InviteCreated>(`/clinics/${id}/invitations/${inviteId}/resend`, { method: "POST" }),
   revokeInvite: (id: string, inviteId: string) => fmd<void>(`/clinics/${id}/invitations/${inviteId}`, { method: "DELETE" }),
 };
 

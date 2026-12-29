@@ -6,6 +6,8 @@ import { Button, ButtonLink, Panel, Tag } from "@/components/app/kit";
 import { Sheet } from "@/components/app/Sheet";
 import { sectionHref } from "../sections";
 import type { DemoUser } from "@/lib/demo";
+import { DEMO_MODE } from "@/toggle";
+import { AskPanel } from "../ai/AskPanel";
 import { briefingText, decideAiTask, type AiTask, type ClinicHome } from "@/sample/clinic";
 
 const SUGGESTIONS = ["Who's due for recall?", "Summarise yesterday's collections", "Find gaps in Thursday's schedule"];
@@ -43,17 +45,17 @@ function ReviewDialog({ task, onClose, onApprove }: { task: AiTask; onClose: () 
       {p && "recipients" in p && (
         <>
           <p className="mt-4 text-[13px] font-medium uppercase tracking-[0.1em] text-ink-3">Recipients</p>
-          <ul className="mt-1.5 space-y-1 text-[15px] text-ink-2">
+          <ul className="mt-1.5 space-y-1 text-[length:calc(15px*var(--ts))] text-ink-2">
             {p.recipients.map((r) => (
               <li key={r}>{r}</li>
             ))}
           </ul>
           <p className="mt-4 text-[13px] font-medium uppercase tracking-[0.1em] text-ink-3">Message</p>
-          <p className="mt-1.5 rounded-2xl border border-line bg-[var(--surface-glass)] p-3.5 text-[15px] leading-relaxed text-ink-2">{p.message}</p>
+          <p className="mt-1.5 rounded-2xl border border-line bg-[var(--surface-glass)] p-3.5 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{p.message}</p>
         </>
       )}
       {p && "lines" in p && (
-        <dl className="mt-4 divide-y divide-[var(--border)] text-[15px]">
+        <dl className="mt-4 divide-y divide-[var(--border)] text-[length:calc(15px*var(--ts))]">
           {p.lines.map(([k, v]) => (
             <div key={k} className="flex justify-between py-2 text-ink-2">
               <dt>{k}</dt>
@@ -97,7 +99,7 @@ export function TaskCard({ task, clinicId, onChange }: { task: AiTask; clinicId:
   return (
     <div ref={card} tabIndex={-1} className={`app-panel flex min-w-[272px] outline-none snap-start flex-col gap-2.5 p-4 transition-opacity lg:min-w-0 ${skipped ? "opacity-60" : ""}`}>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[15px] font-medium leading-snug text-ink">{task.title}</p>
+        <p className="text-[length:calc(15px*var(--ts))] font-medium leading-snug text-ink">{task.title}</p>
         {task.status === "proposed" && task.needsApproval && <Tag tone="warn">Needs approval</Tag>}
         {task.status === "approved" && <Tag tone="ok">Approved</Tag>}
         {task.status === "done" && <Tag tone="ok">Done</Tag>}
@@ -117,7 +119,7 @@ export function TaskCard({ task, clinicId, onChange }: { task: AiTask; clinicId:
           </>
         )}
         {task.status === "approved" && <p className="text-[13.5px] text-ink-2">{DONE_NOTE[task.id] ?? "Approved (demo)"}</p>}
-        {task.status === "done" && task.opens && sectionHref(`/clinic/${clinicId}`, task.opens) && (
+        {(task.status === "done" || !task.needsApproval) && task.opens && sectionHref(`/clinic/${clinicId}`, task.opens) && (
           <ButtonLink size="sm" variant="secondary" href={sectionHref(`/clinic/${clinicId}`, task.opens)!}>
             {task.actionLabel}
           </ButtonLink>
@@ -143,7 +145,7 @@ export function TaskCard({ task, clinicId, onChange }: { task: AiTask; clinicId:
   );
 }
 
-export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome; user: DemoUser; clinicId: string; onTask: (t: AiTask) => void }) {
+export function AiBriefing({ home, text, user, clinicId, onTask }: { home: ClinicHome; /** the sentence under the greeting; the sample clinic's when left out */ text?: string; user: DemoUser; clinicId: string; onTask: (t: AiTask) => void }) {
   const [draft, setDraft] = useState("");
   const [thread, setThread] = useState<string[]>([]);
   const ask = (text: string) => {
@@ -162,13 +164,13 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
       <div className="pointer-events-none absolute -right-24 -top-36 h-[320px] w-[520px] rounded-full bg-[radial-gradient(closest-side,var(--accent-glow),transparent)] opacity-60" aria-hidden />
       <p className="relative flex items-center gap-2.5 text-[13.5px] text-ink-3">
         <span className="size-7 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,#dbe7ff,var(--accent)_45%,#1b2c66_80%)] shadow-[0_0_18px_var(--accent-glow)]" aria-hidden />
-        FMD Manager · briefing generated {generated} from the calendar, patients and billing
+        FMD Manager · briefing generated {generated} from the calendar, patients{DEMO_MODE || user.role !== "dentist" ? " and billing" : ""}
       </p>
-      <h2 className="relative mt-3 bg-gradient-to-b from-[var(--headline-from)] to-[var(--headline-to)] bg-clip-text text-[26px] font-light tracking-[-0.03em] text-transparent sm:text-[30px]">
+      <h2 className="relative mt-3 bg-gradient-to-b from-[var(--headline-from)] to-[var(--headline-to)] bg-clip-text text-[length:calc(26px*var(--hs))] font-light tracking-[-0.03em] text-transparent sm:text-[length:calc(30px*var(--hs))]">
         {greeting(user)}
       </h2>
-      <p className="relative mt-2 max-w-[780px] text-[16px] leading-relaxed text-ink-2">
-        <Emphasised text={briefingText(home)} />
+      <p className="relative mt-2 max-w-[780px] text-[length:calc(16px*var(--ts))] leading-relaxed text-ink-2">
+        <Emphasised text={text ?? briefingText(home)} />
       </p>
 
       {home.tasks.length > 0 && (
@@ -179,6 +181,9 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
         </div>
       )}
 
+      {!DEMO_MODE && user.role === "clinic_owner" && <AskPanel />}
+      {DEMO_MODE && (
+      <>
       <form onSubmit={submit} className="relative mt-5 flex items-center gap-2 rounded-full border border-line-strong bg-[color-mix(in_srgb,var(--background)_55%,transparent)] py-1.5 pl-5 pr-1.5">
         <label htmlFor="ask-fmd" className="sr-only">
           Ask FMD Manager to do something
@@ -188,7 +193,7 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Ask FMD Manager to do something…"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
+          className="min-w-0 flex-1 bg-transparent text-[length:calc(15px*var(--ts))] text-ink outline-none placeholder:text-ink-3"
         />
         <button type="button" aria-label="Speak (coming soon)" disabled className="grid size-9 shrink-0 place-items-center rounded-full text-ink-3">
           <Mic className="size-[18px]" strokeWidth={1.5} />
@@ -213,6 +218,8 @@ export function AiBriefing({ home, user, clinicId, onTask }: { home: ClinicHome;
             </li>
           ))}
         </ul>
+      )}
+      </>
       )}
     </Panel>
   );

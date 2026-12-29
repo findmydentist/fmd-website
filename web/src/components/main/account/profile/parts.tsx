@@ -4,6 +4,7 @@ import { BadgeCheck, Briefcase, Building2, Check, ChevronRight, GraduationCap, H
 import Link from "@/components/Link";
 import { Tag } from "@/components/app/kit";
 import { fmtPhone, initials, type Me } from "@/lib/fmd";
+import { useCouncils } from "@/lib/me";
 import type { AccountType } from "@/sample/onboarding";
 import type { FeedItem } from "@/sample/content";
 import { Keep } from "../../explore/icons";
@@ -27,7 +28,7 @@ export const HIGHLIGHTS: Story[] = [
     photo: "/img/tx-cleaning.png",
     slides: [
       { image: "/img/tx-cleaning.png", fit: "inset", tone: "from-emerald-500/40 via-teal-500/20", eyebrow: "March 2026", title: "Six-monthly check-up", text: "Scaling and polish at Demo Dental Studio. All clear, next visit in September. (Demo)" },
-      { tone: "from-sky-500/40 via-indigo-500/20", eyebrow: "Tip from my dentist", title: "Floss once a day", text: "Brushing misses the gaps between teeth. Gentle flossing or interdental brushes reach them.", link: { href: "/explore", label: "More tips in Explore" } },
+      { tone: "from-[rgb(var(--accent-rgb)/0.4)] via-indigo-500/20", eyebrow: "Tip from my dentist", title: "Floss once a day", text: "Brushing misses the gaps between teeth. Gentle flossing or interdental brushes reach them.", link: { href: "/explore", label: "More tips in Explore" } },
     ],
   },
   {
@@ -35,7 +36,7 @@ export const HIGHLIGHTS: Story[] = [
     name: "Aligners",
     photo: "/img/tx-aligners.png",
     slides: [
-      { image: "/img/tx-aligners.png", fit: "inset", tone: "from-sky-500/40 via-blue-500/20", eyebrow: "Week 1", title: "First set of trays", text: "A bit tight for two days, then fine. 22 hours a day! (Demo)" },
+      { image: "/img/tx-aligners.png", fit: "inset", tone: "from-[rgb(var(--accent-rgb)/0.4)] via-blue-500/20", eyebrow: "Week 1", title: "First set of trays", text: "A bit tight for two days, then fine. 22 hours a day! (Demo)" },
       { image: "/img/tx-aligners.png", fit: "inset", tone: "from-violet-500/40 via-indigo-500/20", eyebrow: "Week 12", title: "Halfway there", text: "The gap at the front is nearly closed.", link: { href: "/dentists?specialty=Orthodontist", label: "Find orthodontists" } },
     ],
   },
@@ -52,7 +53,7 @@ export const HIGHLIGHTS: Story[] = [
     name: "Implants",
     photo: "/img/tx-implants.png",
     slides: [
-      { image: "/img/tx-implants.png", fit: "inset", tone: "from-cyan-500/40 via-sky-500/20", eyebrow: "Reading up", title: "How implants work", text: "Assessment, placing the implant, healing, then the crown. It takes a few months. (Demo)", link: { href: "/dentists?service=Dental+Implants", label: "Find implant dentists" } },
+      { image: "/img/tx-implants.png", fit: "inset", tone: "from-cyan-500/40 via-[rgb(var(--accent-rgb)/0.2)]", eyebrow: "Reading up", title: "How implants work", text: "Assessment, placing the implant, healing, then the crown. It takes a few months. (Demo)", link: { href: "/dentists?service=Dental+Implants", label: "Find implant dentists" } },
     ],
   },
   {
@@ -107,7 +108,7 @@ export function SavedPanel({ posts }: { posts: FeedItem[] | null }) {
       <span className="grid size-16 place-items-center rounded-3xl bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
         <Keep className="size-7" strokeWidth={1.5} />
       </span>
-      <p className="text-[20px] font-semibold text-ink">Save posts</p>
+      <p className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">Save posts</p>
       <p className="text-[14px] text-ink-3">Tap Save (the tooth) on a post in Explore to keep it here. Only you can see what you save.</p>
       <Link href="/explore" className="text-[14px] font-medium text-[var(--accent)] hover:underline">
         Go to Explore
@@ -120,11 +121,12 @@ export function SavedPanel({ posts }: { posts: FeedItem[] | null }) {
 
 export function Intro({ v }: { v: AccountView }) {
   const { me, clinic, accountType } = v;
+  const { name: councilName } = useCouncils();
   return (
     <section aria-label="Intro" className={`grid gap-3 ${fbCard}`}>
-      <h2 className="text-[20px] font-bold text-ink">Intro</h2>
-      {me.dentist_profile?.specialisation && <p className="text-center text-[15px] text-ink">{me.dentist_profile.specialisation}</p>}
-      <ul className="grid gap-3 text-[15px] text-ink-2">
+      <h2 className="text-[length:calc(20px*var(--hs))] font-bold text-ink">Intro</h2>
+      {!!me.dentist_profile?.specialties.length && <p className="text-center text-[length:calc(15px*var(--ts))] text-ink">{me.dentist_profile.specialties.join(", ")}</p>}
+      <ul className="grid gap-3 text-[length:calc(15px*var(--ts))] text-ink-2">
         {clinic && (
           <li className="flex items-center gap-3">
             <Building2 className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Works at <b className="font-semibold text-ink">{clinic.clinic_name}</b></span>
@@ -132,7 +134,7 @@ export function Intro({ v }: { v: AccountView }) {
         )}
         {me.dentist_profile && (
           <li className="flex items-center gap-3">
-            <BadgeCheck className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Registered with <b className="font-semibold text-ink">{me.dentist_profile.council}</b></span>
+            <BadgeCheck className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} /> <span>Registered with <b className="font-semibold text-ink">{councilName(me.dentist_profile.council)}</b></span>
           </li>
         )}
         {me.city && (
@@ -175,15 +177,15 @@ export function FollowingCard({ v }: { v: AccountView }) {
   return (
     <section aria-label="Following" className={`grid gap-3 ${fbCard}`}>
       <div>
-        <h2 className="text-[20px] font-bold text-ink">Following</h2>
-        <p className="text-[15px] text-ink-3">{follows.length} dentists</p>
+        <h2 className="text-[length:calc(20px*var(--hs))] font-bold text-ink">Following</h2>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-3">{follows.length} dentists</p>
       </div>
       {follows.length ? (
         <ul className="grid grid-cols-3 gap-3">
           {follows.slice(0, 9).map((a) => (
             <li key={a.id}>
               <Link href={`/dentists/${a.id}`} className="grid gap-1 text-[13px] font-semibold leading-tight text-ink hover:underline">
-                <span className="grid aspect-square place-items-center rounded-lg bg-[var(--surface-elevated)] text-[20px] font-semibold">{initials(a.name)}</span>
+                <span className="grid aspect-square place-items-center rounded-lg bg-[var(--surface-elevated)] text-[length:calc(20px*var(--hs))] font-semibold">{initials(a.name)}</span>
                 <span className="line-clamp-2">{a.name}</span>
               </Link>
             </li>
@@ -256,7 +258,7 @@ export function OwnGrid({ me, posts, reels }: { me: Me; posts: FeedItem[] | null
       <span className="grid size-16 place-items-center rounded-3xl bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--accent)]">
         <Icon className="size-7" strokeWidth={1.5} />
       </span>
-      <p className="text-[20px] font-semibold text-ink">{reels ? `No ${vid} yet` : "No posts yet"}</p>
+      <p className="text-[length:calc(20px*var(--hs))] font-semibold text-ink">{reels ? `No ${vid} yet` : "No posts yet"}</p>
       <p className="max-w-[40ch] text-[14px] text-ink-3">
         {verified
           ? reels
@@ -310,7 +312,7 @@ export function GetVerified({ me, accountType, certificate }: { me: Me; accountT
             <BadgeCheck className="size-8" strokeWidth={1.75} />
           </span>
           <div className="min-w-0 flex-1 basis-[240px]">
-            <p className="text-[17px] font-semibold text-ink">{head}</p>
+            <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">{head}</p>
             <p className="mt-0.5 text-[13.5px] text-ink-2">
               A verified badge shows patients that FMD has checked your dental council registration. Verified dentists get the blue tick, can post in Explore and show as verified in search.
             </p>

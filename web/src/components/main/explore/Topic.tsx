@@ -40,8 +40,8 @@ export function TopicPage() {
         ) : (
           <>
             <header className="grid gap-3">
-              <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[36px]">{page.topic.title}</h1>
-              <div className="grid max-w-[62ch] gap-3 text-[15.5px] leading-relaxed text-ink-2">
+              <h1 className="text-[length:calc(30px*var(--hs))] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[length:calc(36px*var(--hs))]">{page.topic.title}</h1>
+              <div className="grid max-w-[62ch] gap-3 text-[length:calc(15.5px*var(--ts))] leading-relaxed text-ink-2">
                 {page.topic.explainer.map((x) => (
                   <p key={x}>{x}</p>
                 ))}
@@ -50,7 +50,7 @@ export function TopicPage() {
             </header>
 
             <section aria-labelledby="t-posts" className="grid gap-3">
-              <h2 id="t-posts" className="text-[17px] font-bold text-ink">
+              <h2 id="t-posts" className="text-[length:calc(17px*var(--ts))] font-bold text-ink">
                 From dentists on FMD
               </h2>
               {page.posts.length ? <Grid items={page.posts} /> : <p className="card px-6 py-8 text-center text-[14px] text-ink-3">No posts about {page.topic.title.toLowerCase()} yet.</p>}
@@ -58,7 +58,7 @@ export function TopicPage() {
 
             <section aria-labelledby="t-dentists" className="grid gap-3">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 id="t-dentists" className="text-[17px] font-bold text-ink">
+                <h2 id="t-dentists" className="text-[length:calc(17px*var(--ts))] font-bold text-ink">
                   Dentists who treat this
                 </h2>
                 <Link href={`/dentists?specialty=${encodeURIComponent(page.topic.specialty)}`} className="text-[13.5px] font-semibold text-[var(--accent)] hover:underline">
@@ -72,7 +72,7 @@ export function TopicPage() {
                       <Link href={`/dentists/${d.id}`} className="flex items-center gap-3">
                         {d.photo ? (
                           <span className="relative size-12 shrink-0 overflow-hidden rounded-[16px] bg-[var(--background-secondary)]">
-                            <Image src={d.photo} alt="" fill sizes="48px" className="object-cover" />
+                            <Image src={d.photo} unoptimized={d.photo.startsWith("/api/")} alt="" fill sizes="48px" className="object-cover" />
                           </span>
                         ) : (
                           <Monogram name={d.name} size={48} />
@@ -83,7 +83,7 @@ export function TopicPage() {
                             {d.verification.status === "verified" && <Verified size={13} />}
                           </span>
                           <span className="block truncate text-[12.5px] text-ink-3">
-                            {d.clinic.name} · {d.clinic.area}
+                            {d.clinic ? `${d.clinic.name} · ${d.clinic.area}` : d.specialty}
                           </span>
                         </span>
                       </Link>

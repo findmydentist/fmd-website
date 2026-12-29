@@ -61,7 +61,7 @@ export function useAccountProfile() {
     seen,
     loadPosts,
     /** "Endodontics · Clinic owner · Dentist", or what a patient is */
-    headline: [me.dentist_profile?.specialisation, ...roleWords].filter(Boolean).join(" · ") || "Patient on FindMyDentist",
+    headline: [me.dentist_profile?.specialties[0], ...roleWords].filter(Boolean).join(" · ") || "Patient on FindMyDentist",
     clinic: me.workspaces[0],
     /** verified dentists can post */
     canPost: me.dentist_profile?.verification_status === "verified",

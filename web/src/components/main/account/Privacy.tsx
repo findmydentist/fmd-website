@@ -31,7 +31,9 @@ import {
   type ExportJob,
   type Kind,
 } from "@/sample/privacy";
+import { DEMO_MODE } from "@/toggle";
 import { Section } from "./Dentist";
+import { LiveDeleteAccount } from "./LiveDeletion";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const ALL = Object.keys(CHANNELS) as Channel[];
@@ -54,7 +56,7 @@ export function PrivacyPage() {
         <ArrowLeft className="size-4" strokeWidth={1.5} /> Settings
       </Link>
       <div>
-        <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
+        <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
           Privacy and data <Tag tone="muted">Demo · saved in this browser</Tag>
         </h1>
         <p className="mt-1 max-w-[680px] text-[14.5px] text-ink-3">
@@ -65,7 +67,7 @@ export function PrivacyPage() {
       {/* remounts when marketing changes: withdrawing it switches offers off */}
       <Messages key={String(marketing)} me={me} marketing={marketing} />
       <DataExport me={me} />
-      <DeleteAccount me={me} />
+      {DEMO_MODE ? <DeleteAccount me={me} /> : <LiveDeleteAccount me={me} />}
     </div>
   );
 }

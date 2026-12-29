@@ -15,9 +15,11 @@ import {
   clinicJobs,
   closeJob,
   DENTIST_ROLES,
+  EQUIPMENT,
   getJob,
   jobState,
   myJobs,
+  PAY_BASIS,
   postJob,
   QUALIFICATIONS,
   renewJob,
@@ -38,7 +40,7 @@ const employerName = (v: Viewer) => (v.kind === "clinic_owner" && v.clinicId ===
 function Gate({ viewer, what }: { viewer: Viewer | null; what: string }) {
   return (
     <div className="card mx-auto grid max-w-[560px] justify-items-center gap-3 px-6 py-14 text-center">
-      <h1 className="text-[17px] font-semibold text-ink">{viewer ? `Only clinic owners, verified dentists and dental companies can ${what}` : `Log in to ${what}`}</h1>
+      <h1 className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">{viewer ? `Only clinic owners, verified dentists and dental companies can ${what}` : `Log in to ${what}`}</h1>
       {viewer?.kind === "clinic_staff" && <p className="text-[14px] text-ink-3">Ask your clinic owner to post it. You can still reply to applicants from Your listings.</p>}
       {viewer ? <ButtonLink href="/jobs">Back to jobs</ButtonLink> : <ButtonLink href="/login?next=/jobs/new">Log in</ButtonLink>}
     </div>
@@ -57,10 +59,11 @@ export function NewJobPage() {
   if (!canPostJobs(viewer)) return <Gate viewer={viewer} what="post jobs" />;
   const me = viewer!;
   const set = <K extends keyof JobInput>(k: K, v: JobInput[K]) => (setErr(null), setF((x) => ({ ...x, [k]: v })));
+  const per = f.role === "locum" ? "a day" : "a month";
   const roles = space === "team" ? TEAM_ROLES : DENTIST_ROLES;
   const pick = (s: Space) => {
     setSpace(s);
-    setF((x) => ({ ...x, employer: x.employer || employerName(me), role: s === "team" ? "assistant" : "associate", qualification: s === "team" ? "Diploma" : "BDS" }));
+    setF((x) => ({ ...x, employer: x.employer || employerName(me), role: s === "team" ? "assistant" : "associate", pay_basis: s === "team" ? undefined : (x.pay_basis ?? "fixed"), equipment: s === "team" ? undefined : x.equipment, qualification: s === "team" ? "Diploma" : "BDS" }));
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -71,7 +74,7 @@ export function NewJobPage() {
       setErr((x as Error).message);
     }
   };
-  const preview: Job = { ...f, id: "preview", space: space ?? "dentist", employer: { id: me.id, kind: posterOf(me).kind, name: f.employer || employerName(me), verified: false, clinic_id: null, logo: (f.employer || employerName(me)).slice(0, 2).toUpperCase(), photos: [], about: "", city: f.city }, day_to_day: [], requirements: [], benefits: [], posted_at: new Date().toISOString(), expires_at: new Date().toISOString(), status: "active", posted_by: me.id, demo: true };
+  const preview: Job = { ...f, salary: f.pay_basis === "share" ? null : f.salary, id: "preview", space: space ?? "dentist", employer: { id: me.id, kind: posterOf(me).kind, name: f.employer || employerName(me), verified: false, clinic_id: null, logo: (f.employer || employerName(me)).slice(0, 2).toUpperCase(), photos: [], about: "", city: f.city }, day_to_day: [], requirements: [], benefits: [], posted_at: new Date().toISOString(), expires_at: new Date().toISOString(), status: "active", posted_by: me.id, demo: true };
 
   return (
     <div className="mx-auto grid w-full max-w-[880px] gap-6 pb-10">
@@ -79,8 +82,8 @@ export function NewJobPage() {
         <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← FMD Jobs
         </Link>
-        <h1 className="text-[32px] font-bold tracking-[-0.03em] text-ink">Post a job</h1>
-        <p className="text-[15px] text-ink-2">It runs for 30 days and you can renew it. People apply inside FMD with their career profile.</p>
+        <h1 className="text-[length:calc(32px*var(--hs))] font-bold tracking-[-0.03em] text-ink">Post a job</h1>
+        <p className="text-[length:calc(15px*var(--ts))] text-ink-2">It runs for 30 days and you can renew it. People apply inside FMD with their career profile.</p>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-2" aria-label="Which space">
@@ -90,9 +93,9 @@ export function NewJobPage() {
             type="button"
             aria-pressed={space === s}
             onClick={() => pick(s)}
-            className={`grid gap-2 rounded-[24px] p-6 text-left transition-shadow ${space === s ? (s === "dentist" ? "bg-[#1d1d1f] text-white" : "bg-[var(--accent)] text-white") : "card hover:shadow-[var(--shadow-lift)]"}`}
+            className={`grid gap-2 rounded-[24px] p-6 text-left transition-shadow ${space === s ? "bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white" : "card hover:shadow-[var(--shadow-lift)]"}`}
           >
-            <span className="text-[20px] font-bold tracking-[-0.02em]">{SPACES[s].title}</span>
+            <span className="text-[length:calc(20px*var(--hs))] font-bold tracking-[-0.02em]">{SPACES[s].title}</span>
             <span className={`text-[14px] ${space === s ? "text-white/85" : "text-ink-3"}`}>{SPACES[s].line}</span>
           </button>
         ))}
@@ -152,14 +155,50 @@ export function NewJobPage() {
                 <input className={fieldCls} type="number" min={0} max={40} value={f.min_years} onChange={(e) => set("min_years", Number(e.target.value))} />
               </Field>
             </div>
+            <Field label="Working days and hours (optional)" hint="Many dentists work at two clinics, so the days decide it.">
+              <input className={fieldCls} value={f.hours ?? ""} onChange={(e) => set("hours", e.target.value)} maxLength={60} placeholder="e.g. Mon to Sat, 10 am to 7 pm" />
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Pay from (₹ a month, optional)">
-                <input className={fieldCls} type="number" min={0} value={f.salary?.min ?? ""} onChange={(e) => set("salary", e.target.value ? { min: Number(e.target.value), max: f.salary?.max ?? Number(e.target.value) } : null)} />
-              </Field>
-              <Field label="Pay up to">
-                <input className={fieldCls} type="number" min={0} value={f.salary?.max ?? ""} disabled={!f.salary} onChange={(e) => f.salary && set("salary", { ...f.salary, max: Number(e.target.value) })} />
-              </Field>
+              {space === "dentist" && (
+                <Field label="How they're paid">
+                  <select className={fieldCls} value={f.pay_basis ?? "fixed"} onChange={(e) => set("pay_basis", e.target.value as JobInput["pay_basis"])}>
+                    {Object.entries(PAY_BASIS).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              {space === "dentist" && f.pay_basis && f.pay_basis !== "fixed" && (
+                <Field label="Share of treatment fees (%)">
+                  <input className={fieldCls} type="number" min={1} max={100} required value={f.share ?? ""} onChange={(e) => set("share", e.target.value ? Number(e.target.value) : undefined)} />
+                </Field>
+              )}
+              {f.pay_basis !== "share" && (
+                <>
+                  <Field label={`Pay from (₹ ${per}, optional)`} hint={f.salary ? undefined : "Left empty, the job says “Pay not shared”."}>
+                    <input className={fieldCls} type="number" min={0} value={f.salary?.min ?? ""} onChange={(e) => set("salary", e.target.value ? { min: Number(e.target.value), max: f.salary?.max ?? Number(e.target.value) } : null)} />
+                  </Field>
+                  <Field label="Pay up to">
+                    <input className={fieldCls} type="number" min={0} value={f.salary?.max ?? ""} disabled={!f.salary} onChange={(e) => f.salary && set("salary", { ...f.salary, max: Number(e.target.value) })} />
+                  </Field>
+                </>
+              )}
             </div>
+            {space === "dentist" && (
+              <fieldset>
+                <legend className="mb-1.5 text-[14px] text-ink-3">Equipment at the clinic (optional)</legend>
+                <div className="flex flex-wrap gap-x-5">
+                  {(Object.entries(EQUIPMENT) as [keyof typeof EQUIPMENT, string][]).map(([k, v]) => (
+                    <label key={k} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-[15px] text-ink">
+                      <input type="checkbox" checked={f.equipment?.includes(k) ?? false} onChange={(e) => set("equipment", e.target.checked ? [...(f.equipment ?? []), k] : f.equipment?.filter((x) => x !== k))} className="size-4 accent-[var(--accent)]" />
+                      {v}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             <Field label="About the role">
               <textarea className={`${fieldCls} h-28 resize-y py-2.5`} value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={1500} />
             </Field>
@@ -178,7 +217,7 @@ export function NewJobPage() {
             </div>
           </div>
           <aside className="grid gap-3 lg:sticky lg:top-24">
-            <p className="text-[13px] font-bold uppercase tracking-[0.18em] text-ink-3">Preview</p>
+            <p className="text-[15px] font-semibold text-ink">Preview</p>
             <JobCard j={preview} />
           </aside>
         </form>
@@ -221,7 +260,7 @@ export function MyJobsPage() {
           <Link href="/jobs" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
             ← FMD Jobs
           </Link>
-          <h1 className="text-[32px] font-bold tracking-[-0.03em] text-ink">Your listings</h1>
+          <h1 className="text-[length:calc(32px*var(--hs))] font-bold tracking-[-0.03em] text-ink">Your listings</h1>
         </div>
         {canPostJobs(viewer) && <ButtonLink href="/jobs/new">Post a job</ButtonLink>}
       </header>
@@ -229,7 +268,7 @@ export function MyJobsPage() {
         <div className="card h-48 animate-pulse" aria-busy />
       ) : jobs.length === 0 ? (
         <div className="card grid justify-items-center gap-3 px-6 py-14 text-center">
-          <p className="text-[17px] font-semibold text-ink">No listings yet</p>
+          <p className="text-[length:calc(17px*var(--ts))] font-semibold text-ink">No listings yet</p>
           {canPostJobs(viewer) && <ButtonLink href="/jobs/new">Post your first job</ButtonLink>}
         </div>
       ) : (
@@ -241,7 +280,7 @@ export function MyJobsPage() {
             return (
               <li key={j.id} className="card flex flex-wrap items-center gap-4 p-5">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/jobs/mine/${j.id}`} className="block truncate text-[16.5px] font-bold text-ink hover:underline">
+                  <Link href={`/jobs/mine/${j.id}`} className="block truncate text-[length:calc(16.5px*var(--ts))] font-bold text-ink hover:underline">
                     {j.title}
                   </Link>
                   <span className="block text-[13.5px] text-ink-3">
@@ -311,7 +350,7 @@ export function ApplicantsPage() {
         <Link href="/jobs/mine" className="w-fit text-[13.5px] font-semibold text-ink-3 hover:text-ink">
           ← Your listings
         </Link>
-        <h1 className="text-[28px] font-bold tracking-[-0.03em] text-ink">{job.title}</h1>
+        <h1 className="text-[length:calc(28px*var(--hs))] font-bold tracking-[-0.03em] text-ink">{job.title}</h1>
         <p className="text-[14px] text-ink-3">
           {apps.length} applicant{apps.length === 1 ? "" : "s"} · <Link href={`/jobs/${job.id}`}>View listing</Link>
         </p>
@@ -332,7 +371,7 @@ export function ApplicantsPage() {
               <button type="button" onClick={() => setOpen(a)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                 <Monogram name={a.snapshot.name} size={48} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[15.5px] font-bold text-ink">{a.snapshot.name}</span>
+                  <span className="block truncate text-[length:calc(15.5px*var(--ts))] font-bold text-ink">{a.snapshot.name}</span>
                   <span className="block truncate text-[13px] text-ink-3">
                     {a.snapshot.headline} · applied {postedAgo(a.at).toLowerCase()}
                   </span>

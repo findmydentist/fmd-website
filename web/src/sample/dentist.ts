@@ -6,6 +6,10 @@
  * Saved in this browser only, per user, so a demo survives a reload.
  */
 import { read, write } from "./store.ts";
+import { loadPublicLive, savePublicLive } from "../lib/dentistProfileLive.ts";
+
+/** off in the frontend demo: the FastAPI backend keeps the profile */
+const live = () => process.env.NEXT_PUBLIC_FMD_DEMO === "0";
 
 export type ClinicLink = { name: string; area: string; city: string };
 /** a degree, diploma or fellowship: what, in what, where and when */
@@ -29,6 +33,8 @@ export type PublicProfile = {
   experience: Experience[];
   /** professional bodies (e.g. Indian Dental Association), awards, publications */
   memberships: string;
+  /** areas of practice (the backend's list); the demo has none */
+  areas?: string[];
 };
 
 export type VerificationDoc = { name: string; size: number; uploaded_at: string; status: "submitted" };
@@ -77,12 +83,15 @@ const pKey = (userId: string) => `fmd-demo:dentist-public:${userId}`;
 const dKey = (userId: string) => `fmd-demo:dentist-doc:${userId}`;
 
 export async function getPublicProfile(userId: string): Promise<PublicProfile> {
+  if (live()) return loadPublicLive();
   return { ...EMPTY_PROFILE, ...read<PublicProfile>(pKey(userId)) };
 }
 
-export async function savePublicProfile(userId: string, p: PublicProfile): Promise<PublicProfile> {
+/** `prev` is what was loaded: with the backend, only what changed is sent (the photo, the memberships text) */
+export async function savePublicProfile(userId: string, p: PublicProfile, prev?: PublicProfile): Promise<PublicProfile> {
   const problem = checkPublicProfile(p);
   if (problem) throw new Error(problem);
+  if (live()) return savePublicLive(prev ?? p, p);
   const clean: PublicProfile = {
     ...p,
     about: p.about.trim(),

@@ -33,7 +33,7 @@ export default function Home() {
       <HomeTheme />
       <ModelPreloader />
       <Navbar />
-      <main>
+      <main data-landing>
         <Hero /> {/* 01 */}
         <Ribbon /> {/* 02 */}
         <LowerWorld>

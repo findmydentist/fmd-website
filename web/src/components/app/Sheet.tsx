@@ -9,11 +9,13 @@ import { IconButton } from "./kit";
 /**
  * A dialog drawn on <body> (so no blurred panel can trap it): centred on laptops, a sheet from the bottom on phones.
  * Escape or a press outside closes it; Tab stays inside; focus returns to whatever was focused before it opened.
+ * `dirty`: something is typed in, so Escape, a press outside or the X asks first (the form's own Cancel doesn't).
  */
-export function Sheet({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Sheet({ title, onClose, children, wide = false, dirty = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; dirty?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  useDismiss(true, onClose, box);
+  const close = () => (!dirty || window.confirm("Close without saving? What you've entered will be lost.")) && onClose();
+  useDismiss(true, close, box);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -47,10 +49,10 @@ export function Sheet({ title, onClose, children, wide = false }: { title: strin
         className={`app-panel app-solid max-h-[92dvh] w-full overflow-y-auto rounded-b-none p-5 sm:rounded-b-[22px] sm:p-6 ${wide ? "max-w-[620px]" : "max-w-[520px]"}`}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-[19px] font-medium text-ink">
+          <h2 id={titleId} className="text-[length:calc(19px*var(--hs))] font-medium text-ink">
             {title}
           </h2>
-          <IconButton label="Close" data-close className="size-9" onClick={onClose}>
+          <IconButton label="Close" data-close className="size-9" onClick={close}>
             <X className="size-4" strokeWidth={1.5} />
           </IconButton>
         </div>
@@ -73,4 +75,4 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const fieldCls =
-  "h-11 w-full rounded-2xl border border-line-strong bg-[var(--surface-glass)] px-3.5 text-[15px] text-ink transition-colors placeholder:text-ink-3 focus:border-[var(--accent)] [color-scheme:dark]";
+  "h-11 w-full rounded-2xl border border-line-strong bg-[var(--surface-glass)] px-3.5 text-[length:calc(15px*var(--ts))] text-ink transition-colors placeholder:text-ink-3 focus:border-[var(--accent)] [color-scheme:dark]";

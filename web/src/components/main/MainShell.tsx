@@ -2,6 +2,7 @@
 
 // CalendarDays and FolderLock come back with the Appointments and Records tabs
 import { Briefcase, Compass, House, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { VerifyBanner } from "./VerifyBanner";
 import Image from "next/image";
 import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
@@ -143,7 +144,7 @@ export function MainShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-glow min-h-dvh pb-[calc(76px+env(safe-area-inset-bottom))] lg:pb-0">
       <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
-        <div className="app-panel app-solid mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-3 sm:px-4">
+        <div className="app-panel app-solid mx-auto flex h-16 max-w-[1280px] items-center lg:w-[90%] lg:max-w-[1152px] gap-2 px-3 sm:px-4">
           <Link href="/" aria-label="FindMyDentist home" className="shrink-0">
             <Image src="/img/logo-fmd.webp" alt="FindMyDentist" width={337} height={180} priority className="h-10 w-auto" />
           </Link>
@@ -190,6 +191,7 @@ export function MainShell({ children }: { children: ReactNode }) {
 
       {/* FMD AI uses the full width of the screen on desktop, like other chat apps; every other page stays in the 1280px column */}
       <main className={`mx-auto w-full px-3 py-6 sm:px-5 sm:py-8 ${path === "/assistant" ? "lg:max-w-none" : "max-w-[1280px]"}`}>
+          <VerifyBanner />
           {children}
       </main>
       {/* No footer on FMD Main pages for now (no extra scrolling). To bring it back: <MainFooter /> here. */}

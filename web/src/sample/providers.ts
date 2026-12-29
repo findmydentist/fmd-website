@@ -16,6 +16,11 @@
 import { CITIES, LANGUAGES, SERVICES, SPECIALTIES } from "../lib/catalog.ts";
 import { checkDocument } from "./dentist.ts";
 import { read, write } from "./store.ts";
+import { providerLive, searchLive } from "../lib/providersApi.ts";
+import { availabilityLive } from "../lib/bookingsLive.ts";
+
+/** the frontend demo (toggle.ts DEMO_MODE); off, Find a dentist reads the FastAPI backend */
+const demo = () => process.env.NEXT_PUBLIC_FMD_DEMO !== "0";
 
 export type Clinic = { id: string; name: string; area: string; city: string; address: string; hours: string; lat: number; lng: number; live: boolean };
 
@@ -23,19 +28,25 @@ export type ProviderCard = {
   id: string;
   name: string;
   photo: string;
-  gender: "female" | "male";
+  /** demo directory only: the backend has no gender filter */
+  gender?: "female" | "male";
   specialty: string;
   experienceYears: number | null;
   languages: string[];
   services: string[];
-  clinic: { id: string; name: string; area: string; city: string };
+  /** null until the backend has practice locations */
+  clinic: { id: string; name: string; area: string; city: string } | null;
   distanceKm: number | null;
+  /** backend only: the clinic is open right now */
+  openNow?: boolean;
   fee: { min: number; max: number } | null;
   verification: { status: "unverified" | "pending" | "verified"; checks: string };
   sponsored: { sponsor: string } | null;
+  /** backend only: why this dentist fits the search, best first */
+  reasons?: string[];
   /** epoch ms of the earliest open slot, only from a connected schedule */
   nextAvailable: number | null;
-  demo: true;
+  demo: boolean;
 };
 
 export type Sort = "relevance" | "distance" | "soonest";
@@ -50,14 +61,24 @@ export type Filters = {
   specialty?: string;
   service?: string;
   language?: string;
-  available?: "today" | "week";
+  /** now: the clinic is open; today / week: a free time by then */
+  available?: "now" | "today" | "week";
   fee_max?: number;
   gender?: "female" | "male";
   sort?: Sort;
   page?: number;
 };
 
-export type SearchResult = { items: ProviderCard[]; sponsored: ProviderCard[]; total: number; page: number; pages: number; suggestions: string[] };
+export type SearchResult = {
+  items: ProviderCard[];
+  sponsored: ProviderCard[];
+  total: number;
+  page: number;
+  pages: number;
+  suggestions: string[];
+  /** the backend's id for this search, so opening a result can be counted (no user, session or IP) */
+  searchId?: string | null;
+};
 
 export const PAGE_SIZE = 18; // at least 15 on screen at once, in full rows of 3
 const CHECK = "Demo profile: no real verification has been performed.";
@@ -213,7 +234,7 @@ export function search(f: Filters, now = Date.now()): SearchResult {
     if (f.fee_max && (!r.fee || r.fee[0] > f.fee_max)) return null;
     const p = card(r, f, now);
     if (f.within && f.lat !== undefined && (p.distanceKm ?? Infinity) > f.within) return null;
-    if (f.available === "today" && (!p.nextAvailable || istDay(p.nextAvailable) !== istDay(now))) return null;
+    if ((f.available === "today" || f.available === "now") && (!p.nextAvailable || istDay(p.nextAvailable) !== istDay(now))) return null;
     if (f.available === "week" && (!p.nextAvailable || p.nextAvailable - now > 7 * 86_400_000)) return null;
     const verified = r.v === "verified" ? 2 : r.v === "pending" ? 1 : 0;
     const match = q && r.name.toLowerCase().includes(q) ? 3 : direct ? 2 : concern ? 1 : 0;
@@ -243,6 +264,7 @@ export function search(f: Filters, now = Date.now()): SearchResult {
 }
 
 export async function searchProviders(f: Filters): Promise<SearchResult> {
+  if (!demo()) return searchLive(f);
   return search(f);
 }
 
@@ -354,11 +376,17 @@ const FACILITIES: Record<string, string[]> = {
   skt: ["Wheelchair access", "Card and UPI payments"],
 };
 
+/** one step of a career or a degree: "2017 – 2020", what, where */
+export type CareerLine = { years: string; title: string; place?: string };
 export type ProviderProfile = ProviderCard & {
   qualifications: string[];
+  education: CareerLine[];
+  experience: CareerLine[];
+  /** the dental council registration number, when public */
+  registration: string | null;
   bio: string;
   claimed: boolean;
-  clinicDetails: Clinic & { facilities: string[]; mapUrl: string };
+  clinicDetails: (Clinic & { facilities: string[]; mapUrl: string; phone?: string | null }) | null;
   serviceFees: { service: string; min: number; max: number }[];
   /** the wide picture behind their photo (demo: abstract, web/scripts/make-covers.py) */
   cover: string;
@@ -373,13 +401,18 @@ const bioOf = (r: Row) =>
 
 export const mapUrl = (c: Clinic) => `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lng}`;
 
-export async function getProvider(id: string, now = Date.now()): Promise<ProviderProfile | null> {
+export async function getProvider(id: string, now = Date.now(), from?: { sid: string; pos: number }): Promise<ProviderProfile | null> {
+  // the backend's dentists have FMD Dentist IDs; the demo-only features (bookings, journeys, chats) still name demo ones
+  if (!demo() && /^FMD-D-\d+$/.test(id)) return providerLive(id, from);
   const r = rowOf(id);
   if (!r) return null;
   const c = clinicOf(r.c);
   return {
     ...card(r, {}, now),
     qualifications: r.q,
+    education: r.q.map((q) => ({ years: "Degree", title: q, place: q.startsWith("BDS") ? "Bachelor of Dental Surgery" : q.startsWith("MDS") ? "Master of Dental Surgery" : undefined })),
+    experience: [{ years: `${new Date(now).getFullYear() - r.y} – now`, title: r.sp, place: `${c.name}, ${c.city}` }],
+    registration: null,
     bio: bioOf(r),
     // a dentist who hasn't claimed their profile can't have been verified through it
     claimed: r.v !== "unverified",
@@ -433,6 +466,11 @@ export async function submitClaim(
 
 /** GET /providers/{id}/availability, minus times this person already holds */
 export async function getAvailability(dentistId: string, booked?: ReadonlySet<number>): Promise<Availability> {
+  // a clinic calendar on the backend gives exact times to ask for; without one the patient asks for a part of a day
+  if (!demo() && /^FMD-D-\d+$/.test(dentistId)) {
+    const { slots } = await availabilityLive(dentistId).catch(() => ({ slots: [] as number[] }));
+    return slots.length ? { mode: "live", slots: slots.filter((t) => !booked?.has(t)) } : { mode: "request", windows: requestWindows() };
+  }
   return availability(dentistId, Date.now(), booked);
 }
 

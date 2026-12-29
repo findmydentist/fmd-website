@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowLeft, ChevronDown, ChevronRight, CreditCard, KeyRound, Pencil, Lock, LogOut, Mail, Monitor, ShieldCheck, SlidersHorizontal, Smartphone, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronDown, Inbox, ChevronRight, CreditCard, KeyRound, Pencil, Lock, LogOut, Mail, Monitor, ShieldCheck, SlidersHorizontal, Smartphone, Stethoscope, UserRound, type LucideIcon } from "lucide-react";
 import Link from "@/components/Link";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Panel, Tag } from "@/components/app/kit";
 import { EmergencyFields } from "@/components/app/EmergencyFields";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { OtpStep, PasswordInput, PasswordRules, useRun } from "@/components/auth/AuthForms";
 import { Notice } from "@/components/Page";
-import { account, deviceName, emergencyProblem, fmtPhone, indianMobile, initials, passwordRules, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
-import { authChanged, logout, useRequireMe } from "@/lib/me";
+import { account, deviceName, emergencyProblem, fmtPhone, indianMobile, initials, passwordRules, reference, type Me, type ProfileUpdate, type Session } from "@/lib/fmd";
+import { DEMO_MODE } from "@/toggle";
+import { AddressSearch } from "./AddressSearch";
+import { ClinicLinks } from "./ClinicLinks";
+import { authChanged, logout, useCouncils, useRequireMe } from "@/lib/me";
 import { ACCOUNT_TYPES, getAccountType, type AccountType } from "@/sample/onboarding";
 import { Ring } from "../explore/bits";
 import { STATUS } from "./Dentist";
@@ -56,7 +59,7 @@ function RowBody({ icon: Icon, label, sub, tag, tone = "" }: { icon: LucideIcon;
         <Icon className="size-5" strokeWidth={1.75} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={`block text-[15px] font-medium ${tone || "text-ink"}`}>{label}</span>
+        <span className={`block text-[length:calc(15px*var(--ts))] font-medium ${tone || "text-ink"}`}>{label}</span>
         {sub && <span className="block truncate text-[13px] text-ink-3">{sub}</span>}
       </span>
       {tag}
@@ -85,6 +88,7 @@ function ExpandRow({ open, onToggle, children, ...body }: { open: boolean; onTog
 
 /** /account/settings: account type, dentist profile, email, two-step verification, devices, membership, personalisation and privacy (FastAPI /me/*). */
 export function AccountSettings() {
+  const { name: councilName } = useCouncils();
   const me = useRequireMe();
   const [open, setOpen] = useState<Open>(null);
   const [flash, setFlash] = useState<string | null>(null);
@@ -118,22 +122,23 @@ export function AccountSettings() {
         <Link href="/account" aria-label="Back to your profile" title="Your profile" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-[var(--surface-glass)]">
           <ArrowLeft className="size-5" strokeWidth={1.75} />
         </Link>
-        <h1 className="text-[22px] font-semibold text-ink">Settings</h1>
+        <h1 className="text-[length:calc(22px*var(--hs))] font-semibold text-ink">Settings</h1>
       </div>
 
       {/* who's signed in */}
       <Link href="/account" className="flex items-center gap-4 rounded-2xl border border-line bg-[var(--surface)] p-4 transition-colors hover:bg-ink/[0.04]">
         <Ring>
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] text-[17px] font-semibold text-ink">{initials(me.full_name)}</span>
+          <Avatar me={me} size={56} />
         </Ring>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[17px] font-semibold text-ink">{me.full_name}</span>
+          <span className="block truncate text-[length:calc(17px*var(--ts))] font-semibold text-ink">{me.full_name}</span>
           <span className="block text-[14px] text-ink-3">{fmtPhone(me.phone)}</span>
         </span>
         <ChevronRight className="size-5 shrink-0 text-ink-3" strokeWidth={1.75} />
       </Link>
 
       {flash && <Notice kind="success">{flash}</Notice>}
+      {!DEMO_MODE && <ClinicLinks />}
 
       <Group id="profile" title="Your account">
         <button type="button" onClick={() => show("profile")} className={rowCls}>
@@ -161,9 +166,10 @@ export function AccountSettings() {
           href="/account/dentist"
           icon={Stethoscope}
           label={dp ? "Edit dentist profile" : "Set up dentist profile"}
-          sub={dp ? `${dp.council} · Registration no. ${dp.registration_no}` : "Are you a dentist? Add your registration so patients can find you on FMD."}
+          sub={dp ? `${councilName(dp.council)} · Registration no. ${dp.registration_no}` : "Are you a dentist? Add your registration so patients can find you on FMD."}
           tag={dp ? <Tag tone={STATUS[dp.verification_status].tone}>{STATUS[dp.verification_status].tag}</Tag> : type === "dentist" ? <Tag tone="bad">Not verified</Tag> : undefined}
         />
+        {dp && !DEMO_MODE && <LinkRow href="/account/visit-requests" icon={Inbox} label="Visit requests" sub="Patients who asked to see you. Accept with a time, or decline." />}
       </Group>
 
       <Group id="security" title="Security">
@@ -253,7 +259,7 @@ function Card({ title, tag, text, children, flat = false }: { title: string; tag
   return (
     <Panel as="section" className="flex flex-col gap-3 p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[17px] font-medium text-ink">{title}</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">{title}</h2>
         {tag}
       </div>
       <div className="text-[14.5px] text-ink-2">{text}</div>
@@ -446,26 +452,117 @@ const GENDERS: [NonNullable<ProfileUpdate["gender"]>, string][] = [
   ["undisclosed", "Prefer not to say"],
 ];
 
-/** Name, year of birth, gender, city and the required emergency contact (PATCH /me). */
+/**
+ * Personal details (PATCH /me). The backend replaces the whole set on every save, so the form always sends all of it:
+ * a field left out would be cleared. With the backend: date of birth, photo, a full address (the PIN code fills in
+ * city and state) and an emergency contact; the frontend demo keeps only name, year of birth, gender and city.
+ */
 function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onClose: () => void }) {
   const { busy, err, setErr, run } = useRun();
-  const [f, setF] = useState({ name: me.full_name, year: me.year_of_birth ? String(me.year_of_birth) : "", gender: me.gender ?? "", city: me.city ?? "", ecName: me.emergency_contact_name ?? "", ecPhone: (me.emergency_contact_phone ?? "").replace(/^\+91/, "") });
+  const [f, setF] = useState({
+    name: me.full_name,
+    year: me.year_of_birth ? String(me.year_of_birth) : "",
+    dob: me.date_of_birth ?? "",
+    gender: me.gender ?? "",
+    line1: me.address_line1 ?? "",
+    line2: me.address_line2 ?? "",
+    landmark: me.landmark ?? "",
+    city: me.city ?? "",
+    state: me.state ?? "",
+    pin: me.postal_code ?? "",
+    country: me.country ?? "IN",
+    ecName: me.emergency_contact_name ?? "",
+    ecPhone: (me.emergency_contact_phone ?? "").replace(/^\+91/, ""),
+  });
   const set = <K extends keyof typeof f>(k: K, v: string) => setF((p) => ({ ...p, [k]: v }));
+  const [states, setStates] = useState<{ code: string; name: string }[]>([]);
+  const [countries, setCountries] = useState<string[]>(["IN"]);
+  const [lookup, setLookup] = useState<{ pin: string; note: string } | null>(null);
+  const [locating, setLocating] = useState(false);
+  useEffect(() => {
+    if (DEMO_MODE) return;
+    reference.states().then(setStates, () => setStates([]));
+    reference.countries().then(setCountries, () => setCountries(["IN"]));
+  }, []);
+  const india = f.country === "IN";
+  const countryName = (code: string) => {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+    } catch {
+      return code;
+    }
+  };
+  /** "Use my location": the backend turns it into city, state, area and PIN code; the flat or house stays the user's */
+  const locate = () => {
+    if (!navigator.geolocation) return setErr("This browser can't share your location. Type the address instead.");
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        account.reverse(pos.coords.latitude, pos.coords.longitude).then(
+          (g) => {
+            setLocating(false);
+            setF((p) => ({
+              ...p,
+              country: g.country ?? p.country,
+              state: g.state ?? p.state,
+              city: g.city ?? p.city,
+              line2: p.line2 || (g.address_line2 ?? ""),
+              pin: g.postal_code ?? p.pin,
+            }));
+          },
+          (e: Error) => (setLocating(false), setErr(e.message)),
+        ),
+      () => (setLocating(false), setErr("Couldn't get your location. Type the address instead.")),
+      { timeout: 10_000, maximumAge: 600_000 },
+    );
+  };
+  // a full PIN code looks up its city and state (the user can still change them)
+  const pin = f.pin;
+  useEffect(() => {
+    if (DEMO_MODE || !india || !/^[1-9]\d{5}$/.test(pin)) return;
+    let live = true;
+    account.pincode(pin).then(
+      (r) => {
+        if (!live) return;
+        setF((p) => ({ ...p, city: p.city || r.city, state: p.state || (r.state ?? "") }));
+        setLookup({ pin, note: `${r.city}${r.state ? `, ${states.find((x) => x.code === r.state)?.name ?? r.state}` : ""}` });
+      },
+      () => undefined, // no match: the user types city and state themselves
+    );
+    return () => void (live = false);
+  }, [pin, states, india]);
+  const pinNote = lookup?.pin === pin ? lookup.note : null;
   const thisYear = new Date().getFullYear();
+  const today = new Date().toISOString().slice(0, 10);
   const save = () => {
     const year = f.year.trim() ? Number(f.year) : null;
-    if (year !== null && !(Number.isInteger(year) && year >= 1900 && year <= thisYear)) return setErr(`Enter a year between 1900 and ${thisYear}.`);
+    if (DEMO_MODE && year !== null && !(Number.isInteger(year) && year >= 1900 && year <= thisYear)) return setErr(`Enter a year between 1900 and ${thisYear}.`);
+    const address = [f.line1, f.line2, f.landmark, f.city, f.state, f.pin].some((v) => v.trim());
+    if (!DEMO_MODE && address && !(f.line1.trim() && f.city.trim() && f.state && f.pin.trim()))
+      return setErr(`Add the flat or house, city, state and ${india ? "PIN code" : "postal code"} to complete your address, or clear it.`);
     const ec = emergencyProblem(f.ecName, f.ecPhone, me.phone);
     if (ec) return setErr(ec);
     run(async () => {
-      await account.updateProfile({
-        full_name: f.name.trim(),
-        year_of_birth: year,
-        gender: (f.gender || null) as ProfileUpdate["gender"],
-        city: f.city.trim() || null,
-        emergency_contact_name: f.ecName.trim(),
-        emergency_contact_phone: indianMobile(f.ecPhone),
-      });
+      const t = (v: string) => v.trim() || null;
+      const emergency = { emergency_contact_name: f.ecName.trim(), emergency_contact_phone: indianMobile(f.ecPhone) };
+      await account.updateProfile(
+        DEMO_MODE
+          ? { full_name: f.name.trim(), year_of_birth: year, gender: (f.gender || null) as ProfileUpdate["gender"], city: t(f.city), ...emergency }
+          : {
+              full_name: f.name.trim(),
+              date_of_birth: f.dob || null,
+              year_of_birth: f.dob ? Number(f.dob.slice(0, 4)) : me.year_of_birth,
+              gender: (f.gender || null) as ProfileUpdate["gender"],
+              address_line1: t(f.line1),
+              address_line2: t(f.line2),
+              landmark: t(f.landmark),
+              city: t(f.city),
+              state: t(f.state),
+              postal_code: t(f.pin),
+              country: f.country,
+              ...emergency,
+            },
+      );
       onDone();
     });
   };
@@ -473,13 +570,20 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
     <Sheet title="Profile details" onClose={onClose}>
       <form onSubmit={submit(save)} className="grid gap-4">
         {err && <Notice kind="error">{err}</Notice>}
+        {!DEMO_MODE && <PhotoField me={me} />}
         <Field label="Full name">
           <input className={fieldCls} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" maxLength={200} required />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Year of birth" hint="Optional">
-            <input className={fieldCls} value={f.year} onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="bday-year" placeholder="1990" />
-          </Field>
+          {DEMO_MODE ? (
+            <Field label="Year of birth" hint="Optional">
+              <input className={fieldCls} value={f.year} onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" autoComplete="bday-year" placeholder="1990" />
+            </Field>
+          ) : (
+            <Field label="Date of birth" hint="Optional">
+              <input className={fieldCls} type="date" value={f.dob} min="1900-01-01" max={today} onChange={(e) => set("dob", e.target.value)} autoComplete="bday" />
+            </Field>
+          )}
           <Field label="Gender" hint="Optional">
             <select className={fieldCls} value={f.gender} onChange={(e) => set("gender", e.target.value)}>
               <option value="">Not set</option>
@@ -491,9 +595,87 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
             </select>
           </Field>
         </div>
-        <Field label="City" hint="Optional">
-          <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
-        </Field>
+        {DEMO_MODE ? (
+          <Field label="City" hint="Optional">
+            <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
+          </Field>
+        ) : (
+          <>
+            <fieldset className="grid gap-3 border-t border-line pt-4">
+              <legend className="mb-1 text-[length:calc(15px*var(--ts))] font-semibold text-ink">
+                Address <span className="text-[13px] font-normal text-ink-3">optional · for clinics and records</span>
+              </legend>
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="min-w-[200px] flex-1">
+                  <Field label="Country">
+                    <select className={fieldCls} value={f.country} onChange={(e) => setF((p) => ({ ...p, country: e.target.value, state: "", pin: "" }))} autoComplete="country">
+                      {countries.map((c) => (
+                        <option key={c} value={c}>
+                          {countryName(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <Button variant="secondary" size="sm" className="h-11" disabled={locating} onClick={locate}>
+                  {locating ? "Finding you…" : "Use my location"}
+                </Button>
+              </div>
+              {india && !DEMO_MODE && (
+                <AddressSearch
+                  onPick={(a) =>
+                    setF((p) => ({
+                      ...p,
+                      line1: a.address_line1 ?? p.line1,
+                      line2: [a.address_line2, a.locality].filter(Boolean).join(", ") || p.line2,
+                      city: a.city ?? p.city,
+                      state: a.state ?? p.state,
+                      pin: a.postal_code ?? p.pin,
+                    }))
+                  }
+                />
+              )}
+              <Field label="Flat, house or building">
+                <input className={fieldCls} value={f.line1} onChange={(e) => set("line1", e.target.value)} autoComplete="address-line1" maxLength={200} />
+              </Field>
+              <Field label="Street and area" hint="Optional">
+                <input className={fieldCls} value={f.line2} onChange={(e) => set("line2", e.target.value)} autoComplete="address-line2" maxLength={200} />
+              </Field>
+              <Field label="Landmark" hint="Optional">
+                <input className={fieldCls} value={f.landmark} onChange={(e) => set("landmark", e.target.value)} maxLength={100} placeholder="Near the metro station" />
+              </Field>
+              <div className="grid gap-3 sm:grid-cols-[150px_1fr]">
+                <Field label={india ? "PIN code" : "Postal code"} hint={pinNote ?? undefined}>
+                  <input
+                    className={fieldCls}
+                    value={f.pin}
+                    onChange={(e) => set("pin", india ? e.target.value.replace(/\D/g, "").slice(0, 6) : e.target.value.slice(0, 10))}
+                    inputMode={india ? "numeric" : "text"}
+                    autoComplete="postal-code"
+                    placeholder={india ? "560034" : ""}
+                  />
+                </Field>
+                <Field label="City">
+                  <input className={fieldCls} value={f.city} onChange={(e) => set("city", e.target.value)} autoComplete="address-level2" maxLength={100} />
+                </Field>
+              </div>
+              <Field label={india ? "State" : "State, province or region"}>
+                {india ? (
+                  <select className={fieldCls} value={f.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1">
+                    <option value="">Choose a state</option>
+                    {states.map((x) => (
+                      <option key={x.code} value={x.code}>
+                        {x.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input className={fieldCls} value={f.state} onChange={(e) => set("state", e.target.value)} autoComplete="address-level1" maxLength={100} />
+                )}
+              </Field>
+            </fieldset>
+          </>
+        )}
         <EmergencyFields name={f.ecName} phone={f.ecPhone} onName={(v) => set("ecName", v)} onPhone={(v) => set("ecPhone", v)} />
         <div className="flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
@@ -505,6 +687,64 @@ function ProfileSheet({ me, onDone, onClose }: { me: Me; onDone: () => void; onC
         </div>
       </form>
     </Sheet>
+  );
+}
+
+/** PUT /me/photo, DELETE /me/photo: saved at once, apart from the rest of the form. */
+function PhotoField({ me }: { me: Me }) {
+  const { busy, err, run } = useRun();
+  const id = useId();
+  const pick = (file: File | undefined) =>
+    file &&
+    run(async () => {
+      await account.setPhoto(file);
+      authChanged();
+    });
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <Avatar me={me} size={64} />
+      <div className="grid gap-1.5">
+        <div className="flex flex-wrap gap-2">
+          <label htmlFor={id} className="inline-flex h-9 cursor-pointer items-center rounded-full border border-line bg-[var(--button-secondary)] px-4 text-[13.5px] font-semibold text-ink hover:border-line-strong focus-within:border-[var(--accent)]">
+            {busy ? "Uploading…" : me.photo_url ? "Change photo" : "Add a photo"}
+          </label>
+          <input id={id} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={busy} onChange={(e) => (pick(e.target.files?.[0]), (e.target.value = ""))} />
+          {me.photo_url && (
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  await account.removePhoto();
+                  authChanged();
+                })
+              }
+            >
+              Remove
+            </Button>
+          )}
+        </div>
+        <span className="text-[12.5px] text-ink-3">JPG, PNG or WebP, up to 10 MB. Location data in the photo is removed.</span>
+        {err && (
+          <span role="alert" className="text-[13px] text-[var(--tone-bad)]">
+            {err}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Your photo, or your initials. */
+export function Avatar({ me, size }: { me: Me; size: number }) {
+  return me.photo_url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- the backend serves it resized and versioned; the optimizer would refetch it as one visitor
+    <img src={me.photo_url} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+  ) : (
+    <span className="grid shrink-0 place-items-center rounded-full bg-[var(--surface-elevated)] font-semibold text-ink" style={{ width: size, height: size, fontSize: size * 0.3 }}>
+      {initials(me.full_name)}
+    </span>
   );
 }
 

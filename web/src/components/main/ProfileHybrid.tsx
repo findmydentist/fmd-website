@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, Clock3, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Clock3 } from "lucide-react";
 import Link from "@/components/Link";
 import { useEffect, useRef, useState, type ReactNode, type ComponentType } from "react";
 import { Cover } from "./CoverPhoto";
@@ -13,8 +13,8 @@ import { Cover } from "./CoverPhoto";
 
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]";
 export const hy = {
-  primary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] px-4 text-[15px] font-semibold text-white transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] ${focus}`,
-  secondary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[15px] font-semibold text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
+  primary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[color-mix(in_srgb,var(--accent)_78%,black)] px-4 text-[length:calc(15px*var(--ts))] font-semibold text-white transition-colors hover:bg-[color-mix(in_srgb,var(--accent)_90%,black)] ${focus}`,
+  secondary: `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink/[0.08] px-4 text-[length:calc(15px*var(--ts))] font-semibold text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
   icon: `grid size-11 shrink-0 place-items-center rounded-xl bg-ink/[0.08] text-ink transition-colors hover:bg-ink/[0.13] ${focus}`,
   card: "rounded-2xl border border-line bg-[var(--surface)] p-5",
   focus,
@@ -32,8 +32,8 @@ function TrustRing({ trust, children }: { trust: Trust; children: ReactNode }) {
       </span>
       {trust && (
         <span
-          className={`absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border-2 border-[var(--surface)] px-2.5 py-0.5 text-[12px] font-semibold ${
-            trust === "verified" ? "bg-emerald-600 text-white" : "bg-amber-300 text-[#2a1a00]"
+          className={`absolute -bottom-2 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border-2 border-[var(--surface)] px-2.5 py-0.5 text-[13px] font-semibold ${
+            trust === "verified" ? "bg-[color-mix(in_srgb,var(--accent)_78%,black)] text-white" : "bg-amber-300 text-[#2a1a00]"
           }`}
         >
           {trust === "verified" ? <BadgeCheck aria-hidden className="size-3.5" strokeWidth={2.25} /> : <Clock3 aria-hidden className="size-3.5" strokeWidth={2.25} />}
@@ -56,6 +56,7 @@ export function HybridHeader({
   badges,
   actions,
   stats,
+  facts,
   bio,
   highlights,
   tabs,
@@ -73,7 +74,9 @@ export function HybridHeader({
   headline: ReactNode;
   badges?: ReactNode;
   actions: ReactNode;
-  stats: ReactNode;
+  stats?: ReactNode;
+  /** the few answers people come for, as a row of label and value along the foot of the card */
+  facts?: { label: string; value: ReactNode; onClick?: () => void }[];
   bio?: ReactNode;
   highlights?: ReactNode;
   tabs: ReactNode;
@@ -82,28 +85,47 @@ export function HybridHeader({
     <>
       <header className="-mx-4 overflow-hidden bg-[var(--surface)] sm:mx-0 sm:rounded-2xl sm:border sm:border-line">
         {/* the cover: their picture, or a quiet default; 4 : 1 like LinkedIn's on wide screens */}
-        <div className="relative h-[128px] sm:h-[220px]">
+        <div className="relative h-[128px] sm:h-[200px]">
           <Cover src={cover} who={who}>{coverEdit}</Cover>
         </div>
-        <div className="px-4 pb-5 sm:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:gap-6">
-            <div className="relative z-10 -mt-14 sm:-mt-20">
+        <div className="px-4 pb-6 sm:px-8 sm:pb-7">
+          {/* only the photo overlaps the cover; the name starts a clear step below it */}
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:gap-7">
+            <div className="relative z-10 -mt-14 shrink-0 sm:-mt-[72px]">
               <TrustRing trust={trust}>{photo}</TrustRing>
             </div>
-            <div className="grid min-w-0 flex-1 gap-1.5 sm:pb-1">
+            <div className="grid min-w-0 flex-1 gap-1.5 sm:pt-6">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 {title}
                 {badges}
               </div>
               {role && <div className="flex flex-wrap items-center gap-2">{role}</div>}
-              <p className="text-[15px] text-ink-2">{headline}</p>
+              <div className="text-[length:calc(16px*var(--ts))] leading-relaxed text-ink-2">{headline}</div>
             </div>
-            <div className="flex flex-wrap gap-2 sm:pb-1">{actions}</div>
+            <div className="flex flex-wrap gap-2 sm:pt-6">{actions}</div>
           </div>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">{stats}</div>
-          {bio && <div className="mt-3 grid max-w-[68ch] gap-1 text-[15px] leading-relaxed text-ink-2">{bio}</div>}
+          {stats && <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">{stats}</div>}
+          {bio && <div className="mt-3 grid max-w-[68ch] gap-1 text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{bio}</div>}
           {highlights && <div className="-mx-4 mt-5 px-4 sm:mx-0 sm:px-0">{highlights}</div>}
         </div>
+        {facts && (
+          <dl className="grid grid-cols-2 gap-px border-t border-line bg-[var(--border)] lg:grid-cols-4">
+            {facts.map(({ label, value, onClick }) => (
+              <div key={label} className="relative grid content-start gap-1 bg-[var(--surface)] px-4 py-4 sm:px-8 sm:py-5">
+                <dt className="text-[15px] text-ink-3">{label}</dt>
+                <dd className="text-[length:calc(17px*var(--ts))] font-medium leading-snug text-ink">
+                  {onClick ? (
+                    <button type="button" onClick={onClick} className={`rounded text-left underline-offset-4 before:absolute before:inset-0 hover:underline ${focus}`}>
+                      {value}
+                    </button>
+                  ) : (
+                    value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </header>
       {tabs}
     </>
@@ -117,7 +139,7 @@ export function Stat({ n, label, onClick, href }: { n: ReactNode; label: string;
       <b className="font-semibold tabular-nums text-ink">{n}</b> {label}
     </>
   );
-  const cls = `inline-flex min-h-11 items-center gap-1 rounded-lg text-[15px] text-ink-3 transition-colors hover:text-ink sm:min-h-0 ${focus}`;
+  const cls = `inline-flex min-h-11 items-center gap-1 rounded-lg text-[length:calc(15px*var(--ts))] text-ink-3 transition-colors hover:text-ink sm:min-h-0 ${focus}`;
   if (href)
     return (
       <Link href={href} className={cls}>
@@ -130,7 +152,7 @@ export function Stat({ n, label, onClick, href }: { n: ReactNode; label: string;
         {body}
       </button>
     );
-  return <span className="inline-flex min-h-11 items-center gap-1 text-[15px] text-ink-3 sm:min-h-0">{body}</span>;
+  return <span className="inline-flex min-h-11 items-center gap-1 text-[length:calc(15px*var(--ts))] text-ink-3 sm:min-h-0">{body}</span>;
 }
 
 /** A row of round highlights; each opens something (a story, a tab). */
@@ -142,7 +164,7 @@ export function Highlights({ label, items }: { label: string; items: { key: stri
           <button type="button" onClick={h.onClick} className={`grid w-[76px] justify-items-center gap-1.5 rounded-xl text-center ${focus}`} aria-label={h.name}>
             <span className={`block rounded-full p-[2px] ${h.seen ? "bg-transparent" : "bg-[var(--accent)]"}`}>
               <span className="block rounded-full bg-[var(--surface)] p-[2px]">
-                <span className="relative grid size-16 place-items-center overflow-hidden rounded-full bg-[var(--surface-elevated)] text-[15px] font-semibold text-ink">{h.face}</span>
+                <span className="relative grid size-16 place-items-center overflow-hidden rounded-full bg-[var(--surface-elevated)] text-[length:calc(15px*var(--ts))] font-semibold text-ink">{h.face}</span>
               </span>
             </span>
             <span className="w-full truncate text-[13px] text-ink-2">{h.name}</span>
@@ -197,7 +219,7 @@ export function HybridTabs<T extends string>({ tabs, value, onChange, right }: {
                 role="tab"
                 aria-selected={on}
                 onClick={() => onChange(t)}
-                className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[11.5px] font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent-rgb)/0.7)] sm:min-h-12 sm:flex-row sm:gap-2 sm:px-3.5 sm:text-[14.5px] ${
+                className={`relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[12.5px] font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[rgb(var(--accent-rgb)/0.7)] sm:min-h-12 sm:flex-row sm:gap-2 sm:px-3.5 sm:text-[15.5px] ${
                   on ? "text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-[var(--accent)] sm:after:inset-x-3" : "text-ink-3 hover:text-ink"
                 }`}
               >
@@ -210,17 +232,5 @@ export function HybridTabs<T extends string>({ tabs, value, onChange, right }: {
         {right && <div className="hidden sm:block">{right}</div>}
       </div>
     </div>
-  );
-}
-
-/** A role, plainly visible: an icon and the role in a tinted pill, and an optional detail after it (a specialty). */
-export function RolePill({ icon: Icon, label, detail, tone = "border-[rgb(var(--accent-rgb)/0.4)] bg-[rgb(var(--accent-rgb)/0.15)] text-[var(--headline-accent)]" }: { icon: LucideIcon; label: string; detail?: string; tone?: string }) {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      <span className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13.5px] font-semibold ${tone}`}>
-        <Icon aria-hidden className="size-4" strokeWidth={2} /> {label}
-      </span>
-      {detail && <span className="text-[14px] font-medium text-ink-2">{detail}</span>}
-    </span>
   );
 }

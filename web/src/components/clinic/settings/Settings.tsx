@@ -5,15 +5,66 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Empty, Panel, Tag } from "@/components/app/kit";
 import { Field, fieldCls, Sheet } from "@/components/app/Sheet";
 import { getProfile, getSettings, setAiPermission, updateClinicSettings, updateProfile, type ClinicSettings, type DentistProfile } from "@/sample/team";
+import { DEMO_MODE } from "@/toggle";
 import { useClinic } from "../Shell";
+import { LiveSettings } from "./LiveSettings";
+import { LiveSchedule } from "../schedule/LiveSchedule";
+import { SetupCard } from "../setup/SetupCard";
+import { ActivityLog, DataRequests } from "./Records";
+import { Tabs } from "../patients/live/ui";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[16px] font-medium text-ink";
+const h2 = "flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[length:calc(16px*var(--ts))] font-medium text-ink";
 const sub = "text-[13px] font-normal text-ink-3";
 const seg = (on: boolean) => `shrink-0 rounded-full border px-3.5 py-1.5 text-[14px] ${on ? "border-[var(--accent)] bg-[var(--accent-soft)] text-ink" : "border-line text-ink-2 hover:text-ink"}`;
 const COUNCILS = ["Karnataka State Dental Council", "Tamil Nadu State Dental Council", "Maharashtra State Dental Council", "Delhi State Dental Council", "Kerala State Dental Council", "Dental Council of India"];
 type Tab = "profile" | "clinic" | "ai";
 
+/** The demo clinic's settings, or the real clinic's details on the FastAPI backend. */
 export function Settings() {
+  return DEMO_MODE ? <DemoSettings /> : <LiveTabs />;
+}
+
+type LiveTab = "clinic" | "hours" | "log" | "data";
+
+/** Live settings: everyone sees the clinic and hours; the owner also sees the activity log and data requests. */
+function LiveTabs() {
+  const { clinic, user, base } = useClinic();
+  const params = useSearchParams();
+  const path = usePathname();
+  const router = useRouter();
+  const tabs: (readonly [LiveTab, string])[] = [
+    ["clinic", "Clinic"],
+    ...(clinic.waiting ? [] : ([["hours", user.role === "dentist" ? "My hours" : "Hours and chairs"]] as const)),
+    ...(user.role === "clinic_owner" && !clinic.waiting
+      ? ([
+          ["log", "Activity log"],
+          ["data", "Data requests"],
+        ] as const)
+      : []),
+  ];
+  const asked = params.get("tab");
+  const tab = tabs.find(([t]) => t === asked)?.[0] ?? "clinic";
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs label="Settings" tabs={tabs} value={tab} onChange={(t) => router.replace(t === "clinic" ? path : `${path}?tab=${t}`, { scroll: false })} />
+      {tab === "clinic" ? (
+        <>
+          {user.role !== "dentist" && <SetupCard />}
+          <LiveSettings />
+        </>
+      ) : tab === "hours" ? (
+        <LiveSchedule />
+      ) : tab === "log" ? (
+        <ActivityLog clinicId={clinic.id} base={base} />
+      ) : (
+        <DataRequests clinicId={clinic.id} />
+      )}
+    </div>
+  );
+}
+
+function DemoSettings() {
   const { user } = useClinic();
   const isOwner = user.role === "clinic_owner";
   const tabs: [Tab, string][] = user.role === "dentist" ? [["profile", "My profile"]] : [["profile", "My profile"], ["clinic", "Clinic"], ["ai", "AI permissions"]];
@@ -86,11 +137,11 @@ function MyProfile() {
             </Button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="grid size-14 place-items-center rounded-full bg-[var(--accent-soft)] text-[18px] font-medium text-ink" aria-hidden>
+            <span className="grid size-14 place-items-center rounded-full bg-[var(--accent-soft)] text-[length:calc(18px*var(--hs))] font-medium text-ink" aria-hidden>
               {user.initials}
             </span>
             <span className="min-w-0">
-              <span className="block text-[18px] font-medium text-ink">{profile.displayName}</span>
+              <span className="block text-[length:calc(18px*var(--hs))] font-medium text-ink">{profile.displayName}</span>
               <span className="block text-[14px] text-ink-2">
                 {profile.qualifications} · {profile.experienceYears} years
               </span>
@@ -106,7 +157,7 @@ function MyProfile() {
             )}
             <Tag tone={profile.visibleOnFmd ? "accent" : "muted"}>{profile.visibleOnFmd ? "Visible on FMD" : "Hidden from FMD"}</Tag>
           </div>
-          <p className="mt-3 max-w-[65ch] text-[15px] leading-relaxed text-ink-2">{profile.bio}</p>
+          <p className="mt-3 max-w-[65ch] text-[length:calc(15px*var(--ts))] leading-relaxed text-ink-2">{profile.bio}</p>
           <dl className="mt-3 grid gap-x-6 gap-y-2 text-[14.5px] sm:grid-cols-[11rem_minmax(0,1fr)]">
             <dt className="text-ink-3">Registration</dt>
             <dd className="text-ink">
@@ -374,7 +425,7 @@ function AiTab({ isOwner }: { isOwner: boolean }) {
         {data.ai.map((p) => (
           <li key={p.id} className="flex items-start justify-between gap-4 border-t border-line py-3 first:border-0">
             <span className="min-w-0">
-              <span className="block text-[15px] text-ink">{p.label}</span>
+              <span className="block text-[length:calc(15px*var(--ts))] text-ink">{p.label}</span>
               <span className="block text-[13.5px] text-ink-3">{p.detail}</span>
             </span>
             <label className="inline-flex shrink-0 items-center gap-2 text-[13.5px] text-ink-2">

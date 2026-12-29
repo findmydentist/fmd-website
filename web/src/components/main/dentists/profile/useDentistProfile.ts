@@ -1,6 +1,6 @@
 "use client";
 
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { track } from "@/lib/analytics";
 import { useMe } from "@/lib/me";
@@ -16,6 +16,10 @@ import type { ProfileTab } from "./parts";
  */
 export function useDentistProfile() {
   const { id } = useParams<{ id: string }>();
+  // which search result this was (?sid=&pos= from Find a dentist), for the backend's anonymous search logs
+  const query = useSearchParams();
+  const sid = query.get("sid");
+  const pos = Number(query.get("pos"));
   const me = useMe();
   const router = useRouter();
   const [p, setP] = useState<ProviderProfile | null | undefined>(undefined);
@@ -25,18 +29,20 @@ export function useDentistProfile() {
   const [claim, setClaim] = useState<Claim | null>(null);
   const [claiming, setClaiming] = useState(false);
   const [posts, setPosts] = useState<FeedItem[]>([]);
-  const [reviewCount, setReviewCount] = useState<number | null>(null);
+  const [ratings, setRatings] = useState<Awaited<ReturnType<typeof dentistReviews>> | null>(null);
   const [picked, setPicked] = useState<ProfileTab | null>(null);
   useEffect(() => {
-    getProvider(id).then(setP);
+    getProvider(id, undefined, sid && pos > 0 ? { sid, pos } : undefined).then(setP);
     track("profile_viewed", { dentist_id: id });
     getAvailability(id).then(setAvail);
+    // on arrival only: the search logs count opening a result once, not every re-render
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   const userId = me === undefined ? undefined : (me?.id ?? null);
   useEffect(() => {
     if (userId === undefined) return;
     feed(userId, "for_you").then((l) => setPosts(l.filter((x) => x.author.id === id)));
-    dentistReviews(userId, id).then((r) => setReviewCount(r.count));
+    dentistReviews(userId, id).then(setRatings);
     if (!userId) return;
     getSaved(userId, "dentist").then((l) => setSaved(l.includes(id)));
     following(userId).then((l) => setFollowed(l.some((a) => a.id === id)));
@@ -47,30 +53,30 @@ export function useDentistProfile() {
   if (p === null) return "missing" as const;
 
   const signIn = () => router.push(`/login?next=${encodeURIComponent(`/dentists/${id}`)}`);
-  const stats: [number | string, string][] = [
-    [posts.length, posts.length === 1 ? "post" : "posts"],
-    [reviewCount ?? "–", reviewCount === 1 ? "rating" : "ratings"],
-    ...(p.experienceYears ? [[p.experienceYears, "yrs exp."] as [number, string]] : []),
-  ];
+  // a demo dentist needs a clinic to be booked: no booking card or button without one
+  const bookable = p.clinicDetails !== null || !p.demo; // an FMD dentist without a clinic still takes visit requests
   return {
     me: me ?? null,
     p,
     avail,
+    bookable,
+    /** the tabs this profile has */
+    tabs: (["overview", "posts", "reviews", "clinic"] as const).filter((t) => t !== "clinic" || !!p.clinicDetails),
     /** the dentist's clinic */
     c: p.clinicDetails,
     posts,
     /** again after a like or save on one of their posts */
     reload: () => userId !== undefined && feed(userId, "for_you").then((l) => setPosts(l.filter((x) => x.author.id === id))),
-    /** posts · reviews · years of experience */
-    stats,
-    /** the open tab: Posts when they've posted, else Book & fees */
-    tab: picked ?? (posts.length ? "posts" : "book"),
+    /** patients' ratings and their averages; null while loading */
+    ratings,
+    tab: picked ?? "overview",
     pickTab: setPicked,
     saved,
     save: async () => (me ? setSaved(await toggleSaved(me.id, "dentist", id)) : signIn()),
     followed,
     follow: async () => (me ? setFollowed(await toggleFollow(me.id, id)) : signIn()),
-    bookLabel: avail.mode === "live" ? "Book appointment" : "Request appointment",
+    // every booking is a request the clinic confirms, even when its calendar shows open times
+    bookLabel: "Request appointment",
     claim,
     // the claim sheet, drawn by DentistProfile
     claiming,

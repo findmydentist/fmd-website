@@ -26,6 +26,7 @@ import {
 import { CANCEL_TERMS, getAvailability, POLICY, type Availability, type Window } from "@/sample/providers";
 import { addToCalendar, TimePicker, windowLabel } from "../booking/Book";
 import { FeedbackCard } from "../trust/Trust";
+import { DEMO_MODE } from "@/toggle";
 
 export const STATUS: Record<Status, { label: string; tone: Tone }> = {
   requested: { label: "Waiting for the clinic", tone: "accent" },
@@ -70,11 +71,11 @@ export function AppointmentsPage() {
   const shown = tab === "past" ? past : upcoming;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-1 gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="flex flex-wrap items-center gap-3 text-[24px] font-medium text-ink">
-            My appointments <Tag tone="muted">Demo</Tag>
+        <div className="min-w-0">
+          <h1 className="flex flex-wrap items-center gap-3 text-[length:calc(24px*var(--hs))] font-medium text-ink">
+            My appointments {DEMO_MODE && <Tag tone="muted">Demo</Tag>}
           </h1>
           <p className="mt-1 text-[14.5px] text-ink-3">Your visits, their status, and every change you or the clinic made.</p>
         </div>
@@ -98,11 +99,11 @@ export function AppointmentsPage() {
       </div>
       {shown.length === 0 ? (
         <Panel className="grid justify-items-start gap-3 p-6">
-          <p className="text-[15px] text-ink">{tab === "past" ? "No past appointments yet." : "No upcoming appointments."}</p>
+          <p className="text-[length:calc(15px*var(--ts))] text-ink">{tab === "past" ? "No past appointments yet." : "No upcoming appointments."}</p>
           {tab === "upcoming" && <ButtonLink href="/dentists">Find a dentist</ButtonLink>}
         </Panel>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid grid-cols-1 gap-3">
           {shown.map((b) => (
             <li key={b.id}>
               <Row b={b} now={now} />
@@ -118,23 +119,23 @@ function Row({ b, now }: { b: Booking; now: number }) {
   const change = clinicChange(b);
   const d = b.start ? new Date(b.start) : null;
   return (
-    <Link href={`/appointments/${b.id}`} className="app-panel flex items-center gap-4 p-4 transition-colors hover:border-line-strong sm:p-5">
+    <Link href={`/appointments/${b.id}`} className="app-panel flex flex-wrap items-center gap-x-4 gap-y-2 p-4 transition-colors hover:border-line-strong sm:p-5">
       <span className="grid w-14 shrink-0 place-items-center rounded-2xl border border-line py-2 text-center">
         {d ? (
           <>
-            <span className="text-[20px] font-medium leading-none text-ink">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
+            <span className="text-[length:calc(20px*var(--hs))] font-medium leading-none text-ink">{d.toLocaleDateString("en-IN", { day: "numeric", timeZone: "Asia/Kolkata" })}</span>
             <span className="mt-1 text-[11.5px] uppercase tracking-wide text-ink-3">{d.toLocaleDateString("en-IN", { month: "short", timeZone: "Asia/Kolkata" })}</span>
           </>
         ) : (
           <span className="text-[11.5px] text-ink-3">To be set</span>
         )}
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium text-ink">
-          {TYPES[b.type].label} with {b.dentist.name}
+      <span className="min-w-0 grow basis-[200px]">
+        <span className="block text-[length:calc(15px*var(--ts))] font-medium text-ink">
+          {(b.typeLabel ?? TYPES[b.type].label)} with {b.dentist.name}
         </span>
         <span className="block text-[13.5px] text-ink-3">
-          {b.start ? timeLabel(b.start) : windowLabel(b.window!)} · {b.clinic.name}, {b.clinic.area}
+          {[b.start ? timeLabel(b.start) : (b.whenText ?? windowLabel(b.window!)), [b.clinic.name, b.clinic.area].filter(Boolean).join(", ")].filter(Boolean).join(" · ")}
         </span>
         {change && isUpcoming(b, now) && <span className="mt-1 block text-[13px] text-[var(--tone-warn)]">The clinic changed the time</span>}
       </span>
@@ -175,7 +176,7 @@ export function AppointmentPage() {
   if (b === null)
     return (
       <Panel className="grid justify-items-start gap-3 p-6">
-        <h1 className="text-[19px] font-medium text-ink">We couldn&apos;t find that appointment</h1>
+        <h1 className="text-[length:calc(19px*var(--hs))] font-medium text-ink">We couldn&apos;t find that appointment</h1>
         <ButtonLink href="/appointments" variant="secondary">
           My appointments
         </ButtonLink>
@@ -185,19 +186,23 @@ export function AppointmentPage() {
   const upcoming = isUpcoming(b, now);
   const change = clinicChange(b);
   const rows: [string, React.ReactNode][] = [
-    ["When", b.start ? `${longDay(b.start)}, ${timeLabel(b.start)} (India time)` : `Waiting for the clinic to set a time: ${windowLabel(b.window!)}`],
-    ["Appointment", `${TYPES[b.type].label}, about ${TYPES[b.type].minutes} minutes`],
+    ["When", b.start ? `${longDay(b.start)}, ${timeLabel(b.start)} (India time)${b.status === "requested" ? ". Waiting for the clinic to confirm" : ""}` : b.whenText ? `${b.whenText}${b.status === "requested" ? ". Waiting for the dentist to reply" : ""}` : `Waiting for the clinic to set a time: ${windowLabel(b.window!)}`],
+    ["Appointment", `${(b.typeLabel ?? TYPES[b.type].label)}, about ${b.minutes ?? TYPES[b.type].minutes} minutes`],
     ["For", b.for ? `${b.for.name}${b.for.age !== null ? `, ${b.for.age}` : ""}` : "You"],
     [
       "Clinic",
-      <>
-        {b.clinic.name}, {b.clinic.address}, {b.clinic.city}
-        <br />
-        <a href={b.clinic.mapUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
-          Directions <ExternalLink className="size-3.5" strokeWidth={1.75} />
-        </a>
-        <span className="text-ink-3"> · Demo clinic: no phone number</span>
-      </>,
+      b.clinic.name ? (
+        <>
+          {[b.clinic.name, b.clinic.address, b.clinic.city].filter(Boolean).join(", ")}
+          <br />
+          <a href={b.clinic.mapUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium underline-offset-4 hover:underline">
+            Directions <ExternalLink className="size-3.5" strokeWidth={1.75} />
+          </a>
+          {!b.live && <span className="text-ink-3"> · Demo clinic: no phone number</span>}
+        </>
+      ) : (
+        "The dentist's reply says where"
+      ),
     ],
     ["Fee", b.fee ? `${feeRange(b.fee)} consultation, paid at the clinic` : "The clinic confirms the fee. Pay at the clinic."],
     ["Reference", b.ref],
@@ -210,8 +215,8 @@ export function AppointmentPage() {
         <ArrowLeft className="size-4" strokeWidth={1.5} /> My appointments
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[22px] font-medium text-ink">
-          {TYPES[b.type].label} with {b.dentist.name}
+        <h1 className="text-[length:calc(22px*var(--hs))] font-medium text-ink">
+          {(b.typeLabel ?? TYPES[b.type].label)} with {b.dentist.name}
         </h1>
         <Tag tone={STATUS[b.status].tone}>{STATUS[b.status].label}</Tag>
       </div>
@@ -239,15 +244,18 @@ export function AppointmentPage() {
                 <CalendarPlus className="size-4" strokeWidth={1.75} /> Add to calendar
               </Button>
             )}
-            <Button variant="secondary" onClick={() => (setNote(null), setOpen("move"))}>
-              Change time
-            </Button>
+            {/* the backend has no reschedule: cancel and request again */}
+            {!b.live && (
+              <Button variant="secondary" onClick={() => (setNote(null), setOpen("move"))}>
+                Change time
+              </Button>
+            )}
             <Button variant="secondary" className="!text-[var(--tone-bad)]" onClick={() => (setNote(null), setOpen("cancel"))}>
               Cancel appointment
             </Button>
           </div>
         )}
-        {!upcoming && (
+        {!upcoming && b.dentist.id && (
           <div className="border-t border-line pt-4">
             <ButtonLink href={`/book/${b.dentist.id}`} variant="secondary">
               Book again with {b.dentist.name}
@@ -272,7 +280,7 @@ export function AppointmentPage() {
       {b.status === "completed" && <FeedbackCard me={me} bookingId={b.id} />}
 
       <Panel as="section" className="grid gap-3 p-5 sm:p-6">
-        <h2 className="text-[17px] font-medium text-ink">History</h2>
+        <h2 className="text-[length:calc(17px*var(--ts))] font-medium text-ink">History</h2>
         <ol className="grid gap-3 border-l border-line pl-4">
           {[...b.events].reverse().map((e, i) => (
             <li key={i} className="relative">
@@ -290,7 +298,7 @@ export function AppointmentPage() {
           userId={me.id}
           b={b}
           onClose={() => setOpen(null)}
-          onDone={(x) => (setB(x), setOpen(null), setNote(x.start ? `Moved to ${when(x.start)}.` : `Request changed to ${windowLabel(x.window!)}. The clinic confirms a time.`))}
+          onDone={(x) => (setB(x), setOpen(null), setNote(x.start ? `Asked to move it to ${when(x.start)}. The clinic confirms it.` : `Request changed to ${windowLabel(x.window!)}. The clinic confirms a time.`))}
         />
       )}
       {open === "cancel" && <CancelSheet userId={me.id} b={b} late={lateToCancel(b, now)} onClose={() => setOpen(null)} onDone={(x) => (setB(x), setOpen(null), setNote("Your appointment is cancelled."))} />}
@@ -327,7 +335,7 @@ function MoveSheet({ userId, b, onClose, onDone }: { userId: string; b: Booking;
   return (
     <Sheet title="Change the time" onClose={onClose} wide>
       <div className="grid gap-4">
-        <p className="text-[14px] text-ink-2">Now: {b.start ? when(b.start) : windowLabel(b.window!)}. Your current time stays booked until you confirm a new one.</p>
+        <p className="text-[14px] text-ink-2">Now: {b.start ? when(b.start) : (b.whenText ?? windowLabel(b.window!))}. The new time goes to the clinic as a request, and they confirm it.</p>
         {err && <Notice kind="error">{err}</Notice>}
         {avail ? <TimePicker avail={avail} start={pick.start} window={pick.window} onPick={setPick} /> : <div className="h-24 animate-pulse rounded-2xl bg-[var(--surface-glass)]" />}
         {(pick.start || pick.window) && <p className="text-[14.5px] text-ink">New time: {pick.start ? when(pick.start) : windowLabel(pick.window!)}</p>}
@@ -363,7 +371,7 @@ function CancelSheet({ userId, b, late, onClose, onDone }: { userId: string; b: 
       <div className="grid gap-4">
         {err && <Notice kind="error">{err}</Notice>}
         <p className="text-[14.5px] text-ink-2">
-          {TYPES[b.type].label} with {b.dentist.name}, {b.start ? when(b.start) : windowLabel(b.window!)}.
+          {(b.typeLabel ?? TYPES[b.type].label)} with {b.dentist.name}, {b.start ? when(b.start) : (b.whenText ?? windowLabel(b.window!))}.
         </p>
         <p className="text-[14px] text-ink-2">{CANCEL_TERMS}</p>
         {late && <Notice kind="info">It&apos;s less than {POLICY.freeCancelHours} hours to the visit, so the clinic may charge a late-cancellation fee.</Notice>}
